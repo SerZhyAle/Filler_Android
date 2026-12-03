@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.sza.filler.FillerApplication
+import com.sza.filler.widget.ScheduledTasksWidgetRefresher
 import kotlinx.coroutines.launch
 
 // Ported in its role from FastMediaSorter release 48 (ScheduledOperationsBootReceiver, S4522; S0025 here): after a
@@ -20,6 +21,7 @@ class FillScheduleBootReceiver : BroadcastReceiver() {
         app.applicationScope.launch {
             try {
                 app.queueSchedules()
+                ScheduledTasksWidgetRefresher.refresh(app)
             } finally {
                 pending.finish()
             }

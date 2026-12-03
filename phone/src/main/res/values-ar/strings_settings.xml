@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_default">اتباع النظام</string>
+    <string name="settings_language_search_hint">ابحث عن لغة..</string>
+    <string name="settings_language_no_results">لا توجد لغات مطابقة</string>
+    <string name="settings_selected_label">محدد</string>
+    <string name="settings_keep_awake">إبقاء الشاشة قيد التشغيل</string>
+    <string name="settings_keep_awake_subtitle">يبقي الشاشة قيد التشغيل أثناء فتح التطبيق، ما لم يكن موفر البطارية نشطاً.</string>
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="settings_notifications_subtitle">تُستخدم لإظهار التقدم أثناء تشغيل التعبئة المجدولة في الخلفية.</string>
+    <string name="settings_notifications_allowed">مسموح بها</string>
+    <string name="settings_notifications_off">متوقفة</string>
+    <string name="settings_logs">سجلات التشخيص</string>
+    <string name="settings_logs_subtitle">تُحفظ سجلات الجلسات محلياً على هذا الجهاز فقط.</string>
+    <string name="settings_logs_crash_detected">يوجد تقرير تعطل من جلسة سابقة جاهز للتصدير.</string>
+    <string name="settings_logs_share">مشاركة السجلات</string>
+    <string name="settings_logs_save">حفظ ZIP</string>
+    <string name="settings_logs_subject">سجلات تشخيص Filler</string>
+    <string name="settings_logs_chooser_title">مشاركة سجلات التشخيص</string>
+    <string name="settings_logs_empty">لم يتم تسجيل أي سجلات تشخيص بعد.</string>
+    <string name="settings_logs_saved">تم حفظ سجلات التشخيص.</string>
+    <string name="settings_logs_no_share_target">لم يتم العثور على تطبيق لمشاركة أرشيف السجلات.</string>
+    <string name="settings_logs_failed">تعذر تصدير سجلات التشخيص.</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">سجلات الساعة</string>
+    <string name="wear_log_report_notification_title">تم استلام سجلات الساعة</string>
+    <string name="wear_log_report_notification_text">انقر لعرض سجلات التشخيص أو تصديرها</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">Справка</string>
+    <string name="help_back">Назад</string>
+    <string name="help_keyboard_shortcuts">Все сочетания клавиш</string>
+    <string name="help_open_on_site">Открыть на сайте в браузере</string>
+    <string name="help_external_link_title">Открыть в браузере?</string>
+    <string name="help_external_link_message">Эта ссылка ведёт за пределы приложения и откроется в вашем браузере.</string>
+    <string name="help_action_open">Открыть</string>
+
+    <string name="kbm_help_title">Клавиши и управление</string>
+    <string name="kbm_help_empty">Для этого экрана сочетания клавиш не заданы.</string>
+    <string name="kbm_help_open_docs">Открыть онлайн-документацию</string>
+    <string name="kbm_help_section_screen">Экран</string>
+    <string name="kbm_help_section_dialog">Диалог</string>
+    <string name="kbm_help_section_gamepad">Геймпад</string>
+    <string name="kbm_help_section_mouse">Мышь</string>
+    <string name="kbm_help_section_global">Общие</string>
+
+    <string name="kbm_help_global_f1">Открыть справку для текущего экрана или диалога</string>
+    <string name="kbm_help_global_back">Закрыть экран или вернуться назад</string>
+    <string name="kbm_help_global_tab">Переместить фокус вперёд / назад</string>
+    <string name="kbm_help_nav_arrows">Переместить фокус между элементами</string>
+    <string name="kbm_help_nav_activate">Активировать выбранный элемент</string>
+    <string name="kbm_help_gamepad_left_stick">Переместить фокус</string>
+    <string name="kbm_help_gamepad_right_stick">Прокрутить экран</string>
+    <string name="kbm_help_gamepad_shoulders">Прокрутить на страницу вверх / вниз</string>
+    <string name="kbm_help_mouse_wheel">Прокрутить экран или список</string>
+    <string name="kbm_help_mouse_back">Вернуться на предыдущий экран</string>
+    <string name="kbm_help_mouse_context">Выполнить контекстное действие</string>
+
+    <string name="kbm_help_main_reserve">Изменить размер свободного резерва на ползунке</string>
+    <string name="kbm_help_main_controls">Перемещать фокус между папкой, резервом и запуском</string>
+    <string name="kbm_help_schedule_controls">Переходить по переключателю, панели действий и карточкам</string>
+    <string name="kbm_help_settings_rows">Предыдущая / следующая строка настроек</string>
+    <string name="kbm_help_settings_activate">Открыть выбор или переключить параметр</string>
+    <string name="kbm_help_dialog_arrows">Перемещать фокус между полями и кнопками</string>
+    <string name="kbm_help_dialog_confirm">Подтвердить основное действие</string>
+    <string name="kbm_help_dialog_cancel">Отменить и закрыть диалог</string>
+</resources>

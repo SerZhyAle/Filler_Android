@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">Help</string>
+    <string name="help_back">Back</string>
+    <string name="help_keyboard_shortcuts">All shortcuts</string>
+    <string name="help_open_on_site">Open in browser on website</string>
+    <string name="help_external_link_title">Open in the browser?</string>
+    <string name="help_external_link_message">This link leads outside the app and opens in your browser.</string>
+    <string name="help_action_open">Open</string>
+
+    <string name="kbm_help_title">Shortcuts and controls</string>
+    <string name="kbm_help_empty">No shortcuts are registered for this screen yet.</string>
+    <string name="kbm_help_open_docs">Open online documentation</string>
+    <string name="kbm_help_section_screen">Screen</string>
+    <string name="kbm_help_section_dialog">Dialog</string>
+    <string name="kbm_help_section_gamepad">Gamepad</string>
+    <string name="kbm_help_section_mouse">Mouse</string>
+    <string name="kbm_help_section_global">Global</string>
+
+    <string name="kbm_help_global_f1">Open help for this screen or dialog</string>
+    <string name="kbm_help_global_back">Close screen or return</string>
+    <string name="kbm_help_global_tab">Move focus forward / backward</string>
+    <string name="kbm_help_nav_arrows">Move focus between controls</string>
+    <string name="kbm_help_nav_activate">Activate focused control</string>
+    <string name="kbm_help_gamepad_left_stick">Move focus</string>
+    <string name="kbm_help_gamepad_right_stick">Scroll screen</string>
+    <string name="kbm_help_gamepad_shoulders">Scroll one page up / down</string>
+    <string name="kbm_help_mouse_wheel">Scroll screen or list</string>
+    <string name="kbm_help_mouse_back">Return to previous screen</string>
+    <string name="kbm_help_mouse_context">Open context action on focused control</string>
+
+    <string name="kbm_help_main_reserve">Adjust space kept free on reserve slider</string>
+    <string name="kbm_help_main_controls">Move focus across folder, reserve, and fill controls</string>
+    <string name="kbm_help_schedule_controls">Navigate master switch, action strip, and schedule cards</string>
+    <string name="kbm_help_settings_rows">Previous / next setting row</string>
+    <string name="kbm_help_settings_activate">Open picker or toggle setting</string>
+    <string name="kbm_help_dialog_arrows">Move focus between fields and buttons</string>
+    <string name="kbm_help_dialog_confirm">Confirm primary action</string>
+    <string name="kbm_help_dialog_cancel">Cancel and close dialog</string>
+</resources>

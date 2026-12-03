@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">设置</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_language_default">跟随系统</string>
+    <string name="settings_language_search_hint">搜索语言..</string>
+    <string name="settings_language_no_results">没有匹配的语言</string>
+    <string name="settings_selected_label">已选择</string>
+    <string name="settings_keep_awake">保持屏幕常亮</string>
+    <string name="settings_keep_awake_subtitle">应用打开时保持屏幕常亮，除非省电模式已开启。</string>
+    <string name="settings_notifications">通知</string>
+    <string name="settings_notifications_subtitle">用于在后台运行定时填充时显示进度。</string>
+    <string name="settings_notifications_allowed">已允许</string>
+    <string name="settings_notifications_off">已关闭</string>
+    <string name="settings_logs">诊断日志</string>
+    <string name="settings_logs_subtitle">会话日志仅保存在本设备的本地存储中。</string>
+    <string name="settings_logs_crash_detected">检测到上次会话的崩溃报告，可导出查看。</string>
+    <string name="settings_logs_share">分享日志</string>
+    <string name="settings_logs_save">保存 ZIP</string>
+    <string name="settings_logs_subject">Filler 诊断日志</string>
+    <string name="settings_logs_chooser_title">分享诊断日志</string>
+    <string name="settings_logs_empty">尚未记录诊断日志。</string>
+    <string name="settings_logs_saved">诊断日志已保存。</string>
+    <string name="settings_logs_no_share_target">未找到可分享日志压缩包的应用。</string>
+    <string name="settings_logs_failed">无法导出诊断日志。</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">手表日志</string>
+    <string name="wear_log_report_notification_title">已收到手表日志</string>
+    <string name="wear_log_report_notification_text">点按以查看或导出诊断日志</string>
+</resources>

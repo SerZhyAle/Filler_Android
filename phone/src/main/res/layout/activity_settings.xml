@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phone Settings screen (FILLER-0084): StandardToolbar + SettingsSelectionRow / SettingsToggleRow rows. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settingsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.sza.filler.ui.common.widget.StandardToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Filler.Toolbar.Flat"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationContentDescription="@string/schedule_back"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:stbTitleIcon="@drawable/ic_app_settings"
+        app:title="@string/filler_settings" />
+
+    <ScrollView
+        android:id="@+id/settingsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/filler_spacing_16">
+
+            <com.sza.filler.ui.common.widget.SettingsSelectionRow
+                android:id="@+id/rowSettingsLanguage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:ssr_icon="@drawable/ic_app_language"
+                app:ssr_title="@string/settings_language" />
+
+            <com.sza.filler.ui.common.widget.SettingsSelectionRow
+                android:id="@+id/rowSettingsTheme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:ssr_icon="@drawable/ic_app_theme"
+                app:ssr_title="@string/filler_theme" />
+
+            <com.sza.filler.ui.common.widget.SettingsToggleRow
+                android:id="@+id/rowSettingsKeepAwake"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:str_subtitle="@string/settings_keep_awake_subtitle"
+                app:str_title="@string/settings_keep_awake" />
+
+            <com.sza.filler.ui.common.widget.SettingsSelectionRow
+                android:id="@+id/rowSettingsNotifications"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:ssr_icon="@drawable/ic_system_notification"
+                app:ssr_navMode="true"
+                app:ssr_subtitle="@string/settings_notifications_subtitle"
+                app:ssr_title="@string/settings_notifications" />
+
+            <com.sza.filler.ui.common.widget.SettingsSelectionRow
+                android:id="@+id/rowSettingsLogs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:ssr_icon="@drawable/ic_diagnostic_logs"
+                app:ssr_subtitle="@string/settings_logs_subtitle"
+                app:ssr_title="@string/settings_logs" />
+
+            <com.sza.filler.ui.common.widget.FlowRowLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/filler_spacing_16"
+                android:layout_marginTop="@dimen/filler_spacing_4"
+                android:layout_marginBottom="@dimen/filler_spacing_8">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSettingsShareLogs"
+                    style="@style/Widget.Filler.Button.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_logs_share" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSettingsSaveLogs"
+                    style="@style/Widget.Filler.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_logs_save" />
+            </com.sza.filler.ui.common.widget.FlowRowLayout>
+
+            <com.sza.filler.ui.common.widget.SettingsSelectionRow
+                android:id="@+id/rowSettingsAbout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:ssr_icon="@drawable/ic_app_info"
+                app:ssr_navMode="true"
+                app:ssr_title="@string/filler_about" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">مدد</string>
+    <string name="help_back">واپس</string>
+    <string name="help_keyboard_shortcuts">تمام شارٹ کٹس</string>
+    <string name="help_open_on_site">براؤزر میں ویب سائٹ پر کھولیں</string>
+    <string name="help_external_link_title">براؤزر میں کھولیں؟</string>
+    <string name="help_external_link_message">یہ لنک ایپ سے باہر لے جاتا ہے اور آپ کے براؤزر میں کھلے گا۔</string>
+    <string name="help_action_open">کھولیں</string>
+
+    <string name="kbm_help_title">شارٹ کٹس اور کنٹرولز</string>
+    <string name="kbm_help_empty">اس اسکرین کے لیے ابھی کوئی شارٹ کٹس درج نہیں ہیں۔</string>
+    <string name="kbm_help_open_docs">آن لائن دستاویزات کھولیں</string>
+    <string name="kbm_help_section_screen">اسکرین</string>
+    <string name="kbm_help_section_dialog">ڈائیلاگ</string>
+    <string name="kbm_help_section_gamepad">گیم پیڈ</string>
+    <string name="kbm_help_section_mouse">ماؤس</string>
+    <string name="kbm_help_section_global">عمومی</string>
+
+    <string name="kbm_help_global_f1">اس اسکرین یا ڈائیلاگ کے لیے مدد کھولیں</string>
+    <string name="kbm_help_global_back">اسکرین بند کریں یا واپس جائیں</string>
+    <string name="kbm_help_global_tab">فوکس آگے / پیچھے منتقل کریں</string>
+    <string name="kbm_help_nav_arrows">کنٹرولز کے درمیان فوکس منتقل کریں</string>
+    <string name="kbm_help_nav_activate">منتخب کنٹرول کو فعال کریں</string>
+    <string name="kbm_help_gamepad_left_stick">فوکس منتقل کریں</string>
+    <string name="kbm_help_gamepad_right_stick">اسکرین اسکرول کریں</string>
+    <string name="kbm_help_gamepad_shoulders">ایک صفحہ اوپر / نیچے اسکرول کریں</string>
+    <string name="kbm_help_mouse_wheel">اسکرین یا فہرست اسکرول کریں</string>
+    <string name="kbm_help_mouse_back">پچھلی اسکرین پر واپس جائیں</string>
+    <string name="kbm_help_mouse_context">منتخب کنٹرول پر سیاق و سباق کی کارروائی کھولیں</string>
+
+    <string name="kbm_help_main_reserve">سلائیڈر پر محفوظ خالی جگہ ایڈجسٹ کریں</string>
+    <string name="kbm_help_main_controls">فولڈر، ریزرو اور فل کنٹرولز کے درمیان فوکس منتقل کریں</string>
+    <string name="kbm_help_schedule_controls">مین سوئچ، ایکشن بار اور شیڈول کارڈز میں جائیں</string>
+    <string name="kbm_help_settings_rows">پچھلی / اگلی سیٹنگ قطار</string>
+    <string name="kbm_help_settings_activate">چنندہ کھولیں یا سیٹنگ بدلیں</string>
+    <string name="kbm_help_dialog_arrows">فیلڈز اور بٹنوں کے درمیان فوکس منتقل کریں</string>
+    <string name="kbm_help_dialog_confirm">بنیادی کارروائی کی تصدیق کریں</string>
+    <string name="kbm_help_dialog_cancel">منسوخ کریں اور ڈائیلاگ بند کریں</string>
+</resources>

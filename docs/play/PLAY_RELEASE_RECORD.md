@@ -11,8 +11,8 @@ for Play API uploads and separately authorized Console actions.
 | --- | --- | --- |
 | App signing | Product-owned app signing key, Play App Signing (owner, 2026-11-13) | Created 2026-11-17: `P:\ANDROID\Filler_credentials\filler-app-signing.jks`, alias `filler`, local SHA-256 `DE:D8:51:52:C6:31:42:6D:EF:2C:A1:D6:FB:FB:F9:B2:1F:55:85:A5:3E:62:88:5B:A0:FF:1B:84:56:FF:98:1D`. Imported 2026-11-17 (Change key, see below); console SHA-256 equal, character for character. |
 | Upload signing | Separate product-owned upload key for both bundles | Created 2026-11-17: `filler-upload.jks`, alias `filler-upload`, local SHA-256 `25:16:C8:BE:E1:08:59:DA:C4:54:73:E2:FA:02:2C:99:C0:8B:7E:87:A1:6F:1F:3E:DE:80:99:25:C7:0C:97:53`, certificate `upload_certificate.pem` beside it. Registered 2026-11-17 in the same save as the app signing key; console SHA-256 equal, character for character. |
-| Countries | All countries and regions available, including rest of world, never narrowed (S0022) | Before rollout record the actual selected country set, count, date, and rest-of-world choice from the console; compare later selections against it. |
-| First internal testing link | One first publication per form factor goes through internal testing | Record the join URL and date after the owner creates it; the link is not known yet. |
+| Countries | All countries and regions available, including rest of world, never narrowed (S0022) | Selected 2026-11-27 (`FILLER-0056`): all `178` available countries and regions including Rest of World on `production` (synced to `wear:production`). Compare every later release against `178` + Rest of World so reach is never narrowed. |
+| First internal testing link | One first publication per form factor goes through internal testing | Recorded 2026-11-27 (`Active`, `License testers (auto-generated)` attached): phone `https://play.google.com/apps/internaltest/4701706495136225469` (`261127225`), Wear OS `https://play.google.com/apps/internaltest/4699773288954818807` (`261127229`). |
 
 Before the first upload, use `pepk` on OpenJDK or with signed BouncyCastle first on the classpath, as the contract's
 rule 4 describes; the OpenJDK-only route is unverified in that contract, so verify the actual export exit code. Keep
@@ -43,9 +43,12 @@ The fingerprints and the owner's sign-off are release evidence, not values infer
 
 ## Bundles and used version codes
 
-The 2026-11-17 Console observation showed empty tracks. The release record still lacks an accepted prior artifact.
-Confirm acceptance in App bundle explorer or retained Play evidence before using the API publisher. Record the
-versionCode, date and source. Before every upload, read the full history for both families, including cancelled
+The 2026-11-17 and 2026-11-20 Console observations showed empty tracks and no `Foreground service permissions` row.
+On `2026-11-27` (`FILLER-0056`), the owner-authorized first release uploaded and committed phone `261127225` and Wear
+OS `261127229` (`2.61.1272.253`) through Play API edit `16821956092468387989` (`mode=automatic`, `held=0`), promoted
+both to `internal` and `wear:internal` (`PUBLISHED`), saved the `dataSync` declaration in App content, submitted both
+on `production` and `wear:production` (`IN_REVIEW`), and archived both signed AABs below. Before every upload, read
+the full history for both families, including cancelled
 releases, and compare the current candidate with the previous artifact. Preserve each AAB that
 reached a track in durable owner-controlled storage under a name containing its versionCode, with its SHA-256 and
 the associated release evidence; do not rely on the disposable preflight folder. Preserve its embedded R8 mapping
@@ -60,15 +63,17 @@ and native symbols, if present. A bundle is never treated as absent merely becau
 
 | Prerequisite | Recorded observation | Evidence required to proceed |
 | --- | --- | --- |
-| Accepted prior artifact for `com.sza.filler` | Satisfied for first-use bootstrap on `2026-11-27` (`FILLER-0056`): owner authorized bootstrap; phone `261127225` and wear `261127229` uploaded via API edit `16821956092468387989` (`held=0`), promoted to `internal` + `wear:internal` (`PUBLISHED`), then promoted to `production` + `wear:production` (`IN_REVIEW`) in Play Console (`release-ledger probe` read-back). | Retain both durable `.aab` archives for future `previous` comparison. |
-| Saved App content declaration covering both `dataSync` uses | Completed on `2026-11-27`: selected `Local processing -> Other` in `app-content/foreground-services`, supplied emulator demonstration clip (`Filler - dataSync foreground service demo.mp4`, `45.3s`, `720x1280`, showing phone `ScheduledFillWorker` ongoing notification and Wear OS `FillerRunService` ongoing notification + stop/cleanup) shared publicly on Google Drive (`https://drive.google.com/file/d/19Zz3iUMuKYdQbRl1KzWvs0fECoRbKBq9/view?usp=drivesdk`), saved, and read back `Need attention: 0` (`You're all caught up`) in `app-content/overview`. Re-running `check-play-preupload.ps1` passed cleanly. | Track Google review outcome. |
-| Filler API permissions and track IDs | Verified write access on `2026-11-27` for `fastmediasorter-publisher@fastmediasorter.iam.gserviceaccount.com` (`C:\Users\serzh\.sza\secrets\play-publisher.json`): committed edit `16821956092468387989` (13 listing languages, store icon 512x512, feature graphic 1024x500, 12 phone + 9 wear screenshots, `internal` @ `261127225` + `wear:internal` @ `261127229` draft, `held=0`), receipt SHA-256 `66c5b62521e17a96445bbeb5b615a9728a5b71aec8199c1f0f4330f2b1fa7100` under `SZA\play-publishing`. (`play-release-ledger-reader.json` is read-only and answered HTTP 403 at `validate`.) | Confirmed for API tracks and 13-language listing; `Store settings` website URL (holder `H03` in `docs/site-held-addresses.jsonl`) saved in Console on `2026-11-27`. |
+| Accepted prior artifact for `com.sza.filler` | Satisfied on `2026-11-27` (`FILLER-0056`): owner authorized the exact release (`Owner go` recorded in `FILLER-0056`); phone `261127225` and wear `261127229` uploaded and committed via Play API edit `16821956092468387989` (`mode=automatic`, `held=0`), promoted to `internal` + `wear:internal` (`PUBLISHED`), then promoted to `production` + `wear:production` (`IN_REVIEW`) in Play Console (`release-ledger probe` read-back). | Retain both durable `.aab` archives and pass them as `previous` in `play-input.json` on every later release. |
+| Saved App content declaration covering both `dataSync` uses | Completed on `2026-11-27`: selected `Local processing -> Other` in `app-content/foreground-services`, supplied emulator demonstration clip (`Filler - dataSync foreground service demo.mp4`, `45.3s`, `720x1280`, showing phone `ScheduledFillWorker` ongoing notification and Wear OS `FillerRunService` ongoing notification + stop/cleanup) shared publicly on Google Drive (`https://drive.google.com/file/d/19Zz3iUMuKYdQbRl1KzWvs0fECoRbKBq9/view?usp=drivesdk`), saved, and read back `Need attention: 0` (`You're all caught up`) in `app-content/overview`. Re-running `check-play-preupload.ps1` passed cleanly. | Track Google review outcome (`FILLER-0022`); declare and save any future new FGS type before API upload. |
+| Filler API permissions and track IDs | Verified write access on `2026-11-27` for `fastmediasorter-publisher@fastmediasorter.iam.gserviceaccount.com` (`C:\Users\serzh\.sza\secrets\play-publisher.json`): committed edit `16821956092468387989` (13 listing languages, store icon 512x512, feature graphic 1024x500, 12 phone + 9 wear screenshots, `internal` @ `261127225` + `wear:internal` @ `261127229` draft, `held=0`), receipt SHA-256 `66c5b62521e17a96445bbeb5b615a9728a5b71aec8199c1f0f4330f2b1fa7100` under `SZA\play-publishing`. (`play-release-ledger-reader.json` is read-only and answered HTTP 403 at `validate`.) | Confirmed for API tracks (`internal`, `wear:internal`, `production`, `wear:production`) and 13-language listing; `Store settings` website URL (holder `H03` in `docs/site-held-addresses.jsonl`) saved in Console on `2026-11-27`. |
 
-The first two rows stop API writes under `GOOGLE-PLAY` 0.7 section 8C while evidence is missing.
-The owner kept the API-only upload order on 2026-11-22 (FILLER-0063). A Console bootstrap has no current
-authorization. If accepted artifact history remains unavailable, the release waits for authoritative Google Play
-guidance on first AAB acceptance and the applicable declaration. Review that evidence against section 8C
-before offering a bundle.
+The first two rows stop API writes under `GOOGLE-PLAY` 0.7 section 8C whenever prior-artifact history or a required
+new foreground-service declaration is missing. On `2026-11-22` (`FILLER-0063`) the owner kept the API-only upload
+order; on `2026-11-27` (`FILLER-0056`) the owner authorized the `2.61.1272.253` release, Play accepted the first-AAB
+API upload and guarded automatic draft commit (`edit 16821956092468387989`), and Play Console surfaced and saved the
+`dataSync` declaration once `internal` and `wear:internal` went active. Subsequent releases compare the merged
+candidate manifests against the retained `261127225` and `261127229` AABs and stop under section 8C if an undeclared
+new foreground-service permission or type appears.
 
 ## Review batches and verdicts
 
@@ -80,7 +85,7 @@ Screenshots, the watch testing bundle, and the Wear OS opt-in follow the order o
 
 | Submitted date | Submission ID | Change count | Changes and versionCodes | Commit mode and evidence | Verdict reference |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Console `Publishing overview` batch (`Changes in review`) | 25 | `production` (`261127225`, `2.61.1272.253`, 178 countries incl. Rest of World, 100% rollout), `wear:production` (`261127229`, `2.61.1272.253`, Wear OS opted-in, 100% rollout), 13 store listings + media + Website (`H03`), App content (`Content Rating`, `Target audience 18+`, `Privacy policy`, `Ads`, `Data safety`, `Health apps`, plus `What you've told us` incl. `Foreground services` with Drive video `19Zz3iUMuKYdQbRl1KzWvs0fECoRbKBq9`), `Store settings` (`Tools`) | Play API edit `16821956092468387989` (`held=0`) + Console single-salvo submit (`Send 25 changes for review`); `release-ledger probe` reads `IN_REVIEW` / `completed` on `production` (`261127225`) and `wear:production` (`261127229`) | Pending Google review |
+| 2026-11-27 | Console `Publishing overview` batch (`Changes in review`) | 25 | `production` (`261127225`, `2.61.1272.253`, 178 countries incl. Rest of World, 100% rollout), `wear:production` (`261127229`, `2.61.1272.253`, Wear OS opted-in, 100% rollout), 13 store listings + media + Website (`H03`), App content (`Content Rating`, `Target audience 18+`, `Privacy policy`, `Ads`, `Data safety`, `Health apps`, plus `What you've told us` incl. `Foreground services` with Drive video `19Zz3iUMuKYdQbRl1KzWvs0fECoRbKBq9`), `Store settings` (`Tools`) | Play API edit `16821956092468387989` (`held=0`) + Console single-salvo submit (`Send 25 changes for review`); `release-ledger probe` reads `IN_REVIEW` / `completed` on `production` (`261127225`) and `wear:production` (`261127229`) | `Rejected` 2026-12-03 (routing ID `ZLFS`, verdict table below) |
 
 For every verdict, add a row with the date, routing id, all versionCodes named, each claim separately and its own
 carrier ticket. Do not attribute a watch-only claim to the phone. An approved batch is proven public only after the
@@ -88,7 +93,7 @@ public page has been read, including its update date, version, description and s
 
 | Verdict date | Routing id | Named versionCodes | Claim | Carrier ticket | Public-page evidence |
 | --- | --- | --- | --- | --- | --- |
-| No verdict recorded | - | - | - | - | - |
+| 2026-12-03 | `ZLFS` | `261127229` (`wear:production`) | `Rejected` (App Status in the Google Play Support email): Wear App Quality Guidelines - Missing app icon in splash screen (no 48x48dp app icon on a black background during startup, "Branded launch"); the email names no other issue and no phone versionCode | `FILLER-0094` | none: not published |
 
 ## Per-release evidence
 
@@ -103,3 +108,9 @@ Read the current target API floors, check stale artifacts on every track, and co
 against the store build. For the watch, the owner proves the release build on the 192 dp and 227 dp round shapes,
 including mid-gesture, before review
 (S0020). A Play warning is not counted as cleared until the contract's required uploads show it gone.
+
+### Release `2.61.1272.253` (`2026-11-27`, `FILLER-0056`)
+
+- **Authorization and build verdict:** owner `Owner go` recorded in `FILLER-0056` for `internal@261127225`, `wear:internal@261127229` and `listing`. Commit `bcc682cf08e349e3623194ae11feb4512dc93de0` (`v2.61.1272.253`) passed `preflight.ps1` (`verdict=PASS`, `shippable=false` because `play-upload` was `OPEN` before `-PlayState` and `-Bundletool` were passed while the Console `Foreground service permissions` form did not yet exist). After `internal` and `wear:internal` went active and the `dataSync` declaration was saved (`Need attention: 0`), `check-play-preupload.ps1` passed standalone (`bundletool-all-1.18.3.jar`, target-API floors `phone=36` and `wear=35`, `problems=[]`), `update-proof.ps1` passed on phone and Wear OS emulators (`2.61.1272.100 -> 2.61.1272.253`), and W9 `192 dp` and `227 dp` round store-build walks passed (`FILLER-0020`).
+- **Guarded API commit and track read-backs:** `fastmediasorter-publisher@fastmediasorter.iam.gserviceaccount.com` committed Play API edit `16821956092468387989` under `%LOCALAPPDATA%\sza\play-publishing\<package>.lock` (`changesInReviewBehavior=ERROR_IF_IN_REVIEW`, `mode=automatic`, `held=0`, `committedAt=2026-11-27T22:17:21+00:00`, receipt SHA-256 `66c5b62521e17a96445bbeb5b615a9728a5b71aec8199c1f0f4330f2b1fa7100`, 13 release-notes languages and 13 store listings). `release-ledger probe` read back `internal` (`261127225`) and `wear:internal` (`261127229`) `PUBLISHED` / `completed`, and after the Console 25-change review submission read back `production` (`261127225`) and `wear:production` (`261127229`) `IN_REVIEW` / `completed` (`docs/releases/history.jsonl`).
+- **Open items:** the 25-change batch was rejected on 2026-12-03 for the Wear OS splash icon (`261127229`, verdict table above); a fixed Wear OS bundle (`FILLER-0094`) is built and sent for review at the next release on the owner's order. Public store-page serving (`https://play.google.com/store/apps/details?id=com.sza.filler&hl=en_US` answers `404` while `IN_REVIEW`, proven after approval with `record-play-public.ps1`), and physical-device checks (`FILLER-0006`, `FILLER-0020`) remain tracked in `FILLER-0022`. A single-invocation `preflight.ps1 -PlayState <same-day-state> -Bundletool <jar>` producing `shippable=true` against the retained `261127225` and `261127229` `previous` bundles and `read-play-tracks.ps1` run at the next authorized release.

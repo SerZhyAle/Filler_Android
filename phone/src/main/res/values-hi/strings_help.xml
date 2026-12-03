@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">सहायता</string>
+    <string name="help_back">वापस</string>
+    <string name="help_keyboard_shortcuts">सभी शॉर्टकट</string>
+    <string name="help_open_on_site">ब्राउज़र में वेबसाइट पर खोलें</string>
+    <string name="help_external_link_title">ब्राउज़र में खोलें?</string>
+    <string name="help_external_link_message">यह लिंक ऐप से बाहर जाता है और आपके ब्राउज़र में खुलेगा.</string>
+    <string name="help_action_open">खोलें</string>
+
+    <string name="kbm_help_title">शॉर्टकट और नियंत्रण</string>
+    <string name="kbm_help_empty">इस स्क्रीन के लिए अभी कोई शॉर्टकट दर्ज नहीं है.</string>
+    <string name="kbm_help_open_docs">ऑनलाइन दस्तावेज़ खोलें</string>
+    <string name="kbm_help_section_screen">स्क्रीन</string>
+    <string name="kbm_help_section_dialog">संवाद</string>
+    <string name="kbm_help_section_gamepad">गेमपैड</string>
+    <string name="kbm_help_section_mouse">माउस</string>
+    <string name="kbm_help_section_global">वैश्विक</string>
+
+    <string name="kbm_help_global_f1">इस स्क्रीन या संवाद के लिए सहायता खोलें</string>
+    <string name="kbm_help_global_back">स्क्रीन बंद करें या वापस जाएं</string>
+    <string name="kbm_help_global_tab">फ़ोकस आगे / पीछे ले जाएं</string>
+    <string name="kbm_help_nav_arrows">नियंत्रणों के बीच फ़ोकस ले जाएं</string>
+    <string name="kbm_help_nav_activate">फ़ोकस किए गए नियंत्रण को सक्रिय करें</string>
+    <string name="kbm_help_gamepad_left_stick">फ़ोकस ले जाएं</string>
+    <string name="kbm_help_gamepad_right_stick">स्क्रीन स्क्रॉल करें</string>
+    <string name="kbm_help_gamepad_shoulders">एक पृष्ठ ऊपर / नीचे स्क्रॉल करें</string>
+    <string name="kbm_help_mouse_wheel">स्क्रीन या सूची स्क्रॉल करें</string>
+    <string name="kbm_help_mouse_back">पिछली स्क्रीन पर लौटें</string>
+    <string name="kbm_help_mouse_context">फ़ोकस किए गए नियंत्रण पर संदर्भ क्रिया खोलें</string>
+
+    <string name="kbm_help_main_reserve">स्लाइडर पर आरक्षित खाली स्थान समायोजित करें</string>
+    <string name="kbm_help_main_controls">फ़ोल्डर, आरक्षित स्थान और भरने के नियंत्रणों के बीच फ़ोकस ले जाएं</string>
+    <string name="kbm_help_schedule_controls">मुख्य स्विच, क्रिया पट्टी और शेड्यूल कार्ड पर नेविगेट करें</string>
+    <string name="kbm_help_settings_rows">पिछली / अगली सेटिंग पंक्ति</string>
+    <string name="kbm_help_settings_activate">चयनकर्ता खोलें या सेटिंग बदलें</string>
+    <string name="kbm_help_dialog_arrows">फ़ील्ड और बटन के बीच फ़ोकस ले जाएं</string>
+    <string name="kbm_help_dialog_confirm">मुख्य क्रिया की पुष्टि करें</string>
+    <string name="kbm_help_dialog_cancel">रद्द करें और संवाद बंद करें</string>
+</resources>

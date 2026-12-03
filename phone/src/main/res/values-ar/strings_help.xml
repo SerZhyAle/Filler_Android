@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">المساعدة</string>
+    <string name="help_back">رجوع</string>
+    <string name="help_keyboard_shortcuts">جميع الاختصارات</string>
+    <string name="help_open_on_site">الفتح في المتصفح على الموقع</string>
+    <string name="help_external_link_title">الفتح في المتصفح؟</string>
+    <string name="help_external_link_message">يؤدي هذا الرابط إلى خارج التطبيق وسيُفتح في المتصفح.</string>
+    <string name="help_action_open">فتح</string>
+
+    <string name="kbm_help_title">الاختصارات وعناصر التحكم</string>
+    <string name="kbm_help_empty">لا توجد اختصارات مسجلة لهذه الشاشة بعد.</string>
+    <string name="kbm_help_open_docs">فتح التوثيق عبر الإنترنت</string>
+    <string name="kbm_help_section_screen">الشاشة</string>
+    <string name="kbm_help_section_dialog">مربع الحوار</string>
+    <string name="kbm_help_section_gamepad">ذراع التحكم</string>
+    <string name="kbm_help_section_mouse">الفأرة</string>
+    <string name="kbm_help_section_global">عامة</string>
+
+    <string name="kbm_help_global_f1">فتح المساعدة لهذه الشاشة أو مربع الحوار</string>
+    <string name="kbm_help_global_back">إغلاق الشاشة أو العودة</string>
+    <string name="kbm_help_global_tab">نقل التركيز للأمام / للخلف</string>
+    <string name="kbm_help_nav_arrows">نقل التركيز بين عناصر التحكم</string>
+    <string name="kbm_help_nav_activate">تفعيل العنصر المحدد</string>
+    <string name="kbm_help_gamepad_left_stick">نقل التركيز</string>
+    <string name="kbm_help_gamepad_right_stick">تمرير الشاشة</string>
+    <string name="kbm_help_gamepad_shoulders">التمرير صفحة للأعلى / للأسفل</string>
+    <string name="kbm_help_mouse_wheel">تمرير الشاشة أو القائمة</string>
+    <string name="kbm_help_mouse_back">العودة إلى الشاشة السابقة</string>
+    <string name="kbm_help_mouse_context">فتح إجراء السياق على العنصر المحدد</string>
+
+    <string name="kbm_help_main_reserve">ضبط المساحة المحجوزة على شريط التمرير</string>
+    <string name="kbm_help_main_controls">نقل التركيز بين المجلد والاحتياطي والتشغيل</string>
+    <string name="kbm_help_schedule_controls">التنقل بين المفتاح الرئيسي وشريط الإجراءات والبطاقات</string>
+    <string name="kbm_help_settings_rows">صف الإعدادات السابق / التالي</string>
+    <string name="kbm_help_settings_activate">فتح القائمة أو تبديل الإعداد</string>
+    <string name="kbm_help_dialog_arrows">نقل التركيز بين الحقول والأزرار</string>
+    <string name="kbm_help_dialog_confirm">تأكيد الإجراء الرئيسي</string>
+    <string name="kbm_help_dialog_cancel">إلغاء وإغلاق مربع الحوار</string>
+</resources>

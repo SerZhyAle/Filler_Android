@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">Довідка</string>
+    <string name="help_back">Назад</string>
+    <string name="help_keyboard_shortcuts">Усі поєднання клавіш</string>
+    <string name="help_open_on_site">Відкрити на сайті в браузері</string>
+    <string name="help_external_link_title">Відкрити у браузері?</string>
+    <string name="help_external_link_message">Це посилання веде за межі застосунку і відкриється у вашому браузері.</string>
+    <string name="help_action_open">Відкрити</string>
+
+    <string name="kbm_help_title">Клавіші та керування</string>
+    <string name="kbm_help_empty">Для цього екрана поєднання клавіш ще не зареєстровані.</string>
+    <string name="kbm_help_open_docs">Відкрити онлайн-документацію</string>
+    <string name="kbm_help_section_screen">Екран</string>
+    <string name="kbm_help_section_dialog">Діалог</string>
+    <string name="kbm_help_section_gamepad">Геймпад</string>
+    <string name="kbm_help_section_mouse">Миша</string>
+    <string name="kbm_help_section_global">Загальні</string>
+
+    <string name="kbm_help_global_f1">Відкрити довідку для поточного екрана або діалогу</string>
+    <string name="kbm_help_global_back">Закрити екран або повернутися</string>
+    <string name="kbm_help_global_tab">Перемістити фокус уперед / назад</string>
+    <string name="kbm_help_nav_arrows">Перемістити фокус між елементами</string>
+    <string name="kbm_help_nav_activate">Активувати вибраний елемент</string>
+    <string name="kbm_help_gamepad_left_stick">Перемістити фокус</string>
+    <string name="kbm_help_gamepad_right_stick">Прокрутити екран</string>
+    <string name="kbm_help_gamepad_shoulders">Прокрутити на сторінку вгору / вниз</string>
+    <string name="kbm_help_mouse_wheel">Прокрутити екран або список</string>
+    <string name="kbm_help_mouse_back">Повернутися на попередній екран</string>
+    <string name="kbm_help_mouse_context">Виконати контекстну дію</string>
+
+    <string name="kbm_help_main_reserve">Змінити резерв вільного місця на повзунку</string>
+    <string name="kbm_help_main_controls">Переміщувати фокус між текою, резервом і запуском</string>
+    <string name="kbm_help_schedule_controls">Переходити по перемикачу, панелі дій і картках</string>
+    <string name="kbm_help_settings_rows">Попередній / наступний рядок налаштувань</string>
+    <string name="kbm_help_settings_activate">Відкрити вибір або перемкнути параметр</string>
+    <string name="kbm_help_dialog_arrows">Переміщувати фокус між полями та кнопками</string>
+    <string name="kbm_help_dialog_confirm">Підтвердити основну дію</string>
+    <string name="kbm_help_dialog_cancel">Скасувати й закрити діалог</string>
+</resources>

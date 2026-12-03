@@ -61,7 +61,7 @@
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-lang="ua" aria-pressed="false">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Passer au thème clair"><span class="gi gi-theme" aria-hidden="true"></span><span>Thème</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Passer au thème clair" title="Passer au thème clair"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn" href="https://github.com/SerZhyAle/Filler_Android/blob/main/README_fr.md" target="_blank" rel="noopener noreferrer"><span>Documentation</span><span class="gi gi-external gi-mirror" aria-hidden="true"></span><span class="sr">, s'ouvre dans une nouvelle fenêtre</span></a>
   <a class="btn btn-primary" href="#get"><span>Installer</span></a>
 </header>
@@ -115,7 +115,7 @@
       <article class="card"><h3>Choisissez l'emplacement, gardez de la place</h3><p>Choisissez le stockage interne, une carte mémoire ou un dossier de celle-ci dans le sélecteur de dossiers d'Android, ou démarrez aussitôt dans le dossier propre à Filler. Filler laisse libre une partie de l'espace pour le système : 1 Go par défaut, et jusqu'à 10 Mo seulement si vous la réduisez avant une exécution. Une seule confirmation indique le dossier, la quantité et la part laissée libre avant que quoi que ce soit ne soit écrit.</p></article>
       <article class="card"><h3>Suivez une exécution, arrêtez à tout moment</h3><p>Pendant que Filler écrit, vous voyez la quantité écrite, le pourcentage et le temps restant. Arrêtez quand vous voulez : les fichiers écrits jusque-là sont supprimés.</p></article>
       <article class="card"><h3>Nettoyer après le retrait d'une carte</h3><p>Filler ne supprime que les fichiers qu'il a écrits et en tient une liste. Après un arrêt, une erreur d'écriture, un redémarrage ou le retrait d'une carte mémoire, il propose de supprimer ce qui reste dès que le stockage est de retour.</p></article>
-      <article class="card"><h3>Remplissage planifié</h3><p>Sur le téléphone, enregistrez une planification et Filler remplit un dossier à l'heure fixée, application fermée, même après un redémarrage, puis supprime les fichiers. Un remplissage planifié laisse libre le 1 Go habituel, s'exécute au plus une fois par jour, et chaque exécution est listée avec son heure et son résultat.</p></article>
+      <article class="card"><h3>Remplissage planifié</h3><p>Sur le téléphone, enregistrez une planification et Filler remplit un dossier à l'heure de début et à l'intervalle choisis avec l'application fermée, même après un redémarrage, puis supprime les fichiers. Chaque planification garde libre la réserve que vous choisissez (1 GB par défaut), et chaque exécution est consignée avec son heure et son résultat. Un widget redimensionnable de l'écran d'accueil affiche les planifications actives, le dernier état et les prochaines exécutions avec les commandes Tout exécuter et Mettre en pause/Reprendre.</p></article>
       <article class="card"><h3>Remplir depuis une montre</h3><p>Sur une montre Wear OS, Filler remplit son propre dossier sur la montre et continue après l'extinction de l'écran. Une notification affiche la progression et un bouton Arrêter.</p></article>
     </div>
   </section>
@@ -182,7 +182,7 @@
   var h=document.documentElement,urls={ru:'index-ru.html',en:'./',ua:'index-uk.html'};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
   var tb=document.getElementById('themeBtn'),labels={light:'Passer au thème sombre',dark:'Passer au thème clair'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var t=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',t);tb.setAttribute('title',t)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

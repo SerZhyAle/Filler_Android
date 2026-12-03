@@ -75,6 +75,13 @@ class FillScheduler(context: Context) {
         workManager().enqueueUniqueWork("${tag(schedule.id)}-run-now", ExistingWorkPolicy.KEEP, request)
     }
 
+    /** Runs every enabled schedule immediately without altering their regular cadence (`FMS_A` Run all, FILLER-0085). */
+    fun runAllNow(schedules: List<FillSchedule>): Int {
+        val enabled = schedules.filter { it.enabled }
+        enabled.forEach { runNow(it) }
+        return enabled.size
+    }
+
     /** The boot re-queue and the app start: every switched-on schedule has its next slot queued. */
     fun queueAll(schedules: List<FillSchedule>) {
         val now = System.currentTimeMillis()

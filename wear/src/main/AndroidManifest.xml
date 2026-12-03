@@ -34,10 +34,13 @@
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
 
+        <!-- The launch theme shows the launcher icon on black while the app starts (Wear quality rule WO-V15,
+             FILLER-0094); MainActivity replaces it before its window is created. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.FillerWear.Launch">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -49,5 +52,40 @@
             android:name=".run.FillerRunService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- Quick-access carousel Tile showing watch free space and launching Filler (FILLER-0089). -->
+        <service
+            android:name=".tile.FillerTileService"
+            android:description="@string/wear_tile_filler_description"
+            android:exported="true"
+            android:label="@string/wear_tile_filler_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview_filler" />
+        </service>
+
+        <!-- Wear Data Layer listener for paired-phone capability and theme/language sync (FILLER-0089). -->
+        <service
+            android:name=".data.wear.WatchWearListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/filler"
+                    android:scheme="wear" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
+                <data
+                    android:host="*"
+                    android:path="/filler_phone_companion"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

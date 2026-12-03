@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">Guida</string>
+    <string name="help_back">Indietro</string>
+    <string name="help_keyboard_shortcuts">Tutte le scorciatoie</string>
+    <string name="help_open_on_site">Apri nel browser sul sito web</string>
+    <string name="help_external_link_title">Aprire nel browser?</string>
+    <string name="help_external_link_message">Questo collegamento porta fuori dall\'app e si apre nel browser.</string>
+    <string name="help_action_open">Apri</string>
+
+    <string name="kbm_help_title">Scorciatoie e controlli</string>
+    <string name="kbm_help_empty">Nessuna scorciatoia registrata per questa schermata.</string>
+    <string name="kbm_help_open_docs">Apri documentazione online</string>
+    <string name="kbm_help_section_screen">Schermata</string>
+    <string name="kbm_help_section_dialog">Finestra di dialogo</string>
+    <string name="kbm_help_section_gamepad">Gamepad</string>
+    <string name="kbm_help_section_mouse">Mouse</string>
+    <string name="kbm_help_section_global">Globali</string>
+
+    <string name="kbm_help_global_f1">Apri la guida per questa schermata o finestra</string>
+    <string name="kbm_help_global_back">Chiudi schermata o torna indietro</string>
+    <string name="kbm_help_global_tab">Sposta lo stato attivo avanti / indietro</string>
+    <string name="kbm_help_nav_arrows">Sposta lo stato attivo tra i controlli</string>
+    <string name="kbm_help_nav_activate">Attiva il controllo selezionato</string>
+    <string name="kbm_help_gamepad_left_stick">Sposta lo stato attivo</string>
+    <string name="kbm_help_gamepad_right_stick">Scorri schermata</string>
+    <string name="kbm_help_gamepad_shoulders">Scorri di una pagina su / giù</string>
+    <string name="kbm_help_mouse_wheel">Scorri schermata o elenco</string>
+    <string name="kbm_help_mouse_back">Torna alla schermata precedente</string>
+    <string name="kbm_help_mouse_context">Apri azione contestuale sul controllo attivo</string>
+
+    <string name="kbm_help_main_reserve">Regola lo spazio mantenuto libero sul cursore</string>
+    <string name="kbm_help_main_controls">Sposta lo stato attivo tra cartella, riserva e riempimento</string>
+    <string name="kbm_help_schedule_controls">Naviga tra interruttore principale, barra azioni e pianificazioni</string>
+    <string name="kbm_help_settings_rows">Riga impostazioni precedente / successiva</string>
+    <string name="kbm_help_settings_activate">Apri selettore o attiva opzione</string>
+    <string name="kbm_help_dialog_arrows">Sposta lo stato attivo tra campi e pulsanti</string>
+    <string name="kbm_help_dialog_confirm">Conferma azione principale</string>
+    <string name="kbm_help_dialog_cancel">Annulla e chiudi finestra</string>
+</resources>

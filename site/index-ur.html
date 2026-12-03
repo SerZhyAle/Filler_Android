@@ -61,7 +61,7 @@
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-lang="ua" aria-pressed="false">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="ہلکے تھیم پر جائیں"><span class="gi gi-theme" aria-hidden="true"></span><span>تھیم</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="ہلکے تھیم پر جائیں" title="ہلکے تھیم پر جائیں"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn" href="https://github.com/SerZhyAle/Filler_Android/blob/main/README_ur.md" target="_blank" rel="noopener noreferrer"><span>دستاویزات</span><span class="gi gi-external gi-mirror" aria-hidden="true"></span><span class="sr">، نئی ونڈو میں کھلتا ہے</span></a>
   <a class="btn btn-primary" href="#get"><span>انسٹال</span></a>
 </header>
@@ -115,7 +115,7 @@
       <article class="card"><h3>جگہ منتخب کریں، کچھ گنجائش بچا کر رکھیں</h3><p>Android کے فولڈر پکر میں اندرونی اسٹوریج، میموری کارڈ یا اس پر کوئی فولڈر منتخب کریں، یا فوراً Filler کے اپنے فولڈر میں شروع کریں۔ Filler خالی جگہ کا کچھ حصہ سسٹم کے لیے رکھتا ہے: بطور ڈیفالٹ 1 GB، اور اگر آپ رن سے پہلے اسے کم کریں تو کم سے کم 10 MB تک۔ کچھ بھی لکھنے سے پہلے ایک تصدیق میں فولڈر، مقدار اور خالی رکھا جانے والا حصہ بتایا جاتا ہے۔</p></article>
       <article class="card"><h3>رن پر نظر رکھیں، کسی بھی لمحے روکیں</h3><p>جب Filler لکھ رہا ہوتا ہے تو آپ دیکھتے ہیں کہ کتنا لکھا گیا، کتنے فیصد کام ہوا اور کتنا وقت باقی ہے۔ جب چاہیں روک دیں: اب تک لکھی گئی فائلیں حذف کر دی جاتی ہیں۔</p></article>
       <article class="card"><h3>کارڈ نکالے جانے کے بعد صفائی</h3><p>Filler صرف اپنی لکھی ہوئی فائلیں حذف کرتا ہے اور ان کی فہرست رکھتا ہے۔ روکے جانے، لکھنے کی خرابی، ری اسٹارٹ یا میموری کارڈ نکالے جانے کے بعد، اسٹوریج واپس آتے ہی وہ باقی رہ جانے والی فائلیں حذف کرنے کی پیشکش کرتا ہے۔</p></article>
-      <article class="card"><h3>شیڈول پر بھرنا</h3><p>فون پر ایک شیڈول محفوظ کریں اور Filler مقررہ وقت پر ایپ بند ہونے پر بھی، حتیٰ کہ ری اسٹارٹ کے بعد بھی، فولڈر بھرتا ہے، پھر فائلیں حذف کر دیتا ہے۔ شیڈول شدہ بھرنا معمول کی 1 GB جگہ خالی رکھتا ہے، دن میں زیادہ سے زیادہ ایک بار چلتا ہے، اور ہر رن اپنے وقت اور نتیجے کے ساتھ درج ہوتا ہے۔</p></article>
+      <article class="card"><h3>شیڈول پر بھرنا</h3><p>فون پر شیڈول محفوظ کریں اور Filler ایپ بند ہونے پر بھی مقررہ وقتِ آغاز اور وقفے پر کسی فولڈر کو بھر دیتا ہے، حتیٰ کہ ری اسٹارٹ کے بعد بھی، اور پھر فائلیں حذف کر دیتا ہے۔ ہر شیڈول آپ کا منتخب کردہ ریزرو خالی رکھتا ہے (طے شدہ 1 GB)، اور ہر رن اپنے وقت اور نتیجے کے ساتھ درج ہوتا ہے۔ ہوم اسکرین پر سائز بدلنے والا ویجیٹ فعال شیڈولز، آخری حیثیت اور آنے والے رنز کے ساتھ سب چلائیں اور روکیں/دوبارہ شروع کریں کنٹرول دکھاتا ہے۔</p></article>
       <article class="card"><h3>گھڑی سے بھرنا</h3><p>Wear OS گھڑی پر Filler گھڑی میں اپنا فولڈر بھرتا ہے اور اسکرین بند ہونے کے بعد بھی جاری رہتا ہے۔ ایک نوٹیفکیشن میں پیش رفت اور “روکیں” بٹن دکھایا جاتا ہے۔</p></article>
     </div>
   </section>
@@ -182,7 +182,7 @@
   var h=document.documentElement,urls={ru:'index-ru.html',en:'./',ua:'index-uk.html'};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
   var tb=document.getElementById('themeBtn'),labels={light:'گہرے تھیم پر جائیں',dark:'ہلکے تھیم پر جائیں'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var t=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',t);tb.setAttribute('title',t)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

@@ -41,6 +41,16 @@ class RunScheduledFillUseCaseTest {
     }
 
     @Test
+    fun `a schedule with a custom reserve leaves that amount free`() = runTest {
+        val customReserve = 100L shl 20
+        val result = useCase(TREE, NAME, reserveBytes = customReserve)
+
+        assertEquals(ScheduledFillOutcome.OK, result.outcome)
+        assertEquals(customReserve, storage.lowest)
+        assertEquals(INITIAL_SPACE - customReserve, result.writtenBytes)
+    }
+
+    @Test
     fun `a fill whose cleanup did not finish is never a success`() = runTest {
         storage.cleanupSucceeds = false
         val finished = useCase(TREE, NAME)

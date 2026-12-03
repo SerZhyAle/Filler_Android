@@ -61,7 +61,7 @@
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-lang="ua" aria-pressed="false">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Mudar para o tema claro"><span class="gi gi-theme" aria-hidden="true"></span><span>Tema</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Mudar para o tema claro" title="Mudar para o tema claro"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn" href="https://github.com/SerZhyAle/Filler_Android/blob/main/README_pt.md" target="_blank" rel="noopener noreferrer"><span>Documentação</span><span class="gi gi-external gi-mirror" aria-hidden="true"></span><span class="sr">, abre em uma nova janela</span></a>
   <a class="btn btn-primary" href="#get"><span>Instalar</span></a>
 </header>
@@ -115,7 +115,7 @@
       <article class="card"><h3>Escolha onde, mantenha uma reserva</h3><p>Selecione o armazenamento interno, um cartão de memória ou uma pasta nele no seletor de pastas do Android, ou comece imediatamente na pasta própria do Filler. O Filler mantém parte do espaço livre para o sistema: 1 GB por padrão, ou apenas 10 MB se você reduzir esse valor antes de uma execução. Uma única confirmação informa a pasta, a quantidade e a parte mantida livre antes que qualquer coisa seja gravada.</p></article>
       <article class="card"><h3>Acompanhe a execução e pare quando quiser</h3><p>Enquanto o Filler grava, você vê quanto já foi gravado, a porcentagem e o tempo restante. Pare quando quiser: os arquivos gravados até então são excluídos.</p></article>
       <article class="card"><h3>Limpeza depois de um cartão retirado</h3><p>O Filler exclui somente os arquivos que gravou e mantém uma lista deles. Após uma interrupção, um erro de gravação, uma reinicialização ou a remoção de um cartão de memória, ele oferece excluir o que restou assim que o armazenamento voltar.</p></article>
-      <article class="card"><h3>Preenchimento agendado</h3><p>No telefone, salve um agendamento e o Filler preenche uma pasta no horário definido com o app fechado, mesmo depois de reiniciar, e então exclui os arquivos. Um preenchimento agendado mantém livre o 1 GB habitual, é executado no máximo uma vez por dia, e cada execução aparece na lista com o horário e o resultado.</p></article>
+      <article class="card"><h3>Preenchimento agendado</h3><p>No celular, salve um agendamento e o Filler preenche uma pasta na hora de início e no intervalo definidos com o app fechado, mesmo após reiniciar, e depois apaga os arquivos. Cada agendamento mantém livre a reserva escolhida (1 GB por padrão), e cada execução é listada com horário e resultado. Um widget redimensionável na tela inicial mostra os agendamentos ativos, o último status e as próximas execuções com os controles Executar tudo e Pausar/Retomar.</p></article>
       <article class="card"><h3>Preenchimento no relógio</h3><p>Em um relógio Wear OS, o Filler preenche a pasta própria dele no relógio e continua depois que a tela se apaga. Uma notificação mostra o progresso e um botão Parar.</p></article>
     </div>
   </section>
@@ -182,7 +182,7 @@
   var h=document.documentElement,urls={ru:'index-ru.html',en:'./',ua:'index-uk.html'};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
   var tb=document.getElementById('themeBtn'),labels={light:'Mudar para o tema escuro',dark:'Mudar para o tema claro'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var t=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',t);tb.setAttribute('title',t)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Night base theme aligned with FastMediaSorter (FILLER-0067; source app_v2/src/main/res/values-night/themes.xml).
-     Preserves ThemeOverlay.Filler.MaterialAlertDialog (S0033 / FILLER-0067 Q2) so dark-mode dialogs keep the product
-     rectangular answer styles. -->
+<!-- Night base theme aligned with FastMediaSorter (FILLER-0067, FILLER-0083; source app_v2/src/main/res/values-night/themes.xml).
+     Wires ThemeOverlay.Filler.MaterialAlertDialog and toolbar action/overflow button styles in dark mode. -->
 <resources>
     <style name="Base.Theme.Filler" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/blue_500</item>
@@ -23,5 +22,9 @@
         <item name="colorOutlineVariant">@color/m3_surface_variant</item>
         <item name="android:windowBackground">@color/item_normal</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Filler.MaterialAlertDialog</item>
+        <item name="actionButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
+        <item name="android:actionButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
+        <item name="toolbarNavigationButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
+        <item name="actionOverflowButtonStyle">@style/Widget.Filler.Toolbar.OverflowButton</item>
     </style>
 </resources>

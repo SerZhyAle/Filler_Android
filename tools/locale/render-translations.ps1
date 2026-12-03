@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 <#
 .SYNOPSIS
     Renders the translated pages and documents of Filler from their English sources and one dictionary per language
@@ -62,17 +62,20 @@ if ($Language) {
 }
 
 $pageSources = @('index', 'privacy', '404')
-$kinds = @('page', 'guide', 'listing', 'readme')
+$helpSources = @('index', 'filler', 'scheduled-operations', 'settings')
+$kinds = @('page', 'guide', 'listing', 'readme', 'help')
 function Get-SourceFiles([string]$Kind) {
     switch ($Kind) {
         'page' { return @($pageSources | ForEach-Object { "site/$_.html" }) }
         'guide' { return @('docs/INSTALL_TRUST.md') }
         'listing' { return @('docs/play/PLAY_LISTING.md') }
         'readme' { return @('README.md') }
+        'help' { return @($helpSources | ForEach-Object { "phone/src/main/assets/help/en/$_.html" }) }
     }
 }
 function Get-TargetFile([string]$Source, [string]$Code) {
     if ($Source -eq 'README.md') { if ($Code -eq 'en') { return 'README.md' }; return "README_$Code.md" }
+    if ($Source -match '^phone/src/main/assets/help/en/(.+\.html)$') { return "phone/src/main/assets/help/$Code/$($Matches[1])" }
     if ($Code -eq 'en') { return $Source }
     return ($Source -replace '\.(html|md)$', "-$Code.`$1")
 }
@@ -96,7 +99,7 @@ function ConvertTo-Key([string]$Text) { return [regex]::Replace($Text, '\s+', ' 
 
 # ---- HTML: one traversal serves extraction and rendering ------------------------------------------------------------
 $tokenRx = [regex]::new('(?s)<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<noscript\b.*?</noscript>|<nav class="locale-row".*?</nav>|<[^>]+>|[^<]+')
-$blockTags = @('title', 'h1', 'h2', 'h3', 'h4', 'p', 'li', 'figcaption', 'td', 'th')
+$blockTags = @('title', 'h1', 'h2', 'h3', 'h4', 'p', 'li', 'dt', 'dd', 'figcaption', 'td', 'th')
 $attributeRx = [regex]::new('\s(?:aria-label|title|alt|placeholder|content)="')
 function Convert-Attributes([string]$Tag, [scriptblock]$Translate) {
     if (-not $attributeRx.IsMatch($Tag)) { return $Tag }
@@ -440,7 +443,7 @@ foreach ($lang in $languages) {
             $name = if ($kind -eq 'page') { [IO.Path]::GetFileNameWithoutExtension($source) } else { $null }
             if ($lang.hand -contains $kind) {
                 # a hand-written file: only its generated regions are rendered
-                if ($kind -eq 'listing') { continue }
+                if ($kind -eq 'listing' -or $kind -eq 'help') { continue }
                 $text = Read-Source $target
                 if ($kind -eq 'page') {
                     if ($name -ne '404') { $text = Set-Region $text 'alternates' (Get-Alternates $name) $target }
@@ -461,6 +464,14 @@ foreach ($lang in $languages) {
                 $english = Set-Region $english 'row' (Get-LocaleRow $name $lang) $source
                 $translated = Convert-Html $english { param($key) $map[$key] }
                 $targets[$target] = ConvertTo-LocalPage $translated $name $lang
+                continue
+            }
+            if ($kind -eq 'help') {
+                $english = Read-Source $source
+                $translated = Convert-Html $english { param($key) $map[$key] }
+                $translated = $translated.Replace('<html lang="en" dir="ltr"', "<html lang=`"$($lang.tag)`" dir=`"$($lang.dir)`"")
+                $translated = $translated.Replace("<head>`n", "<head>`n<!-- Rendered by tools/locale/render-translations.ps1 from $(Split-Path -Leaf $source) and tools/locale/dictionaries/$($lang.code).json. Never edit it by hand. -->`n")
+                $targets[$target] = $translated
                 continue
             }
             $body = Invoke-SourceTraversal $source { param($key) $map[$key] }
@@ -523,6 +534,7 @@ foreach ($rel in $targets.Keys) {
     if (-not $Check) {
         $text = $targets[$rel]
         if ($null -ne $old -and $old.Contains("`r`n")) { $text = $text.Replace("`n", "`r`n") }
+        New-Item -ItemType Directory -Force (Split-Path -Parent $path) | Out-Null
         [IO.File]::WriteAllText($path, $text, $utf8)
     }
 }

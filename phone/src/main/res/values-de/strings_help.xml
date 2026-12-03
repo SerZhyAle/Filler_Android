@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">Hilfe</string>
+    <string name="help_back">Zurück</string>
+    <string name="help_keyboard_shortcuts">Alle Tastenkürzel</string>
+    <string name="help_open_on_site">Auf der Website im Browser öffnen</string>
+    <string name="help_external_link_title">Im Browser öffnen?</string>
+    <string name="help_external_link_message">Dieser Link führt aus der App heraus und öffnet sich in Ihrem Browser.</string>
+    <string name="help_action_open">Öffnen</string>
+
+    <string name="kbm_help_title">Kürzel und Steuerung</string>
+    <string name="kbm_help_empty">Für diesen Bildschirm sind noch keine Tastenkürzel registriert.</string>
+    <string name="kbm_help_open_docs">Online-Dokumentation öffnen</string>
+    <string name="kbm_help_section_screen">Bildschirm</string>
+    <string name="kbm_help_section_dialog">Dialog</string>
+    <string name="kbm_help_section_gamepad">Gamepad</string>
+    <string name="kbm_help_section_mouse">Maus</string>
+    <string name="kbm_help_section_global">Global</string>
+
+    <string name="kbm_help_global_f1">Hilfe für diesen Bildschirm oder Dialog öffnen</string>
+    <string name="kbm_help_global_back">Bildschirm schließen oder zurückkehren</string>
+    <string name="kbm_help_global_tab">Fokus vor / zurück bewegen</string>
+    <string name="kbm_help_nav_arrows">Fokus zwischen Steuerelementen bewegen</string>
+    <string name="kbm_help_nav_activate">Fokussiertes Element aktivieren</string>
+    <string name="kbm_help_gamepad_left_stick">Fokus bewegen</string>
+    <string name="kbm_help_gamepad_right_stick">Bildschirm scrollen</string>
+    <string name="kbm_help_gamepad_shoulders">Eine Seite nach oben / unten scrollen</string>
+    <string name="kbm_help_mouse_wheel">Bildschirm oder Liste scrollen</string>
+    <string name="kbm_help_mouse_back">Zum vorherigen Bildschirm zurückkehren</string>
+    <string name="kbm_help_mouse_context">Kontextaktion für fokussiertes Element öffnen</string>
+
+    <string name="kbm_help_main_reserve">Freigehaltenen Speicherplatz am Schieberegler anpassen</string>
+    <string name="kbm_help_main_controls">Fokus zwischen Ordner, Reserve und Füllsteuerung bewegen</string>
+    <string name="kbm_help_schedule_controls">Durch Hauptschalter, Aktionsleiste und Zeitplankarten navigieren</string>
+    <string name="kbm_help_settings_rows">Vorherige / nächste Einstellungszeile</string>
+    <string name="kbm_help_settings_activate">Auswahl öffnen oder Einstellung umschalten</string>
+    <string name="kbm_help_dialog_arrows">Fokus zwischen Feldern und Schaltflächen bewegen</string>
+    <string name="kbm_help_dialog_confirm">Hauptaktion bestätigen</string>
+    <string name="kbm_help_dialog_cancel">Abbrechen und Dialog schließen</string>
+</resources>

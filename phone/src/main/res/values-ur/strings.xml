@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="splash_slogan">دشمن نہیں ڈھونڈ پائے گا..</string>
+    <string name="background_operation_bar_description">پس منظر کی کارروائی جاری ہے۔</string>
 </resources>

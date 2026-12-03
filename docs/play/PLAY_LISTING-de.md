@@ -26,7 +26,7 @@ Immer aufräumen
 Filler löscht nur die Dateien, die es selbst geschrieben hat, niemals etwas anderes. Es führt eine Liste darüber und bietet daher nach einem Stopp, einem Schreibfehler, einem Neustart oder einer entfernten Speicherkarte an, den Rest zu löschen, sobald der Speicher wieder da ist.
 
 Nach Zeitplan
-Speichern Sie einen Zeitplan, und Filler füllt zur festgelegten Zeit bei geschlossener App einen Ordner, auch nach einem Neustart des Telefons, und löscht danach die Dateien. Ein geplantes Füllen hält immer das übliche 1 GB frei, läuft höchstens einmal am Tag, und jeder Lauf wird mit Uhrzeit und Ergebnis aufgelistet.
+Speichern Sie einen Zeitplan, und Filler füllt einen Ordner zur festgelegten Startzeit und im eingestellten Intervall bei geschlossener App, sogar nach einem Neustart des Telefons, und löscht die Dateien anschließend wieder. Jeder Zeitplan hält die gewählte Reserve frei (standardmäßig 1 GB), und jeder Lauf wird mit Zeit und Ergebnis aufgelistet. Ein in der Größe anpassbares Startbildschirm-Widget zeigt aktive Zeitpläne, den letzten Status und anstehende Läufe mit Schaltflächen zum Ausführen aller und Pausieren/Fortsetzen.
 
 Jedes Gerät, auch die Uhr
 Filler funktioniert mit Touch, Tastatur, Maus und Steuerkreuz, im Hoch- und Querformat, auf Telefonen, Tablets und anderen Android-Geräten sowie auf Wear OS-Uhren.
@@ -38,4 +38,4 @@ Die Oberfläche der Android-App gibt es in 13 Sprachen.
 
 ## What's new
 
-Erste Veröffentlichung von Filler für Android-Smartphones, -Tablets und Wear OS-Uhren: freien Speicherplatz mit temporären Dateien füllen und danach wieder löschen, freizuhaltende Reserve festlegen, automatische Läufe planen, Farbthemen wechseln, die integrierte Hilfe nutzen und die App in 13 Sprachen ohne Internetzugriff ausführen.
+Zeitpläne haben jetzt Startzeit, Wiederholungsintervall und eigene Reserve; ein größenveränderbares Widget zeigt sie mit „Alle ausführen“ und „Alle pausieren“. Neue Einstellungen: Sprache, Farbschema, „Bildschirm aktiv halten“, Diagnoseprotokolle und Info. Die Hilfe öffnet sich offline mit einer Übersicht der Tastenkürzel. Die Uhr-App ist neu aufgebaut, mit Farbschemata, Einstellungen und Filler-Kachel, öffnet Filler auf dem Smartphone und zeigt beim Start ihr Symbol.

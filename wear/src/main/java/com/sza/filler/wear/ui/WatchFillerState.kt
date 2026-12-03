@@ -30,19 +30,28 @@ data class WatchFillerState(
     val place: FillerPlace? = null,
     val accessible: Boolean = false,
     val availableBytes: Long? = null,
+    val totalBytes: Long? = null,
     val running: Boolean = false,
     val plannedBytes: Long = 0,
     val writtenBytes: Long = 0,
+    /** Live write speed in bytes/sec over the recent rolling window; null until enough span is observed. */
+    val bytesPerSecond: Long? = null,
     /** Null until the run has been observed long enough for a time to be honest. */
     val remainingMillis: Long? = null,
-    /** An earlier session still lists files in the journal; Start stays refused until they are deleted. */
+    /** An earlier session still lists files in the journal; Start stays refused until they are deleted or resumed. */
     val pending: Boolean = false,
+    /** True when the pending session's storage target is mounted and writable for resume (FILLER-0049 / FILLER-0088). */
+    val pendingAccessible: Boolean = false,
     val outcome: WatchFillerOutcome? = null,
     val reserveBytes: Long = FILLER_RESERVE_BYTES,
 ) {
     /** Unknown free space (null) never starts a run, exactly as on the phone. */
     val canStart: Boolean
         get() = !running && !pending && accessible && (availableBytes ?: 0) > reserveBytes
+
+    /** True when an interrupted run can continue via FillerEngine.resume() (FILLER-0049 parity on watch). */
+    val canResume: Boolean
+        get() = !running && pending && pendingAccessible
 
     val reserveIndex: Int
         get() = RESERVE_CHOICES_BYTES.indexOf(reserveBytes).takeIf { it >= 0 } ?: RESERVE_CHOICES_BYTES.lastIndex

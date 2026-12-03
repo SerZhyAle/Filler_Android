@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restricted strictly to the logs/ subdirectory so FileProvider never exposes app preferences or journals. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path
+        name="log_exports"
+        path="logs/" />
+    <files-path
+        name="internal_logs"
+        path="logs/" />
+    <external-files-path
+        name="external_logs"
+        path="logs/" />
+</paths>

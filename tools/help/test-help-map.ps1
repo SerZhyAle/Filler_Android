@@ -23,7 +23,7 @@ $pristine = Join-Path $work 'pristine'
 
 function Copy-Subset([string]$From, [string]$To) {
     foreach ($rel in 'phone/src/main/AndroidManifest.xml', 'phone/src/main/assets', 'phone/src/main/java',
-        'wear/src/main/AndroidManifest.xml', 'wear/src/main/java') {
+        'wear/src/main/AndroidManifest.xml', 'wear/src/main/java', 'tools/locale/locales.json') {
         $dst = Join-Path $To $rel
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
         Copy-Item -LiteralPath (Join-Path $From $rel) -Destination $dst -Recurse -Force
@@ -55,8 +55,11 @@ $passLine = '^help-map: PASS \('
 $failLine = '^help-map: FAIL \(\d+ finding\(s\)\)$'
 $unverifiedLine = '^help-map: COULD NOT VERIFY \('
 $sched = 'phone/src/main/java/com/sza/filler/ui/schedule/ScheduleActivity.kt'
+$schedDlg = 'phone/src/main/java/com/sza/filler/ui/schedule/ScheduledOperationDialog.kt'
+$schedMgr = 'phone/src/main/java/com/sza/filler/ui/schedule/ScheduledOperationsScreenManager.kt'
 $other = 'phone/src/main/java/com/sza/filler/data/filler/AppFillerStorage.kt'
 $res = 'phone/src/main/res'
+$helpDir = 'phone/src/main/assets/help'
 
 $cases = @(
     @{ Name = 'pass: the tree as it is'; Exit = 0; Verdict = $passLine; Expect = @('WearMainActivity +inherit +activity\(wear\)'); Mutate = { param($t) } }
@@ -65,14 +68,14 @@ $cases = @(
     @{ Name = 'surface: row with no surface'; Exit = 1; Verdict = $failLine
        Expect = @('row GhostDialog has no surface'); Mutate = { param($t) Edit-Map $t { param($m) $m['surfaces'] += @{ id = 'GhostDialog'; name = 'Ghost'; form = 'none'; reason = 'x' } } } }
     @{ Name = 'surface: dialog site with no marker'; Exit = 1; Verdict = $failLine
-       Expect = @('dialog site phone/src/main/java/.*ScheduleActivity\.kt:\d+ has no', 'row ScheduleDeleteDialog has no surface')
-       Mutate = { param($t) Edit-Text $t $sched '(?m)^\s*// help-surface: ScheduleDeleteDialog\r?\n' '' } }
+       Expect = @('dialog site phone/src/main/java/.*ScheduledOperationsScreenManager\.kt:\d+ has no', 'row ScheduleDeleteDialog has no surface')
+       Mutate = { param($t) Edit-Text $t $schedMgr '(?m)^\s*// help-surface: ScheduleDeleteDialog\r?\n' '' } }
     @{ Name = 'surface: watch dialog site with no marker'; Exit = 1; Verdict = $failLine
        Expect = @('dialog site wear/src/main/java/.*MainActivity\.kt:\d+ has no')
        Mutate = { param($t) Edit-Text $t 'wear/src/main/java/com/sza/filler/wear/MainActivity.kt' '(?m)^\s*// help-surface: SystemNotificationPermission\r?\n' '' } }
     @{ Name = 'surface: marker naming no row'; Exit = 1; Verdict = $failLine
-       Expect = @("marker 'NoSuchRow' names no row", 'row ScheduleRepeatDialog has no surface')
-       Mutate = { param($t) Edit-Text $t $sched 'help-surface: ScheduleRepeatDialog' 'help-surface: NoSuchRow' } }
+       Expect = @("marker 'NoSuchRow' names no row", 'row ScheduleIntervalDialog has no surface')
+       Mutate = { param($t) Edit-Text $t $schedDlg 'help-surface: ScheduleIntervalDialog' 'help-surface: NoSuchRow' } }
     @{ Name = 'surface: marker on no site'; Exit = 1; Verdict = $failLine
        Expect = @("marker 'SystemTimePicker' at phone/src/main/java/.*AppFillerStorage\.kt:1 sits on no dialog site")
        Mutate = { param($t) $p = Join-Path $t $other; [IO.File]::WriteAllText($p, "// help-surface: SystemTimePicker`n" + [IO.File]::ReadAllText($p)) } }
@@ -90,8 +93,6 @@ $cases = @(
        Expect = @('inherit row WearMainActivity reaches no help'); Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'WearMainActivity')['parent'] = 'SystemTimePicker' } } }
     @{ Name = 'map: inherit row without a parent'; Exit = 1; Verdict = $failLine
        Expect = @('inherit row WearMainActivity names no parent'); Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'WearMainActivity').Remove('parent') } } }
-    @{ Name = 'map: page form'; Exit = 1; Verdict = $failLine
-       Expect = @('row FillerConfirmDialog has form page'); Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'FillerConfirmDialog')['form'] = 'page' } } }
     @{ Name = 'map: duplicate id'; Exit = 1; Verdict = $failLine
        Expect = @('row id SystemTimePicker appears twice'); Mutate = { param($t) Edit-Map $t { param($m) $m['surfaces'] += @{ id = 'SystemTimePicker'; name = 'Time'; form = 'none'; reason = 'x' } } } }
     @{ Name = 'map: unknown form'; Exit = 1; Verdict = $failLine
@@ -103,67 +104,52 @@ $cases = @(
     @{ Name = 'map: two activities, one surface id'; Exit = 1; Verdict = $failLine
        Expect = @('two manifest activities give the surface id FillerActivity')
        Mutate = { param($t) Edit-Text $t 'phone/src/main/AndroidManifest.xml' 'android:name="\.ui\.schedule\.ScheduleActivity"' 'android:name=".ui.other.FillerActivity"' } }
-    @{ Name = 'layer: row without a help id'; Exit = 1; Verdict = $failLine
-       Expect = @('layer row FillerActivity has no help id'); Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'FillerActivity').Remove('help') } } }
-    @{ Name = 'layer: help id with no entries'; Exit = 1; Verdict = $failLine
-       Expect = @("layer row FillerActivity names help id 'nope' with no entries"); Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'FillerActivity')['help'] = 'nope' } } }
-    @{ Name = 'layer: duplicate anchor'; Exit = 1; Verdict = $failLine
-       Expect = @("help id filler has the anchor 'place' twice")
-       Mutate = { param($t) Edit-Text $t 'phone/src/main/java/com/sza/filler/ui/help/HelpLayerContent.kt' '"choose-folder"' '"place"' } }
-    @{ Name = 'layer: entry the gate cannot read'; Exit = 1; Verdict = $failLine
-       Expect = @('list filler declares 12 entries and the gate reads 11')
-       Mutate = { param($t) Edit-Text $t 'phone/src/main/java/com/sza/filler/ui/help/HelpLayerContent.kt' 'R\.id\.btnFillerStart,' '0,' } }
-    @{ Name = 'layer: branch naming no constant'; Exit = 1; Verdict = $failLine
-       Expect = @('entries\(\) branch SCHEDULEX -> schedule names no help id constant', 'entry list schedule is reached by no entries\(\) branch')
-       Mutate = { param($t) Edit-Text $t 'phone/src/main/java/com/sza/filler/ui/help/HelpLayerContent.kt' 'SCHEDULE -> schedule' 'SCHEDULEX -> schedule' } }
-    @{ Name = 'layer: translatable false is exempt'; Exit = 0; Verdict = $passLine; Expect = @()
-       Mutate = { param($t)
-           Edit-Text $t "$res/values/strings_filler.xml" '<string name="filler_help_start_text">' '<string name="filler_help_start_text" translatable="false">'
-           Edit-Text $t "$res/values-de/strings_filler.xml" '(?s)\s*<string name="filler_help_start_text">.*?</string>' '' } }
-    @{ Name = 'layer: view id missing in landscape'; Exit = 1; Verdict = $failLine
-       Expect = @("entry 'start' of help id filler marks R\.id\.btnFillerStart, which is missing from phone/src/main/res/layout-land/activity_filler\.xml")
-       Mutate = { param($t) Edit-Text $t "$res/layout-land/activity_filler.xml" '@\+id/btnFillerStart"' '@+id/btnFillerStartX"' } }
-    @{ Name = 'layer: view id missing everywhere'; Exit = 1; Verdict = $failLine
-       Expect = @("entry 'add' of help id schedule marks R\.id\.btnScheduleAdd, which is in no layout or menu of ScheduleActivity")
-       Mutate = { param($t) Edit-Text $t "$res/layout/activity_schedule.xml" '@\+id/btnScheduleAdd"' '@+id/btnScheduleAddX"' } }
-    @{ Name = 'layer: menu id missing'; Exit = 1; Verdict = $failLine
-       Expect = @('R\.id\.action_help, which is in no layout or menu of FillerActivity')
-       Mutate = { param($t) Edit-Text $t "$res/menu/menu_filler_help.xml" '@\+id/action_help"' '@+id/action_helpx"' } }
-    @{ Name = 'layer: string missing in one locale'; Exit = 1; Verdict = $failLine
-       Expect = @('string filler_help_start_text \(used by filler/start\) is missing from values-de$')
-       Mutate = { param($t) Edit-Text $t "$res/values-de/strings_filler.xml" '(?s)\s*<string name="filler_help_start_text">.*?</string>' '' } }
-    @{ Name = 'layer: string missing in the default locale'; Exit = 1; Verdict = $failLine
-       Expect = @('string schedule_help_add_text \(used by schedule/add\) is missing from values$')
-       Mutate = { param($t) Edit-Text $t "$res/values/strings_schedule.xml" '(?s)\s*<string name="schedule_help_add_text">.*?</string>' '' } }
-    @{ Name = 'layer: locale folder missing'; Exit = 1; Verdict = $failLine
-       Expect = @('locale folder phone/src/main/res/values-ur is missing')
-       Mutate = { param($t) Remove-Item -LiteralPath (Join-Path $t "$res/values-ur") -Recurse -Force } }
-    @{ Name = 'layer: locale folder not declared'; Exit = 1; Verdict = $failLine
-       Expect = @('folder values-nl carries strings but is not one of the 13 locales')
-       Mutate = { param($t) Copy-Item -LiteralPath (Join-Path $t "$res/values-de") -Destination (Join-Path $t "$res/values-nl") -Recurse } }
-    @{ Name = 'layer: row anchor is no entry'; Exit = 1; Verdict = $failLine
-       Expect = @("layer row FillerActivity has the anchor 'nowhere'")
-       Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'FillerActivity')['anchor'] = 'nowhere' } } }
-    @{ Name = 'layer: inherit row anchor is no entry'; Exit = 1; Verdict = $failLine
-       Expect = @("inherit row WearMainActivity has the anchor 'nowhere', which is no entry of help id 'filler'")
+    @{ Name = 'page: row without a help id'; Exit = 1; Verdict = $failLine
+       Expect = @('page row FillerActivity has no help id'); Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'FillerActivity').Remove('help') } } }
+    @{ Name = 'page: missing locale html file'; Exit = 1; Verdict = $failLine
+       Expect = @('missing help page phone/src/main/assets/help/de/filler\.html')
+       Mutate = { param($t) Remove-Item -LiteralPath (Join-Path $t "$helpDir/de/filler.html") } }
+    @{ Name = 'page: missing no-referrer meta'; Exit = 1; Verdict = $failLine
+       Expect = @('en/filler\.html lacks <meta name="referrer" content="no-referrer">')
+       Mutate = { param($t) Edit-Text $t "$helpDir/en/filler.html" '<meta name="referrer" content="no-referrer">\r?\n' '' } }
+    @{ Name = 'page: remote url in css'; Exit = 1; Verdict = $failLine
+       Expect = @('help\.css contains a remote URL')
+       Mutate = { param($t) [IO.File]::AppendAllText((Join-Path $t "$helpDir/help.css"), "`n@import url('https://example.com/x.css');`n") } }
+    @{ Name = 'page: remote url outside anchor'; Exit = 1; Verdict = $failLine
+       Expect = @('en/index\.html contains a remote URL outside <a href>')
+       Mutate = { param($t) Edit-Text $t "$helpDir/en/index.html" '</body>' '<img src="https://example.com/a.png"></body>' } }
+    @{ Name = 'page: broken local anchor link'; Exit = 1; Verdict = $failLine
+       Expect = @("en/filler\.html has broken local link href='#no-such-anchor'")
+       Mutate = { param($t) Edit-Text $t "$helpDir/en/filler.html" 'href="#choose-folder"' 'href="#no-such-anchor"' } }
+    @{ Name = 'page: duplicate anchor id'; Exit = 1; Verdict = $failLine
+       Expect = @("en/filler\.html defines duplicate anchor '#place'")
+       Mutate = { param($t) Edit-Text $t "$helpDir/en/filler.html" 'id="free-space"' 'id="place"' } }
+    @{ Name = 'page: orphan html file'; Exit = 1; Verdict = $failLine
+       Expect = @('orphan help page phone/src/main/assets/help/en/orphan\.html is not named by help-map\.json')
+       Mutate = { param($t) Set-Content -LiteralPath (Join-Path $t "$helpDir/en/orphan.html") -Value '<html></html>' } }
+    @{ Name = 'page: house style violation'; Exit = 1; Verdict = $failLine
+       Expect = @('en/index\.html breaks house style')
+       Mutate = { param($t) Edit-Text $t "$helpDir/en/index.html" '<h2>What Filler does</h2>' '<h2>What Filler does...</h2>' } }
+    @{ Name = 'page: inherit row anchor is missing'; Exit = 1; Verdict = $failLine
+       Expect = @("inherit row WearMainActivity has anchor 'nowhere', missing from filler\.html")
        Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'WearMainActivity')['anchor'] = 'nowhere' } } }
-    @{ Name = 'layer: inherit row anchor is an entry'; Exit = 0; Verdict = $passLine
-       Expect = @('WearMainActivity +inherit +activity\(wear\)')
-       Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'WearMainActivity')['anchor'] = 'place' } } }
-    @{ Name = 'layer: help id with no row'; Exit = 1; Verdict = $failLine
-       Expect = @("help id 'schedule' in HelpLayerContent.kt is named by no layer row", 'activity ScheduleActivity.*has no row')
-       Mutate = { param($t) Edit-Map $t { param($m) $m['surfaces'] = @($m['surfaces'] | Where-Object { $_['id'] -ne 'ScheduleActivity' }) } } }
+    @{ Name = 'page: inherit dialog anchor is missing'; Exit = 1; Verdict = $failLine
+       Expect = @("inherit row ScheduleEditorDialog has anchor 'nowhere', missing from scheduled-operations\.html")
+       Mutate = { param($t) Edit-Map $t { param($m) (Get-Row $m 'ScheduleEditorDialog')['anchor'] = 'nowhere' } } }
     @{ Name = 'wiring: activity does not wire its row id'; Exit = 1; Verdict = $failLine
-       Expect = @('activity ScheduleActivity has form layer but .*ScheduleActivity\.kt does not call HelpOpenManager\.open')
+       Expect = @('activity ScheduleActivity has form page but .*ScheduleActivity\.kt does not wire HELP_SURFACE_ID')
        Mutate = { param($t) Edit-Text $t $sched 'HELP_SURFACE_ID = "ScheduleActivity"' 'HELP_SURFACE_ID = "ScheduleActivityX"' } }
-    @{ Name = 'wiring: window builds a layer itself'; Exit = 1; Verdict = $failLine
-       Expect = @('AppFillerStorage\.kt:\d+ builds a HelpLayer itself')
-       Mutate = { param($t) $p = Join-Path $t $other; [IO.File]::AppendAllText($p, "`nval stray = HelpLayer(null, emptyList(), null)`n") } }
+    @{ Name = 'wiring: inherit dialog does not wire DialogHelpEntryManager'; Exit = 1; Verdict = $failLine
+       Expect = @('inherit dialog row ScheduleEditorDialog does not call DialogHelpEntryManager')
+       Mutate = { param($t) Edit-Text $t $schedDlg 'DialogHelpEntryManager\.attach\(this, HELP_SURFACE_ID\)' '' } }
+    @{ Name = 'wiring: window opens HelpPageActivity directly'; Exit = 1; Verdict = $failLine
+       Expect = @('AppFillerStorage\.kt:\d+ opens or builds help directly')
+       Mutate = { param($t) $p = Join-Path $t $other; [IO.File]::AppendAllText($p, "`nval stray = com.sza.filler.ui.help.HelpPageActivity::class.java`n") } }
     @{ Name = 'verdict: every finding is reported, not the first'; Exit = 1; Verdict = $failLine
-       Expect = @('row GhostDialog has no surface', 'row SystemTimePicker is none without a reason', 'string filler_help_start_text .* is missing from values-de', 'help-map: FAIL \([3-9]\d* finding')
+       Expect = @('row GhostDialog has no surface', 'row SystemTimePicker is none without a reason', 'missing help page phone/src/main/assets/help/de/filler\.html', 'help-map: FAIL \((?:[3-9]|\d{2,}) finding')
        Mutate = { param($t)
            Edit-Map $t { param($m) $m['surfaces'] += @{ id = 'GhostDialog'; name = 'Ghost'; form = 'none'; reason = 'x' }; (Get-Row $m 'SystemTimePicker')['reason'] = '' }
-           Edit-Text $t "$res/values-de/strings_filler.xml" '(?s)\s*<string name="filler_help_start_text">.*?</string>' '' } }
+           Remove-Item -LiteralPath (Join-Path $t "$helpDir/de/filler.html") } }
     @{ Name = 'unverified: the map is missing'; Exit = 2; Verdict = $unverifiedLine
        Expect = @('COULD NOT VERIFY - missing input phone/src/main/assets/help/help-map\.json', 'help-map: COULD NOT VERIFY \(1 missing input\(s\)\)')
        Mutate = { param($t) Remove-Item -LiteralPath (Join-Path $t 'phone/src/main/assets/help/help-map.json') } }
@@ -173,6 +159,9 @@ $cases = @(
     @{ Name = 'unverified: a manifest is missing'; Exit = 2; Verdict = $unverifiedLine
        Expect = @('COULD NOT VERIFY - missing input wear/src/main/AndroidManifest\.xml')
        Mutate = { param($t) Remove-Item -LiteralPath (Join-Path $t 'wear/src/main/AndroidManifest.xml') } }
+    @{ Name = 'unverified: locales.json is missing'; Exit = 2; Verdict = $unverifiedLine
+       Expect = @('COULD NOT VERIFY - missing input tools/locale/locales\.json')
+       Mutate = { param($t) Remove-Item -LiteralPath (Join-Path $t 'tools/locale/locales.json') } }
 )
 
 $selected = @($cases | Where-Object { $_.Name -like "*$Filter*" })

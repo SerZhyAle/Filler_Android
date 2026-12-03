@@ -26,7 +26,7 @@ Nettoyage, toujours
 Filler ne supprime que les fichiers qu'il a lui-même écrits, jamais rien d'autre. Il en tient une liste : après un arrêt, une erreur d'écriture, un redémarrage ou le retrait d'une carte mémoire, il propose donc de supprimer ce qui reste dès que le stockage est de retour.
 
 Selon une planification
-Enregistrez une planification et Filler remplit un dossier à l'heure fixée, application fermée, même après un redémarrage du téléphone, puis supprime les fichiers. Un remplissage planifié laisse toujours libre le 1 Go habituel, s'exécute au plus une fois par jour, et chaque exécution est listée avec son heure et son résultat.
+Enregistrez une planification et Filler remplit un dossier à l'heure de début et à l'intervalle choisis avec l'application fermée, même après un redémarrage du téléphone, puis supprime les fichiers. Chaque planification garde libre la réserve que vous choisissez (1 GB par défaut), et chaque exécution est consignée avec son heure et son résultat. Un widget redimensionnable de l'écran d'accueil affiche les planifications actives, le dernier état et les prochaines exécutions avec les commandes Tout exécuter et Mettre en pause/Reprendre.
 
 Tout appareil, et la montre
 Filler fonctionne au toucher, au clavier, à la souris et au D-pad, en portrait et en paysage, sur les téléphones, les tablettes et d'autres appareils Android, ainsi que sur les montres Wear OS.
@@ -38,4 +38,4 @@ L'interface de l'application Android est disponible en 13 langues.
 
 ## What's new
 
-Première version de Filler pour téléphones, tablettes Android et montres Wear OS : remplissez l'espace libre avec des fichiers temporaires puis supprimez-les, réglez la réserve libre, planifiez des exécutions automatiques, changez de thème de couleur, utilisez l'aide intégrée et exécutez l'application en 13 langues sans accès Internet.
+Les planifications ont désormais heure de début, intervalle de répétition et réserve propre ; un widget redimensionnable les affiche avec « Tout exécuter » et « Tout mettre en pause ». Nouveaux Paramètres : langue, thème, « Garder l'écran allumé », journaux de diagnostic et À propos. L'aide s'ouvre hors ligne avec un récapitulatif des raccourcis clavier. L'app pour montre est refaite avec thèmes, paramètres et tuile Filler, ouvre Filler sur le téléphone et affiche son icône au démarrage.

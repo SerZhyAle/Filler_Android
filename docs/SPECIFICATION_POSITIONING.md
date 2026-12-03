@@ -26,7 +26,7 @@ file and the check use; the id is never shown to a reader.
    deletes the files written so far.
 3. **cleanup** - Clean up, always. Only the files Filler wrote are deleted, from a list it keeps, and what is left after a stop,
    a write error, a restart or a removed memory card is offered for deletion as soon as the storage is back.
-4. **schedule** - Fill on a schedule. On the phone, at a set time with the app closed, once a day at most, every run listed.
+4. **schedule** - Fill on a schedule. On the phone, at a set start time and interval with the app closed, every run listed.
 5. **watch** - Fill from a watch, on any device. The Wear OS app fills its own folder on the watch and keeps going with the
    screen dark; the phone app works with touch, keyboard, mouse and D-pad.
 

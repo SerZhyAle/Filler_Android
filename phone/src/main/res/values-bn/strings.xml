@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="splash_slogan">শত্রু খুঁজে পাবে না..</string>
+    <string name="background_operation_bar_description">পটভূমিতে কার্যক্রম চলছে</string>
 </resources>

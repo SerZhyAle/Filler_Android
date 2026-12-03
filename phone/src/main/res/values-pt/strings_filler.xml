@@ -36,32 +36,8 @@
     <string name="filler_confirm_reserve_lowered">Isso é menos que o habitual (%1$s), então o sistema e outros apps têm menos espaço enquanto a execução durar.</string>
     <string name="help">Ajuda</string>
     <string name="help_with_key">Ajuda (F1)</string>
-    <string name="filler_help_heading">O que cada parte desta tela faz</string>
-    <string name="filler_help_entry">%1$d. %2$s</string>
-    <string name="filler_help_place_label">Pasta e armazenamento</string>
-    <string name="filler_help_place_text">Mostra a pasta onde os arquivos temporários são gravados e o armazenamento em que ela está.</string>
-    <string name="filler_help_choose_folder_text">Escolhe outra pasta, por exemplo num cartão de memória, para preencher esse armazenamento. Indisponível durante o preenchimento.</string>
-    <string name="filler_help_free_space_label">Espaço livre</string>
-    <string name="filler_help_free_space_text">Quanto espaço o armazenamento tem livre agora. O preenchimento grava arquivos temporários nesse espaço, exceto a parte mantida livre.</string>
-    <string name="filler_help_reserve_text">O controle deslizante define quanto espaço fica livre para o sistema e outros apps durante o preenchimento. A quantidade habitual é a última posição do controle. Uma quantidade menor preenche mais, mas deixa menos espaço, e vale só para o próximo preenchimento. Oculto durante o preenchimento.</string>
-    <string name="filler_help_start_text">Pede confirmação e depois preenche o espaço livre acima da parte mantida livre. Disponível quando uma pasta está escolhida, o espaço livre dela está medido e é maior que essa parte, e nenhum arquivo de um preenchimento anterior aguarda exclusão.</string>
-    <string name="filler_help_confirmation_label">Confirmação</string>
-    <string name="filler_help_confirmation_text">Antes de preencher, uma pergunta mostra quanto será gravado, em que pasta e armazenamento, e quanto fica livre. Se você reduziu o espaço mantido livre, um parágrafo extra avisa, porque o sistema e outros apps ficam com menos espaço durante o preenchimento. Preencher começa; Cancelar não muda nada.</string>
-    <string name="filler_help_progress_label">Progresso</string>
-    <string name="filler_help_progress_text">Durante o preenchimento: quanto já foi gravado do previsto, a parte concluída e o tempo restante.</string>
-    <string name="filler_help_keep_open_label">Manter o app aberto</string>
-    <string name="filler_help_keep_open_text">Durante o preenchimento, pede para manter o app aberto. Se o app fechar, o preenchimento para e os arquivos ficam no armazenamento; abra o app de novo para preencher o restante ou excluí-los.</string>
-    <string name="filler_help_stop_text">Para o preenchimento na hora e exclui todos os arquivos temporários que este preenchimento gravou. Seus próprios arquivos não são tocados.</string>
-    <string name="filler_help_resume_text">Preenche o restante de um preenchimento que parou quando o app fechou: grava na mesma pasta e no mesmo armazenamento e, no fim, exclui todos os arquivos temporários como sempre. Oferecido ao lado de Excluir arquivos restantes enquanto os arquivos deixados estão num armazenamento conectado.</string>
-    <string name="filler_help_cleanup_text">Aparece quando os arquivos de um preenchimento que não terminou ainda estão num armazenamento, por exemplo depois de ele ser desconectado ou de o app fechar. Conecte esse armazenamento e toque no botão: só os arquivos que o app gravou são excluídos. O preenchimento espera até eles sumirem.</string>
-    <string name="filler_help_result_label">Resultado</string>
-    <string name="filler_help_result_text">Após um preenchimento, diz como ele terminou: concluído, parado, ou o que deu errado e o que fazer a seguir.</string>
-    <string name="filler_help_watch_label">Tela do relógio</string>
-    <string name="filler_help_watch_text">O mesmo app roda em um relógio Wear OS, em uma tela própria. A tela do relógio não tem botão de ajuda, por isso esta explicação também é a ajuda dela. O botão Sobre dela mostra a versão em execução, o autor e os endereços da página do produto, da documentação e da política de privacidade e menciona o app para telefone. O relógio grava os arquivos temporários somente no armazenamento do relógio, sem escolha de pasta. O preenchimento segue em segundo plano com uma notificação, e o botão Parar nela interrompe o preenchimento e exclui os arquivos.</string>
-    <string name="filler_help_help_text">Abre esta explicação. Feche com Voltar, um toque fora da lista, Esc ou F1.</string>
     <!-- Color theme picker (FILLER-0067). -->
     <string name="filler_theme">Tema de cor</string>
-    <string name="filler_help_theme_text">Alterna entre Automático (seguir dispositivo), Claro, Escuro e seis temas de cor personalizados.</string>
     <string-array name="color_theme_options">
         <item>Automático (seguir dispositivo)</item>
         <item>Claro</item>
@@ -85,5 +61,4 @@
     <string name="filler_about_license">Licença (MIT)</string>
     <string name="filler_about_source">Código-fonte</string>
     <string name="filler_about_support">Suporte</string>
-    <string name="filler_help_about_text">Abre uma janela sobre este app: o que ele faz, qual versão está em execução, quem o criou, o endereço do site do autor, links para a página do produto, a documentação, a política de privacidade, a licença, o código-fonte e o suporte, e a versão para relógios.</string>
 </resources>

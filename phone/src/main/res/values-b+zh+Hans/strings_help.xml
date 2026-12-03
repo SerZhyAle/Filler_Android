@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">帮助</string>
+    <string name="help_back">返回</string>
+    <string name="help_keyboard_shortcuts">所有快捷键</string>
+    <string name="help_open_on_site">在浏览器中打开网站</string>
+    <string name="help_external_link_title">在浏览器中打开?</string>
+    <string name="help_external_link_message">此链接指向应用外部，将在浏览器中打开。</string>
+    <string name="help_action_open">打开</string>
+
+    <string name="kbm_help_title">快捷键与控制</string>
+    <string name="kbm_help_empty">此界面尚未注册快捷键。</string>
+    <string name="kbm_help_open_docs">打开在线文档</string>
+    <string name="kbm_help_section_screen">界面</string>
+    <string name="kbm_help_section_dialog">对话框</string>
+    <string name="kbm_help_section_gamepad">手柄</string>
+    <string name="kbm_help_section_mouse">鼠标</string>
+    <string name="kbm_help_section_global">全局</string>
+
+    <string name="kbm_help_global_f1">打开当前界面或对话框的帮助</string>
+    <string name="kbm_help_global_back">关闭界面或返回</string>
+    <string name="kbm_help_global_tab">向前 / 向后移动焦点</string>
+    <string name="kbm_help_nav_arrows">在控件之间移动焦点</string>
+    <string name="kbm_help_nav_activate">激活当前焦点控件</string>
+    <string name="kbm_help_gamepad_left_stick">移动焦点</string>
+    <string name="kbm_help_gamepad_right_stick">滚动屏幕</string>
+    <string name="kbm_help_gamepad_shoulders">向上 / 向下翻页</string>
+    <string name="kbm_help_mouse_wheel">滚动界面或列表</string>
+    <string name="kbm_help_mouse_back">返回上一界面</string>
+    <string name="kbm_help_mouse_context">在焦点控件上打开上下文操作</string>
+
+    <string name="kbm_help_main_reserve">在滑块上调整保留空间大小</string>
+    <string name="kbm_help_main_controls">在文件夹、保留空间与填充控件间移动焦点</string>
+    <string name="kbm_help_schedule_controls">在主开关、操作栏与计划卡片间导航</string>
+    <string name="kbm_help_settings_rows">上一行 / 下一行设置</string>
+    <string name="kbm_help_settings_activate">打开选择器或切换设置</string>
+    <string name="kbm_help_dialog_arrows">在输入框与按钮之间移动焦点</string>
+    <string name="kbm_help_dialog_confirm">确认主要操作</string>
+    <string name="kbm_help_dialog_cancel">取消并关闭对话框</string>
+</resources>

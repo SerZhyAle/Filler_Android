@@ -33,7 +33,7 @@ Clean up, always
 Filler deletes only the files it wrote itself, never anything else. It keeps a list of them, so after a stop, a write error, a restart or a removed memory card it offers to delete what is left as soon as the storage is back.
 
 On a schedule
-Save a schedule and Filler fills a folder at the set time with the app closed, even after the phone restarts, then deletes the files. A scheduled fill always keeps the usual 1 GB free, runs at most once a day, and every run is listed with its time and result.
+Save a schedule and Filler fills a folder at the set start time and interval with the app closed, even after the phone restarts, then deletes the files. Each schedule keeps your chosen reserve free (1 GB by default), and every run is listed with its time and result. A resizable home-screen widget shows active schedules, last status, and upcoming runs with Run All and Pause/Resume controls.
 
 Any device, and the watch
 Filler works with touch, keyboard, mouse and D-pad, in portrait and landscape, on phones, tablets and other Android devices, and on Wear OS watches.
@@ -45,7 +45,7 @@ The Android app's interface is in 13 languages.
 
 ## What's new
 
-First release of Filler for Android phones, tablets and Wear OS watches: fill free space with temporary files and delete them afterwards, configure the reserve kept free, schedule automatic runs, switch color themes, use the built-in help overlay and run the app in 13 languages with no internet access.
+Schedules now have a start time, a repeat interval and their own reserve, and a resizable home-screen widget lists them with Run All and Pause All. A new Settings screen holds the language, color theme, Keep screen awake, diagnostic logs and About. Help opens as offline pages with a keyboard shortcut overview. The watch app is rebuilt with color themes, settings and a Filler tile, opens Filler on the phone, and shows its icon while it starts.
 
 ## Console fields (2026-11-13)
 

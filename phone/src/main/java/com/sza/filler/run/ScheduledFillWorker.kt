@@ -1,14 +1,17 @@
 package com.sza.filler.run
 
+import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -16,23 +19,24 @@ import com.sza.filler.FillerApplication
 import com.sza.filler.R
 import com.sza.filler.data.schedule.FillHistoryEntry
 import com.sza.filler.data.schedule.FillSchedule
-import com.sza.filler.data.schedule.FillScheduleSlots
+import com.sza.filler.domain.filler.FillerProgressEstimator
 import com.sza.filler.domain.filler.ScheduledFillOutcome
 import com.sza.filler.domain.filler.ScheduledFillReason
 import com.sza.filler.domain.filler.ScheduledFillResult
 import com.sza.filler.ui.schedule.ScheduleActivity
+import com.sza.filler.ui.schedule.ScheduledRunReasonText
+import com.sza.filler.widget.ScheduledTasksWidgetRefresher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import java.util.concurrent.TimeUnit
 
-// Ported in its run model from FastMediaSorter release 48 (worker/ScheduledOperationsWorker.kt and the
-// FILL_FREE_SPACE branch of domain/usecase/ExecuteScheduledOperationUseCase.kt, S4522; S0025 here): the worker
-// promotes itself to a dataSync foreground service where the system allows it and goes on without it otherwise,
-// runs the fill through the engine's use case and records the result. Deliberate differences:
-// - only the Filler runs here, and the run goes through CappedScheduledFill, the daily cap the source does not have;
-// - every attempt is written to the history, a stop before the end included (FILL_STOPPED), and the slot's due time
-//   is kept beside its start so the screen can say when the system delayed it (S0025 criteria 4 and 5);
-// - the next slot is queued by the worker itself (FillScheduler), not by the source's shared dispatcher.
+// Ported in its run model from FastMediaSorter (worker/ScheduledOperationsWorker.kt and the
+// FILL_FREE_SPACE branch of domain/usecase/ExecuteScheduledOperationUseCase.kt, S4211, S4522; S0025 / FILLER-0085):
+// promotes itself to a dataSync foreground service where allowed and records a note if refused, runs the fill
+// bounded by the schedule's configured reserve (no global daily cap), updates per-schedule lastRunAt / lastSuccessAt /
+// lastRunStatus / nextRunAt atomically with the history entry, posts a localized error notification unless
+// silentMode is set, and queues the next slot via FillScheduler.
 
 /** One slot of one scheduled fill. */
 class ScheduledFillWorker(
@@ -45,31 +49,68 @@ class ScheduledFillWorker(
         val id = inputData.getString(KEY_SCHEDULE) ?: return Result.success()
         val schedule = app.schedules.schedule(id)
         val manualTrigger = inputData.getBoolean(KEY_MANUAL_TRIGGER, false)
-        // A deleted schedule cannot run; an unattended timer slot also stops if turned off, globally paused, or superseded.
+        // A deleted schedule cannot run; an unattended timer slot also stops if turned off, master-disabled,
+        // globally paused, or superseded by an edit.
         if (schedule == null) return Result.success()
-        if (!manualTrigger && (!schedule.enabled || app.schedules.isPaused() ||
-                schedule.revision != inputData.getLong(KEY_REVISION, -1L))
+        if (!manualTrigger && (
+                !schedule.enabled ||
+                    !app.schedules.isMasterEnabled() ||
+                    app.schedules.isPaused() ||
+                    schedule.revision != inputData.getLong(KEY_REVISION, -1L)
+                )
         ) {
             return Result.success()
         }
         val due = inputData.getLong(KEY_DUE, 0L)
         val startedAt = System.currentTimeMillis()
-        Log.d("Probe", "FILLER-0025: scheduled fill slot runs, late by ${startedAt - due} ms")
-        promoteToForeground(schedule)
-        val result = try {
-            if (manualTrigger) {
-                app.scheduledFill(schedule.location, schedule.folderName)
-            } else {
-                app.cappedFill(schedule.location, schedule.folderName, FillScheduleSlots.today(startedAt))
-            }
-        } catch (cancelled: CancellationException) {
-            withContext(NonCancellable) { record(app, schedule, due, startedAt, STOPPED) }
-            throw cancelled
+        val foregroundNote = promoteToForeground(schedule)
+        val place = app.scheduledFill.usablePlace(schedule.location)
+        val plannedBytes = ((place?.let { app.storage.availableBytes(it.target) } ?: 0L) - schedule.reserveBytes)
+            .coerceAtLeast(0L)
+        val estimator = FillerProgressEstimator()
+        estimator.record(0L, nowMillis())
+        app.backgroundOperationTrackManager.onRunStarted(
+            scheduleId = schedule.id,
+            folderName = schedule.folderName,
+            volumeName = schedule.volumeName,
+            plannedBytes = plannedBytes,
+        )
+        val onProgress: (Long) -> Unit = { written ->
+            estimator.record(written, nowMillis())
+            val remaining = if (plannedBytes > 0L) estimator.remainingMillis(plannedBytes) else null
+            app.backgroundOperationTrackManager.onProgress(
+                scheduleId = schedule.id,
+                folderName = schedule.folderName,
+                volumeName = schedule.volumeName,
+                writtenBytes = written,
+                plannedBytes = plannedBytes,
+                remainingMillis = remaining,
+            )
         }
-        record(app, schedule, due, startedAt, result)
-        if (!manualTrigger && !app.schedules.isPaused()) app.scheduler.queueNext(schedule)
+        val result = try {
+            app.scheduledFill(schedule.location, schedule.folderName, schedule.reserveBytes, onProgress)
+        } catch (cancelled: CancellationException) {
+            withContext(NonCancellable) {
+                val finishedAt = System.currentTimeMillis()
+                record(app, schedule, due, startedAt, finishedAt, STOPPED, foregroundNote)
+                ScheduledTasksWidgetRefresher.refresh(app)
+            }
+            throw cancelled
+        } finally {
+            app.backgroundOperationTrackManager.onRunFinished(schedule.id)
+        }
+        val finishedAt = System.currentTimeMillis()
+        val updated = record(app, schedule, due, startedAt, finishedAt, result, foregroundNote)
+        ScheduledTasksWidgetRefresher.refresh(app)
+        notifyErrorIfWanted(schedule, result)
+        val nextTarget = updated ?: schedule
+        if (!manualTrigger && app.schedules.isMasterEnabled() && !app.schedules.isPaused()) {
+            app.scheduler.queueNext(nextTarget)
+        }
         return Result.success()
     }
+
+    private fun nowMillis(): Long = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
 
     override suspend fun getForegroundInfo(): ForegroundInfo = foregroundInfo(null)
 
@@ -78,30 +119,80 @@ class ScheduledFillWorker(
         schedule: FillSchedule,
         due: Long,
         startedAt: Long,
+        finishedAt: Long,
         result: ScheduledFillResult,
-    ) {
-        app.schedules.addHistory(
-            FillHistoryEntry(
-                scheduleId = schedule.id,
-                folderName = schedule.folderName,
-                volumeName = schedule.volumeName,
-                dueAt = due,
-                startedAt = startedAt,
-                outcome = result.outcome,
-                reason = result.reason,
-                writtenBytes = result.writtenBytes,
-            ),
+        foregroundNote: String?,
+    ): FillSchedule? {
+        val entry = FillHistoryEntry(
+            scheduleId = schedule.id,
+            folderName = schedule.folderName,
+            volumeName = schedule.volumeName,
+            dueAt = due,
+            startedAt = startedAt,
+            finishedAt = finishedAt,
+            outcome = result.outcome,
+            reason = result.reason,
+            writtenBytes = result.writtenBytes,
+            detailMessage = result.message,
+            note = foregroundNote,
         )
+        return app.schedules.recordRunResult(schedule.id, entry, finishedAt)
     }
 
     // Android 12 and later may refuse a foreground start from the background; the run then goes on as a plain
-    // worker, within the system's limits for one, as the source's worker does.
-    private suspend fun promoteToForeground(schedule: FillSchedule) {
-        try {
-            setForeground(foregroundInfo(schedule.folderName))
-        } catch (refused: IllegalStateException) {
-            Log.w(LOG_TAG, "Scheduled fill runs without a foreground service", refused)
+    // worker, recording the note so a mid-run termination can be explained in History -> Details.
+    private suspend fun promoteToForeground(schedule: FillSchedule): String? = try {
+        setForeground(foregroundInfo(schedule.folderName))
+        null
+    } catch (refused: IllegalStateException) {
+        Log.w(LOG_TAG, "Scheduled fill runs without a foreground service", refused)
+        "Foreground service could not start: ${refused.message ?: refused.javaClass.simpleName}"
+    }
+
+    private fun notifyErrorIfWanted(schedule: FillSchedule, result: ScheduledFillResult) {
+        if (result.outcome != ScheduledFillOutcome.ERROR || schedule.silentMode) return
+        val context = applicationContext
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
         }
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+        manager.createNotificationChannel(
+            NotificationChannelCompat.Builder(ALERTS_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(context.getString(R.string.scheduled_ops_notif_channel_name))
+                .build(),
+        )
+        val label = context.getString(R.string.filler_location, schedule.folderName, schedule.volumeName)
+        val reasonText = context.getString(ScheduledRunReasonText.of(result.reason, result.outcome))
+        val text = context.getString(R.string.scheduled_ops_notif_failed_text, label, reasonText)
+        val notification = NotificationCompat.Builder(context, ALERTS_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_filler)
+            .setContentTitle(context.getString(R.string.scheduled_ops_notif_failed_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(buildScheduleIntent(context))
+            .build()
+        try {
+            manager.notify(ALERT_NOTIFICATION_BASE + (schedule.id.hashCode() and ALERT_ID_MASK), notification)
+        } catch (denied: SecurityException) {
+            Log.w(LOG_TAG, "Failed to post scheduled-fill error notification", denied)
+        }
+    }
+
+    private fun buildScheduleIntent(context: Context): PendingIntent {
+        val intent = Intent(context, ScheduleActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        return PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
     }
 
     private fun foregroundInfo(folderName: String?): ForegroundInfo {
@@ -111,18 +202,12 @@ class ScheduledFillWorker(
                 .setName(context.getString(R.string.schedule_notification_channel))
                 .build(),
         )
-        val open = PendingIntent.getActivity(
-            context,
-            0,
-            Intent(context, ScheduleActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
         val text = folderName?.let { context.getString(R.string.schedule_notification_text, it) }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_filler)
             .setContentTitle(context.getString(R.string.schedule_notification_title))
             .setContentText(text)
-            .setContentIntent(open)
+            .setContentIntent(buildScheduleIntent(context))
             .setOngoing(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
@@ -143,7 +228,10 @@ class ScheduledFillWorker(
 
         private const val LOG_TAG = "ScheduledFillWorker"
         private const val CHANNEL_ID = "scheduled-fill"
+        private const val ALERTS_CHANNEL_ID = "scheduled-fill-alerts"
         private const val NOTIFICATION_ID = 1
+        private const val ALERT_NOTIFICATION_BASE = 100
+        private const val ALERT_ID_MASK = 0x0FFF
 
         private val STOPPED = ScheduledFillResult(
             ScheduledFillOutcome.ERROR,

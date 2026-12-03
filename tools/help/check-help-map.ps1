@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 <#
 .SYNOPSIS
     The help-map gate (S0034): counts the surfaces of the app from its own sources and diffs them with the help map, as
@@ -49,6 +49,8 @@ $siteRx = [regex]::new('MaterialAlertDialogBuilder\(|\bAlertDialog\.Builder\(|\b
 $markerRx = [regex]::new('//\s*help-surface:\s*([A-Za-z][A-Za-z0-9_]*)')
 
 $findings = [System.Collections.Generic.List[string]]::new()
+$siteIds = [System.Collections.Generic.Dictionary[string, int]]::new()
+$siteFiles = [System.Collections.Generic.Dictionary[string, System.Collections.Generic.List[string]]]::new()
 function Add-Finding([string]$Class, [string]$Message) { $findings.Add("${Class}: $Message") }
 function Get-Rel([string]$Path) { return [IO.Path]::GetRelativePath($Root, $Path).Replace('\', '/') }
 function Stop-Unverified([string[]]$Reasons, [string]$What) {
@@ -82,8 +84,11 @@ try {
     # ---- inputs: a missing one is "could not verify", not a finding ------------------------------------------------------
     $mapFile = Join-Path $Root 'phone/src/main/assets/help/help-map.json'
     $contentFile = Join-Path $Root 'phone/src/main/java/com/sza/filler/ui/help/HelpLayerContent.kt'
+    $helpDir = Join-Path $Root 'phone/src/main/assets/help'
+    $helpCssFile = Join-Path $helpDir 'help.css'
+    $localesFile = Join-Path $Root 'tools/locale/locales.json'
     $phoneRes = Join-Path $Root 'phone/src/main/res'
-    $required = @($mapFile, $contentFile, $phoneRes)
+    $required = @($mapFile, $phoneRes)
     foreach ($m in $modules.Keys) {
         $required += (Join-Path $Root "$m/src/main/AndroidManifest.xml")
         $required += (Join-Path $Root "$m/src/main/java")
@@ -101,6 +106,15 @@ try {
         Stop-Unverified @("$(Get-Rel $mapFile) has no surfaces array") 'help map has no surfaces'
     }
     if (-not $map.Contains('schemaVersion')) { Add-Finding 'map' 'schemaVersion is missing' }
+    $hasLayerRows = @($map['surfaces'] | Where-Object { $_ -is [System.Collections.IDictionary] -and (([string]$_['form']).ToLowerInvariant() -in 'layer', 'both') }).Count -gt 0
+    $hasPageRows = @($map['surfaces'] | Where-Object { $_ -is [System.Collections.IDictionary] -and (([string]$_['form']).ToLowerInvariant() -in 'page', 'both') }).Count -gt 0
+    $extraRequired = @()
+    if ($hasLayerRows) { $extraRequired += $contentFile }
+    if ($hasPageRows) { $extraRequired += $helpCssFile; $extraRequired += $localesFile }
+    $extraAbsent = @($extraRequired | Where-Object { -not (Test-Path -LiteralPath $_) })
+    if ($extraAbsent.Count -gt 0) {
+        Stop-Unverified @($extraAbsent | ForEach-Object { "missing input $(Get-Rel $_)" }) "$($extraAbsent.Count) missing input(s)"
+    }
 
     # ---- layouts and menus per module -----------------------------------------------------------------------------------
     $layoutFiles = @{}
@@ -170,7 +184,6 @@ try {
     }
 
     # ---- source 2: dialog and picker sites, and the markers that tie them to rows ------------------------------------------
-    $siteIds = [System.Collections.Generic.Dictionary[string, int]]::new()
     $siteCount = 0
     $markers = [System.Collections.Generic.List[object]]::new()
     $consumed = [System.Collections.Generic.HashSet[string]]::new()
@@ -186,8 +199,8 @@ try {
                 if ($mm.Success) { $markers.Add(@{ Key = "${rel}:$($i + 1)"; Where = "${rel}:$($i + 1)"; Id = $mm.Groups[1].Value }) }
                 if ($trim.StartsWith('import ') -or $trim.StartsWith('//') -or $trim.StartsWith('*') -or $trim.StartsWith('/*')) { continue }
                 $code = [regex]::Replace($raw, '\s//.*$', '')
-                if (-not $inHelp -and [regex]::IsMatch($code, '(?<![\w.])HelpLayer\(')) {
-                    Add-Finding 'wiring' "${rel}:$($i + 1) builds a HelpLayer itself; the one entry is HelpOpenManager (rule 17)"
+                if (-not $inHelp -and [regex]::IsMatch($code, '(?:\bHelpPageActivity::class|(?<![\w.])HelpLayer\()')) {
+                    Add-Finding 'wiring' "${rel}:$($i + 1) opens or builds help directly; the one entry is HelpOpenManager (rule 17)"
                 }
                 if ($inHelp -or -not $siteRx.IsMatch($code)) { continue }
                 $siteCount++
@@ -201,8 +214,9 @@ try {
                 if ($null -eq $id) {
                     Add-Finding 'surface' "dialog site ${rel}:$($i + 1) has no '// help-surface: <RowId>' marker on its line or the line above"
                 } else {
-                    if (-not $siteIds.ContainsKey($id)) { $siteIds[$id] = 0 }
+                    if (-not $siteIds.ContainsKey($id)) { $siteIds[$id] = 0; $siteFiles[$id] = [System.Collections.Generic.List[string]]::new() }
                     $siteIds[$id]++
+                    if (-not $siteFiles[$id].Contains($kt.FullName)) { $siteFiles[$id].Add($kt.FullName) }
                 }
             }
         }
@@ -230,9 +244,6 @@ try {
         $r = $rows[$id]
         if ($r['form'] -in 'none', 'inherit' -and [string]::IsNullOrWhiteSpace([string]$r['reason'])) {
             Add-Finding 'map' "row $id is $($r['form']) without a reason (rule 19)"
-        }
-        if ($r['form'] -in 'page', 'both') {
-            Add-Finding 'map' "row $id has form $($r['form']): this product ships no help pages and the gate has no page check, so the row cannot be judged"
         }
     }
     function Resolve-Row($Row) {
@@ -273,6 +284,9 @@ try {
     }
 
     # ---- the layer content (HelpLayerContent.kt) -----------------------------------------------------------------------------
+    $entryCount = 0
+    $needed = @{}
+    if ($hasLayerRows) {
     $src = [IO.File]::ReadAllText($contentFile)
     $src = [regex]::Replace($src, '/\*[\s\S]*?\*/', '')
     $src = [regex]::Replace($src, '(?m)^\s*//.*$', '')
@@ -309,6 +323,7 @@ try {
             $seen[$e.Anchor] = $true
         }
     }
+    } # end if ($hasLayerRows) for content parse
 
     # ---- locales ----------------------------------------------------------------------------------------------------------
     $strings = @{}
@@ -336,6 +351,7 @@ try {
     }
 
     # ---- layer rows: anchors, view ids, strings -----------------------------------------------------------------------------
+    if ($hasLayerRows) {
     $usedHelpIds = [System.Collections.Generic.HashSet[string]]::new()
     $entryCount = 0
     $needed = @{}
@@ -440,19 +456,175 @@ try {
             Add-Finding 'layer' "string $sn (used by $($needed[$sn] -join ', ')) is missing from $($lacking -join ', ')"
         }
     }
+    } # end if ($hasLayerRows) for layer rows
+
+    # ---- help pages (offline HTML assets across all locales in locales.json) ----------------------------------------------
+    $pageCount = 0
+    $localeCount = $locales.Count
+    if ($hasPageRows) {
+        try {
+            $localeCfg = [IO.File]::ReadAllText($localesFile) | ConvertFrom-Json -Depth 5
+        } catch {
+            Stop-Unverified @("unreadable $(Get-Rel $localesFile): $($_.Exception.Message)") 'locales.json unreadable'
+        }
+        $localeEntries = @($localeCfg.languages)
+        if ($localeEntries.Count -eq 0) { Stop-Unverified @("$(Get-Rel $localesFile) has no languages") 'locales.json empty' }
+        $localeCount = $localeEntries.Count
+        $localeCodes = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($le in $localeEntries) { [void]$localeCodes.Add([string]$le.code) }
+
+        $cssText = [IO.File]::ReadAllText($helpCssFile)
+        if ([regex]::IsMatch($cssText, '(?:https?:)?//')) {
+            Add-Finding 'page' 'phone/src/main/assets/help/help.css contains a remote URL'
+        }
+
+        $expectedPages = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        [void]$expectedPages.Add('index')
+        foreach ($id in $rows.Keys) {
+            $r = $rows[$id]
+            if ($r['form'] -notin 'page', 'both') { continue }
+            $helpId = [string]$r['help']
+            if ([string]::IsNullOrWhiteSpace($helpId)) {
+                Add-Finding 'page' "page row $id has no help id"
+                continue
+            }
+            [void]$expectedPages.Add($helpId)
+        }
+        $pageCount = $expectedPages.Count
+
+        foreach ($d in Get-ChildItem -LiteralPath $helpDir -Directory) {
+            if (-not $localeCodes.Contains($d.Name)) {
+                Add-Finding 'page' "unexpected help folder phone/src/main/assets/help/$($d.Name) (not in locales.json)"
+            }
+        }
+
+        $pageAnchors = @{}
+        foreach ($le in $localeEntries) {
+            $code = [string]$le.code
+            $tag = [string]$le.tag
+            $dir = [string]$le.dir
+            $locDir = Join-Path $helpDir $code
+            $pageAnchors[$code] = @{}
+            if (-not (Test-Path -LiteralPath $locDir -PathType Container)) {
+                Add-Finding 'page' "missing help locale folder phone/src/main/assets/help/$code"
+                continue
+            }
+            foreach ($f in Get-ChildItem -LiteralPath $locDir -Filter '*.html' -File) {
+                $stem = [IO.Path]::GetFileNameWithoutExtension($f.Name)
+                if (-not $expectedPages.Contains($stem)) {
+                    Add-Finding 'page' "orphan help page phone/src/main/assets/help/$code/$($f.Name) is not named by help-map.json"
+                }
+            }
+            foreach ($pageName in $expectedPages) {
+                $relPage = "phone/src/main/assets/help/$code/$pageName.html"
+                $htmlPath = Join-Path $locDir "$pageName.html"
+                if (-not (Test-Path -LiteralPath $htmlPath -PathType Leaf)) {
+                    Add-Finding 'page' "missing help page $relPage"
+                    continue
+                }
+                $html = [IO.File]::ReadAllText($htmlPath)
+                if (-not $html.Contains('<meta name="referrer" content="no-referrer">')) {
+                    Add-Finding 'page' "$relPage lacks <meta name=`"referrer`" content=`"no-referrer`">"
+                }
+                if (-not $html.Contains('href="../help.css"')) {
+                    Add-Finding 'page' "$relPage does not link ../help.css"
+                }
+                $htmlTag = [regex]::Match($html, '<html\b([^>]*)>')
+                $langMatch = [regex]::Match($htmlTag.Groups[1].Value, '\blang="([^"]*)"')
+                $dirMatch = [regex]::Match($htmlTag.Groups[1].Value, '\bdir="([^"]*)"')
+                if (-not $htmlTag.Success -or $langMatch.Groups[1].Value -cne $tag -or $dirMatch.Groups[1].Value -cne $dir) {
+                    Add-Finding 'page' "$relPage has <html lang='$($langMatch.Groups[1].Value)' dir='$($dirMatch.Groups[1].Value)'>, expected lang='$tag' dir='$dir'"
+                }
+                if (-not $html.Contains('<svg class="product-mark"')) {
+                    Add-Finding 'page' "$relPage lacks inline <svg class=`"product-mark`">"
+                }
+                $withoutLinks = [regex]::Replace($html, '<a\b[^>]*>', '').Replace('http://www.w3.org/2000/svg', '')
+                if ([regex]::IsMatch($withoutLinks, '(?:https?:)?//')) {
+                    Add-Finding 'page' "$relPage contains a remote URL outside <a href>"
+                }
+                $plainText = [regex]::Replace($html, '(?s)<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<[^>]+>', ' ')
+                if ([regex]::IsMatch($plainText, '\.\.\.|[…–—]')) {
+                    Add-Finding 'page' "$relPage breaks house style (three dots, ellipsis or long dash)"
+                }
+                $anchorSet = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+                foreach ($am in [regex]::Matches($html, '\sid="([^"]+)"')) {
+                    $aid = $am.Groups[1].Value
+                    if (-not $anchorSet.Add($aid)) {
+                        Add-Finding 'page' "$relPage defines duplicate anchor '#$aid'"
+                    }
+                }
+                $pageAnchors[$code][$pageName] = $anchorSet
+            }
+            foreach ($pageName in $expectedPages) {
+                if (-not $pageAnchors[$code].ContainsKey($pageName)) { continue }
+                $relPage = "phone/src/main/assets/help/$code/$pageName.html"
+                $html = [IO.File]::ReadAllText((Join-Path $locDir "$pageName.html"))
+                foreach ($lm in [regex]::Matches($html, '<a\b[^>]*?\bhref="([^"]+)"')) {
+                    $href = $lm.Groups[1].Value
+                    if ($href -match '^(?:https?://|mailto:)') { continue }
+                    if ($href -match '^#([A-Za-z0-9_-]+)$') {
+                        if (-not $pageAnchors[$code][$pageName].Contains($Matches[1])) {
+                            Add-Finding 'page' "$relPage has broken local link href='$href'"
+                        }
+                    } elseif ($href -match '^([A-Za-z0-9_-]+)\.html(?:#([A-Za-z0-9_-]+))?$') {
+                        $tPage = $Matches[1]; $tAnchor = $Matches[2]
+                        if (-not $pageAnchors[$code].ContainsKey($tPage)) {
+                            Add-Finding 'page' "$relPage links to missing page '$tPage.html'"
+                        } elseif ($tAnchor -and -not $pageAnchors[$code][$tPage].Contains($tAnchor)) {
+                            Add-Finding 'page' "$relPage links to missing anchor '$href'"
+                        }
+                    } else {
+                        Add-Finding 'page' "$relPage has unsupported relative link href='$href'"
+                    }
+                }
+            }
+        }
+
+        foreach ($id in $rows.Keys) {
+            $r = $rows[$id]
+            $anchor = [string]$r['anchor']
+            if ([string]::IsNullOrWhiteSpace($anchor)) { continue }
+            $target = if ($r['form'] -eq 'inherit') { Resolve-Row $r } else { $r }
+            if ($null -eq $target -or $target['form'] -notin 'page', 'both') { continue }
+            $helpId = [string]$target['help']
+            if ([string]::IsNullOrWhiteSpace($helpId)) { continue }
+            $lacking = @()
+            foreach ($le in $localeEntries) {
+                $code = [string]$le.code
+                if (-not $pageAnchors[$code].ContainsKey($helpId) -or -not $pageAnchors[$code][$helpId].Contains($anchor)) {
+                    $lacking += $code
+                }
+            }
+            if ($lacking.Count -gt 0) {
+                Add-Finding 'page' "$($r['form']) row $id has anchor '$anchor', missing from $helpId.html in $($lacking -join ', ')"
+            }
+        }
+    }
 
     # ---- wiring -----------------------------------------------------------------------------------------------------------
     foreach ($id in $rows.Keys) {
-        if (-not $activities.Contains($id)) { continue }
-        $a = $activities[$id]
-        if ($a.Module -ne 'phone') { continue }
         $r = $rows[$id]
-        $need = $r['form'] -in 'layer', 'page', 'both' -or ($r['form'] -eq 'inherit' -and [string]$r['ask'] -ne 'off')
-        if (-not $need -or $null -eq $a.File) { continue }
-        $idOk = $a.Text -match ('HELP_SURFACE_ID\s*=\s*"' + [regex]::Escape($id) + '"')
-        $callOk = $a.Text -match 'HelpOpenManager\.open\(\s*this\s*,\s*HELP_SURFACE_ID'
-        if (-not $idOk -or -not $callOk) {
-            Add-Finding 'wiring' "activity $id has form $($r['form']) but $(Get-Rel $a.File.FullName) does not call HelpOpenManager.open(this, HELP_SURFACE_ID) with HELP_SURFACE_ID = `"$id`" (rules 1 to 3, 17)"
+        if ($activities.Contains($id)) {
+            $a = $activities[$id]
+            if ($a.Module -ne 'phone') { continue }
+            $need = $r['form'] -in 'layer', 'page', 'both' -or ($r['form'] -eq 'inherit' -and [string]$r['ask'] -ne 'off')
+            if (-not $need -or $null -eq $a.File) { continue }
+            $idOk = $a.Text -match ('HELP_SURFACE_ID\s*=\s*"' + [regex]::Escape($id) + '"')
+            $callOk = $a.Text -match '(?:HelpOpenManager\.open\(|HelpToolbarEntryManager\.install\()'
+            if (-not $idOk -or -not $callOk) {
+                Add-Finding 'wiring' "activity $id has form $($r['form']) but $(Get-Rel $a.File.FullName) does not wire HELP_SURFACE_ID = `"$id`" through HelpOpenManager.open or HelpToolbarEntryManager.install (rules 1 to 3, 17)"
+            }
+            continue
+        }
+        if ($r['form'] -eq 'inherit' -and [string]$r['ask'] -ne 'off' -and $siteFiles.ContainsKey($id)) {
+            $wired = $false
+            foreach ($sf in $siteFiles[$id]) {
+                $sfText = [IO.File]::ReadAllText($sf)
+                if ($sfText -match 'DialogHelpEntryManager\.(?:attach|installButton)\(') { $wired = $true; break }
+            }
+            if (-not $wired) {
+                Add-Finding 'wiring' "inherit dialog row $id does not call DialogHelpEntryManager.attach or DialogHelpEntryManager.installButton in its source"
+            }
         }
     }
 
@@ -468,7 +640,14 @@ try {
         Write-Output "help-map: FAIL ($($findings.Count) finding(s))"
         exit 1
     }
-    Write-Output ("help-map: PASS ({0} row(s): {1} activity(ies), {2} dialog site(s); {3} layer entry(ies), {4} string(s) x {5} locale(s))" -f $rows.Count, $activities.Count, $siteCount, $entryCount, $needed.Count, $locales.Count)
+    $summary = if ($hasLayerRows -and $hasPageRows) {
+        "$entryCount layer entry(ies), $($needed.Count) string(s) x $localeCount locale(s); $pageCount page(s) x $localeCount locale(s)"
+    } elseif ($hasPageRows) {
+        "$pageCount page(s) x $localeCount locale(s)"
+    } else {
+        "$entryCount layer entry(ies), $($needed.Count) string(s) x $localeCount locale(s)"
+    }
+    Write-Output ("help-map: PASS ({0} row(s): {1} activity(ies), {2} dialog site(s); {3})" -f $rows.Count, $activities.Count, $siteCount, $summary)
     exit 0
 } catch {
     Write-Output "COULD NOT VERIFY - internal error: $($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)"

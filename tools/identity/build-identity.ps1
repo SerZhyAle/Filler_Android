@@ -11,8 +11,8 @@
     3. This script lists every rendition with its surface id, size and SHA-256 in the manifest.
 
     A rerun on an unchanged master changes no byte (rung 3); tools/store/check-store-assets.ps1 proves it for the
-    renderer's targets and the reference checker of PRODUCT-IDENTITY proves the manifest against the files:
-        pwsh -NoProfile -File P:\Contracts\product-identity\reference\Test-ProductIdentity.ps1 -RepoRoot .
+    renderer's targets and the PRODUCT-IDENTITY section 5 reference checker proves the manifest against the files
+    (see CLAUDE.md section 6 for the command).
 
     Exit codes: 0 written; 1 a step failed (its output says which).
 #>

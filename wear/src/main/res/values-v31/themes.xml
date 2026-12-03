@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Ported from FastMediaSorter (wear/src/main/res/values-v31/themes.xml, S4950; FILLER-0094), adapted to
+        this module's theme name. Wear quality rule WO-V15: "the splash screen icon must match the app launcher
+        icon", so windowSplashScreenAnimatedIcon may only ever resolve to the launcher icon itself; the brand mark
+        belongs in BrandFrameScreen, which runs after the splash. Left unset, the platform draws the adaptive
+        icon's foreground alone and drops its plate, so the attribute names the 48 dp layer-list of the launcher
+        icon, as the official Wear splash guide does. Theme.FillerWear.Launch inherits these items.
+    -->
+    <style name="Theme.FillerWear" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/wear_splash_icon</item>
+    </style>
+</resources>

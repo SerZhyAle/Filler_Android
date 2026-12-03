@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Ported from FastMediaSorter (app_v2/src/main/res/values/wear.xml, S1862; FILLER-0089).
+      The phone advertises itself to the paired watch as the companion node so the watch About screen
+      can offer "Open on phone" when present and "Install on phone" when absent.
+    -->
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>filler_phone_companion</item>
+    </string-array>
+</resources>

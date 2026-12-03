@@ -70,7 +70,7 @@
     <button type="button" data-lang="en" aria-pressed="true">EN</button>
     <button type="button" data-lang="ua" aria-pressed="false">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to light theme"><span class="gi gi-theme" aria-hidden="true"></span><span>Theme</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to light theme" title="Switch to light theme"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn" href="https://github.com/SerZhyAle/Filler_Android#readme" target="_blank" rel="noopener noreferrer"><span>Documentation</span><span class="gi gi-external gi-mirror" aria-hidden="true"></span><span class="sr">, opens in a new window</span></a>
   <a class="btn btn-primary" href="#get"><span>Install</span></a>
 </header>
@@ -123,7 +123,7 @@
       <article class="card"><h3>Choose where, keep room</h3><p>Pick built-in storage, a memory card or a folder on it in the Android folder picker, or start at once in Filler's own folder. Filler keeps part of the free space for the system: 1 GB by default, as little as 10 MB if you lower it before a run. One confirmation names the folder, the amount and the part kept free before anything is written.</p></article>
       <article class="card"><h3>Follow a run, stop at any moment</h3><p>While Filler writes, you see how much is written, the percentage and the time left. Stop whenever you like: the files written so far are deleted.</p></article>
       <article class="card"><h3>Clean up after a pulled card</h3><p>Filler deletes only the files it wrote and keeps a list of them. After a stop, a write error, a restart or a removed memory card it offers to delete what is left as soon as the storage is back.</p></article>
-      <article class="card"><h3>Fill on a schedule</h3><p>On the phone, save a schedule and Filler fills a folder at the set time with the app closed, even after a restart, then deletes the files. A scheduled fill keeps the usual 1 GB free, runs at most once a day, and every run is listed with its time and result.</p></article>
+      <article class="card"><h3>Fill on a schedule</h3><p>On the phone, save a schedule and Filler fills a folder at the set start time and interval with the app closed, even after a restart, then deletes the files. Each schedule keeps your chosen reserve free (1 GB by default), and every run is listed with its time and result. A resizable home-screen widget shows active schedules, last status, and upcoming runs with Run All and Pause/Resume controls.</p></article>
       <article class="card"><h3>Fill from a watch</h3><p>On a Wear OS watch, Filler fills its own folder on the watch and keeps going after the screen goes dark. A notification shows the progress and a Stop button.</p></article>
     </div>
   </section>
@@ -190,7 +190,7 @@
   var h=document.documentElement,urls={ru:'index-ru.html',en:'./',ua:'index-uk.html'};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
   var tb=document.getElementById('themeBtn'),labels={light:'Switch to dark theme',dark:'Switch to light theme'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var t=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',t);tb.setAttribute('title',t)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

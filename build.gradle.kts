@@ -6,6 +6,7 @@ import java.time.LocalDateTime
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.compose) apply false
 }
 
 // PACKAGE-VERSIONING rule 6: the clock is read once per invocation, here, and `:phone` and `:wear` both stamp

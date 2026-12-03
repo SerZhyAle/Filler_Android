@@ -8,8 +8,8 @@ Filler fills the free space of a storage device with temporary files and then de
 storage or a memory card, or a folder on it; Filler shows the free space it measured and the part it keeps free for the
 system, writes up to the amount you confirm, with how much is written, the percentage and the time left in view, and
 deletes every file it wrote - after a finished run, a stop, a write error, a restart or a removed memory card. Your own
-files stay as they are. On the phone a fill also runs on a schedule: at a set time with the app closed, even after a
-restart, keeping the usual 1 GB free, at most once a day, with every run listed in a history. One application id, `com.sza.filler`, covers the Android app and the Wear OS app.
+files stay as they are. On the phone a fill also runs on a schedule: at a set start time and interval with the app closed, even after a
+restart, keeping your chosen reserve free (1 GB by default), with every run listed in a history, plus a resizable home-screen widget showing active counts, last status, upcoming runs, Run All, and Pause/Resume. One application id, `com.sza.filler`, covers the Android app and the Wear OS app.
 
 It is the local-storage Filler of FastMediaSorter as its own app, and an independent product: it shares no application
 code with the other products of the family, only the published contracts.

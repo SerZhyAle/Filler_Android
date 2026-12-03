@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ported from FastMediaSorter (layout/item_scheduled_log_row.xml, S4493; FILLER-0085):
+     one line of the toggleable Scheduled Fills Run log panel. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/margin_tiny">
+
+    <TextView
+        android:id="@+id/tvLogHeadline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.Filler.Item.Subtitle" />
+
+    <TextView
+        android:id="@+id/tvLogMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnLogDetails"
+        style="@style/Widget.Filler.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:focusable="true"
+        android:text="@string/scheduled_op_history_details"
+        android:visibility="gone" />
+</LinearLayout>

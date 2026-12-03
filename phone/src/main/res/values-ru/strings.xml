@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="splash_slogan">Враг не найдёт..</string>
+    <string name="background_operation_bar_description">Фоновая операция выполняется</string>
 </resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">सेटिंग्स</string>
+    <string name="settings_language">भाषा</string>
+    <string name="settings_language_default">सिस्टम के अनुसार</string>
+    <string name="settings_language_search_hint">भाषा खोजें..</string>
+    <string name="settings_language_no_results">कोई मेल खाती भाषा नहीं</string>
+    <string name="settings_selected_label">चयनित</string>
+    <string name="settings_keep_awake">स्क्रीन चालू रखें</string>
+    <string name="settings_keep_awake_subtitle">बैटरी सेवर सक्रिय न होने पर ऐप खुले रहने तक स्क्रीन चालू रखता है।</string>
+    <string name="settings_notifications">सूचनाएं</string>
+    <string name="settings_notifications_subtitle">पृष्ठभूमि में शेड्यूल की गई भराई चलते समय प्रगति दिखाने के लिए उपयोग किया जाता है।</string>
+    <string name="settings_notifications_allowed">अनुमत</string>
+    <string name="settings_notifications_off">बंद</string>
+    <string name="settings_logs">डायग्नोस्टिक लॉग</string>
+    <string name="settings_logs_subtitle">सत्र लॉग केवल इसी डिवाइस पर स्थानीय रूप से संग्रहीत होते हैं।</string>
+    <string name="settings_logs_crash_detected">पिछले सत्र की क्रैश रिपोर्ट निर्यात के लिए तैयार है।</string>
+    <string name="settings_logs_share">लॉग साझा करें</string>
+    <string name="settings_logs_save">ZIP सहेजें</string>
+    <string name="settings_logs_subject">Filler डायग्नोस्टिक लॉग</string>
+    <string name="settings_logs_chooser_title">डायग्नोस्टिक लॉग साझा करें</string>
+    <string name="settings_logs_empty">अभी तक कोई डायग्नोस्टिक लॉग दर्ज नहीं हुआ है।</string>
+    <string name="settings_logs_saved">डायग्नोस्टिक लॉग सहेजे गए।</string>
+    <string name="settings_logs_no_share_target">लॉग संग्रह साझा करने के लिए कोई ऐप नहीं मिला।</string>
+    <string name="settings_logs_failed">डायग्नोस्टिक लॉग निर्यात नहीं किए जा सके।</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">घड़ी के लॉग</string>
+    <string name="wear_log_report_notification_title">घड़ी के लॉग प्राप्त हुए</string>
+    <string name="wear_log_report_notification_text">निदान लॉग देखने या निर्यात करने के लिए टैप करें</string>
+</resources>

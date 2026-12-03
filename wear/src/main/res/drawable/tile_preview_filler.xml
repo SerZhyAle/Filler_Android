@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ported from FastMediaSorter (wear/src/main/res/drawable/tile_preview_sections.xml, S2511; FILLER-0089). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path
+        android:fillColor="@color/tile_preview_bg"
+        android:pathData="M100,0 A100,100 0 1,1 99.9,0 Z" />
+    <path
+        android:fillColor="@color/tile_preview_accent"
+        android:pathData="M58,56 h84 v18 h-84 Z" />
+    <path
+        android:fillColor="@color/tile_preview_accent"
+        android:pathData="M58,82 h84 v18 h-84 Z" />
+    <path
+        android:fillColor="@color/tile_preview_accent"
+        android:pathData="M58,108 h84 v18 h-84 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M70,142 h60 a9,9 0 0,1 0,18 h-60 a9,9 0 0,1 0,-18 Z" />
+</vector>

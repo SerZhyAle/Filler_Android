@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ported from FastMediaSorter (values/ids.xml, S1766; FILLER-0082): view tags storing baseline XML padding and
+     margins before window-inset adjustments are applied. -->
+<resources>
+    <item name="systemBarInsetBasePadding" type="id" />
+    <item name="topInsetBaseMargin" type="id" />
+    <!-- Ported from FastMediaSorter (values/ids.xml, S4763; FILLER-0083): id assigned to the toolbar overflow
+         button through Widget.Filler.Toolbar.OverflowButton and actionOverflowButtonStyle. -->
+    <item name="toolbarOverflowButton" type="id" />
+</resources>

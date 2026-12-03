@@ -36,32 +36,8 @@
     <string name="filler_confirm_reserve_lowered">यह सामान्य %1$s से कम है, इसलिए रन चलने के दौरान सिस्टम और दूसरे ऐप्स के पास कम जगह रहेगी।</string>
     <string name="help">सहायता</string>
     <string name="help_with_key">सहायता (F1)</string>
-    <string name="filler_help_heading">इस स्क्रीन का हर हिस्सा क्या करता है</string>
-    <string name="filler_help_entry">%1$d. %2$s</string>
-    <string name="filler_help_place_label">फ़ोल्डर और स्टोरेज</string>
-    <string name="filler_help_place_text">वह फ़ोल्डर दिखाता है जिसमें अस्थायी फ़ाइलें लिखी जाती हैं, और वह स्टोरेज जिस पर वह है।</string>
-    <string name="filler_help_choose_folder_text">कोई दूसरा फ़ोल्डर चुनता है, जैसे मेमोरी कार्ड पर, ताकि उस स्टोरेज को भरा जाए। भरना चलते समय उपलब्ध नहीं।</string>
-    <string name="filler_help_free_space_label">खाली जगह</string>
-    <string name="filler_help_free_space_text">स्टोरेज पर अभी कितनी जगह खाली है। भरना इस जगह में अस्थायी फ़ाइलें लिखता है, खाली रखे गए हिस्से को छोड़कर।</string>
-    <string name="filler_help_reserve_text">स्लाइडर तय करता है कि भरना चलते समय सिस्टम और दूसरे ऐप के लिए कितनी जगह खाली रहे। सामान्य मात्रा स्लाइडर का आख़िरी पड़ाव है। कम मात्रा ज़्यादा भरती है पर कम जगह छोड़ती है, और सिर्फ़ अगले रन पर लागू होती है। भरना चलते समय छिपा रहता है।</string>
-    <string name="filler_help_start_text">पुष्टि माँगता है, फिर खाली रखे गए हिस्से से ऊपर की खाली जगह भरता है। तब उपलब्ध है जब फ़ोल्डर चुना गया हो, उसकी खाली जगह मापी गई हो और खाली रखे गए हिस्से से बड़ी हो, और पिछले रन की कोई फ़ाइल हटाए जाने की प्रतीक्षा में न हो।</string>
-    <string name="filler_help_confirmation_label">पुष्टि</string>
-    <string name="filler_help_confirmation_text">भरने से पहले एक प्रश्न दिखाता है कि कितना लिखा जाएगा, किस फ़ोल्डर और स्टोरेज में, और कितना खाली रहेगा। अगर आपने खाली रखी जगह घटाई है, तो एक अतिरिक्त अनुच्छेद यह बताता है, क्योंकि तब रन के दौरान सिस्टम और दूसरे ऐप के पास कम जगह रहती है। भरें शुरू करता है, रद्द करें कुछ नहीं बदलता।</string>
-    <string name="filler_help_progress_label">प्रगति</string>
-    <string name="filler_help_progress_text">भरना चलते समय: योजना की मात्रा में से कितना लिखा गया, कितना हिस्सा पूरा हुआ और कितना समय बाकी है।</string>
-    <string name="filler_help_keep_open_label">ऐप खुला रखें</string>
-    <string name="filler_help_keep_open_text">भरना चलते समय ऐप खुला रखने की बात कहता है। ऐप बंद होने पर भरना रुक जाता है और फ़ाइलें स्टोरेज पर रह जाती हैं; बाकी भरने या उन्हें हटाने के लिए ऐप फिर से खोलें।</string>
-    <string name="filler_help_stop_text">भरना तुरंत रोकता है और इस रन में लिखी हर अस्थायी फ़ाइल हटा देता है। आपकी अपनी फ़ाइलों को छुआ नहीं जाता।</string>
-    <string name="filler_help_resume_text">ऐप बंद होने पर रुके भरने का बाकी हिस्सा भरता है: उसी फ़ोल्डर और स्टोरेज में लिखता है और अंत में हर अस्थायी फ़ाइल को हमेशा की तरह हटा देता है। बची फ़ाइलें किसी कनेक्ट किए गए स्टोरेज पर हों तो शेष फ़ाइलें हटाएँ के बगल में दिखता है।</string>
-    <string name="filler_help_cleanup_text">तब दिखता है जब पूरा न हुए भरने की फ़ाइलें अब भी किसी स्टोरेज पर हों, जैसे उसके डिस्कनेक्ट होने या ऐप के बंद होने के बाद। वह स्टोरेज कनेक्ट करें, फिर बटन पर टैप करें: सिर्फ़ ऐप की लिखी फ़ाइलें हटाई जाती हैं। उनके हटने तक भरना इंतज़ार करता है।</string>
-    <string name="filler_help_result_label">परिणाम</string>
-    <string name="filler_help_result_text">रन के बाद बताता है कि वह कैसे ख़त्म हुआ: पूरा हुआ, रोका गया, या क्या गड़बड़ हुई और आगे क्या करें।</string>
-    <string name="filler_help_watch_label">घड़ी की स्क्रीन</string>
-    <string name="filler_help_watch_text">वही ऐप Wear OS घड़ी पर अपनी अलग स्क्रीन पर चलता है। घड़ी की स्क्रीन पर सहायता का बटन नहीं है, इसलिए यह व्याख्या वहाँ की सहायता भी है। उसका “Filler के बारे में” बटन चल रहा संस्करण, लेखक और उत्पाद पृष्ठ, दस्तावेज़ तथा निजता नीति के पते दिखाता है और फ़ोन ऐप के बारे में बताता है। घड़ी अस्थायी फ़ाइलें केवल घड़ी के स्टोरेज में लिखती है, फ़ोल्डर चुनने का विकल्प नहीं है। भरना सूचना के साथ बैकग्राउंड में चलता है, और सूचना का रोकें बटन भरना बंद करता है और फ़ाइलें हटा देता है।</string>
-    <string name="filler_help_help_text">यह व्याख्या खोलता है। वापस, सूची के बाहर टैप, Esc या F1 से बंद करें।</string>
     <!-- Color theme picker (FILLER-0067). -->
     <string name="filler_theme">रंग थीम</string>
-    <string name="filler_help_theme_text">स्वतः (डिवाइस के अनुसार), हल्का, गहरा और छह कस्टम रंग थीम के बीच बदलता है।</string>
     <string-array name="color_theme_options">
         <item>स्वतः (डिवाइस के अनुसार)</item>
         <item>हल्का</item>
@@ -85,5 +61,4 @@
     <string name="filler_about_license">लाइसेंस (MIT)</string>
     <string name="filler_about_source">सोर्स कोड</string>
     <string name="filler_about_support">सहायता</string>
-    <string name="filler_help_about_text">इस ऐप के बारे में एक विंडो खोलता है: यह क्या करता है, कौन सा संस्करण चल रहा है, इसे किसने बनाया, लेखक की साइट का पता, उत्पाद पृष्ठ, दस्तावेज़, निजता नीति, लाइसेंस, सोर्स कोड और सहायता के लिंक और घड़ी वाला संस्करण।</string>
 </resources>

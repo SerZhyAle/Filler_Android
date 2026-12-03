@@ -8,12 +8,14 @@ package com.sza.filler.domain.filler
 // - the result is this file's ScheduledFillResult, not the source's ScheduledExecutionResult shared by every
 //   scheduled operation type: the outcome is explicit instead of derived from an error list and a skip text;
 // - ScheduledFillReason keeps only the seven FILL_* constants of the source's ScheduledRunReason; the other
-//   constants belong to copy, move, delete and watch-message schedules, which this product does not have. It adds
-//   FILL_DAILY_CAP (the cap of CappedScheduledFill, owner decision 2026-11-13, S0025 Q2) and FILL_STOPPED (a run
-//   cancelled before its end, written by the phone app's scheduler so that no attempt is silent);
-// - ScheduledFillResult.sessionStarted says whether the engine began writing, which the daily cap counts;
+//   constants belong to copy, move, delete and watch-message schedules, which this product does not have. It retains
+//   FILL_DAILY_CAP (retired in FILLER-0085 when the non-FMS_A 1-per-day cap was removed; kept so persisted v1
+//   history entries decode losslessly per Canon Invariant 10) and FILL_STOPPED (a run cancelled before its end);
+// - ScheduledFillResult.sessionStarted says whether the engine began writing;
 // - a Finished result whose cleanup did not finish keeps its written byte count (the source reports 0), so the
-//   history can say how much was left on the storage (S0025, assumed A3).
+//   history can say how much was left on the storage (S0025, assumed A3);
+// - reserveBytes defaults to FILLER_RESERVE_BYTES (1 GiB) and accepts any per-schedule stop down to FILLER_MIN_RESERVE_BYTES
+//   (FILLER-0085).
 // The source's working tree after the tag differs only by one deleted debug probe line.
 
 /** Why a scheduled fill was skipped or failed. The name is what a history persists: add or retire, never rename. */
@@ -25,6 +27,7 @@ enum class ScheduledFillReason {
     FILL_NO_FREE_SPACE,
     FILL_WRITE_FAILED,
     FILL_CLEANUP_PENDING,
+    /** Retired in FILLER-0085; kept for lossless decoding of legacy v1 history entries. */
     FILL_DAILY_CAP,
     FILL_STOPPED,
     ;
@@ -52,7 +55,8 @@ data class ScheduledFillResult(
 /**
  * One scheduled fill run. The engine owns the volume checks, the reserve, the journal and the cleanup; this
  * class only turns its verdict into a schedule result, so the scheduled and the interactive run cannot drift
- * apart in what they write or delete. The reserve is always [FILLER_RESERVE_BYTES], never a lowered one.
+ * apart in what they write or delete. [reserveBytes] defaults to [FILLER_RESERVE_BYTES] and is bounded below by
+ * [FILLER_MIN_RESERVE_BYTES] inside [FillerEngine.run].
  */
 class RunScheduledFillUseCase(
     private val engine: FillerEngine,
@@ -64,11 +68,16 @@ class RunScheduledFillUseCase(
         resolver.place(location)?.takeIf { storage.validate(it.target) }
 
     /** The run's result; a cancellation is rethrown after the engine has deleted what it wrote. */
-    suspend operator fun invoke(location: String, name: String): ScheduledFillResult {
+    suspend operator fun invoke(
+        location: String,
+        name: String,
+        reserveBytes: Long = FILLER_RESERVE_BYTES,
+        onProgress: (writtenBytes: Long) -> Unit = {},
+    ): ScheduledFillResult {
         val place = resolver.place(location)
             ?: return error(ScheduledFillReason.FILL_NOT_LOCAL, "'$name' is not on a local storage device")
         cleanEarlierSessions()
-        return resultOf(name, engine.run(place.target, FILLER_RESERVE_BYTES))
+        return resultOf(name, engine.run(place.target, reserveBytes, onProgress))
     }
 
     private fun resultOf(name: String, result: FillerResult): ScheduledFillResult = when (result) {

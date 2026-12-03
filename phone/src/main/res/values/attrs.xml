@@ -6,4 +6,33 @@
         <attr name="stbTitleIcon" format="reference" />
         <attr name="stbTitleIconTint" format="color|reference" />
     </declare-styleable>
+    <!-- Ported from FastMediaSorter (values/attrs.xml, S4051; FILLER-0082): marks a destructive confirmation dialog
+         theme overlay so initial keyboard/D-pad focus lands on the safe Cancel button. -->
+    <attr name="dialogDestructive" format="boolean" />
+
+    <!-- Ported from FastMediaSorter (values/attrs.xml; FILLER-0084): SettingsToggleRow and SettingsSelectionRow attributes. -->
+    <declare-styleable name="SettingsToggleRow">
+        <attr name="str_title" format="string|reference" />
+        <attr name="str_subtitle" format="string|reference" />
+        <attr name="str_showHelp" format="boolean" />
+        <attr name="str_helpTitle" format="string|reference" />
+        <attr name="str_helpMessage" format="string|reference" />
+        <attr name="str_checked" format="boolean" />
+        <attr name="str_icon" format="reference" />
+        <attr name="str_titleTextSize" format="dimension" />
+        <attr name="str_subtitleTextSize" format="dimension" />
+    </declare-styleable>
+
+    <declare-styleable name="SettingsSelectionRow">
+        <attr name="ssr_title" format="string|reference" />
+        <attr name="ssr_value" format="string|reference" />
+        <attr name="ssr_subtitle" format="string|reference" />
+        <attr name="ssr_icon" format="reference" />
+        <attr name="ssr_showHelp" format="boolean" />
+        <attr name="ssr_helpTitle" format="string|reference" />
+        <attr name="ssr_helpMessage" format="string|reference" />
+        <attr name="ssr_showChevron" format="boolean" />
+        <attr name="ssr_inline" format="boolean" />
+        <attr name="ssr_navMode" format="boolean" />
+    </declare-styleable>
 </resources>

@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name" translatable="false">Filler</string>
     <string name="splash_slogan">Enemy won\'t find..</string>
+    <string name="background_operation_bar_description">Background operation in progress</string>
 </resources>

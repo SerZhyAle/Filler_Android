@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aligned with FastMediaSorter's blue Light/Dark base theme and six custom accent overlays (FILLER-0067;
+<!-- Aligned with FastMediaSorter's blue Light/Dark base theme, six custom accent overlays, unified dialog action pair
+     (ThemeOverlay.Filler.MaterialAlertDialog and .Destructive), and toolbar overflow button style (FILLER-0067, FILLER-0083;
      source app_v2/src/main/res/values/themes.xml). Deliberate differences:
-     - keeps ThemeOverlay.Filler.MaterialAlertDialog (BUTTONS 2.2 rectangular text dialog answers, S0033 / FILLER-0067 Q2)
-       instead of FastMediaSorter's green/pink dialog confirm/cancel buttons;
-     - omits FastMediaSorter-only host attributes (launcher*, player controls, MaterialSwitch/overflow overrides);
+     - omits FastMediaSorter-only host attributes (launcher*, player controls, MaterialSwitch overrides);
      - Base.Theme.Filler is the parent of values-v31/themes.xml so API 31+ keeps both the branded splash screen
        (FILLER-0062) and the day/night blue brand palette. -->
 <resources>
@@ -27,6 +26,10 @@
         <item name="colorOutlineVariant">#FF8A8391</item>
         <item name="android:windowBackground">@color/white</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Filler.MaterialAlertDialog</item>
+        <item name="actionButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
+        <item name="android:actionButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
+        <item name="toolbarNavigationButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
+        <item name="actionOverflowButtonStyle">@style/Widget.Filler.Toolbar.OverflowButton</item>
     </style>
 
     <style name="Theme.Filler" parent="Base.Theme.Filler" />
@@ -195,24 +198,26 @@
         <item name="colorError">@color/m3_error</item>
     </style>
 
-    <!-- The dialog answers of every product dialog (BUTTONS 2.2 section 3 rules 2 and 4, section 8 rule 3; S0033).
-         Material's overlay gives each answer a full pill with a one-line caption that is cut with an ellipsis, so each
-         button-bar role points at the product answer style in styles.xml. Deliberate difference from the stock dialog;
-         the record is docs/SPECIFICATION_UI_SIZE_PROFILE.md section 8. -->
+    <!-- Ported from FastMediaSorter (values/themes.xml, S0538 / S0684 / S2897 / S4051 / S4835; FILLER-0083):
+         every MaterialAlertDialogBuilder dialog inherits the wide green DialogConfirm + soft-pink tonal DialogCancel
+         pair and orientation-independent horizontal card inset (MaterialAlertDialog.Filler); destructive delete/clear
+         confirmations pass ThemeOverlay.Filler.MaterialAlertDialog.Destructive so the positive slot is red filled and
+         dialogDestructive=true puts initial keyboard/D-pad focus on Cancel. -->
     <style name="ThemeOverlay.Filler.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="buttonBarPositiveButtonStyle">@style/Widget.Filler.Button.Dialog</item>
-        <item name="buttonBarNegativeButtonStyle">@style/Widget.Filler.Button.Dialog</item>
-        <item name="buttonBarNeutralButtonStyle">@style/Widget.Filler.Button.Dialog.Flush</item>
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.Filler</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Filler.Button.DialogConfirm</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Filler.Button.DialogCancel</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Filler.Button.DialogCancel</item>
     </style>
 
-    <!-- The window of the help layer (CONTEXT-HELP rule 6, S0028): full size over the live screen, its own scrim instead
-         of the platform dim, so the screen stays visible under the markers. -->
-    <style name="Theme.Filler.HelpLayer">
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="windowNoTitle">true</item>
+    <style name="ThemeOverlay.Filler.MaterialAlertDialog.Destructive" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="dialogDestructive">true</item>
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.Filler</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Filler.Button.DialogDestructive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Filler.Button.DialogCancel</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Filler.Button.DialogCancel</item>
     </style>
+
+    <!-- Base AppWidget theme for API 26-30; API 31+ overrides with dynamic colors in values-v31/themes.xml (FILLER-0086). -->
+    <style name="Widget.Filler" parent="@android:style/Theme.DeviceDefault" />
 </resources>

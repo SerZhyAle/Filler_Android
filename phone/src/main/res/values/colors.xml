@@ -2,8 +2,6 @@
 <!-- Aligned with FastMediaSorter's blue brand palette and six custom accent themes (FILLER-0067; source
      app_v2/src/main/res/values/colors.xml). Keeps Filler's help scrim and startup splash palette intact. -->
 <resources>
-    <!-- The scrim of the help layer (S0028): black at 60 % over the live screen in both themes, the Material scrim. -->
-    <color name="filler_help_scrim">#99000000</color>
     <!-- Startup splash screen palette (FILLER-0062). -->
     <color name="splash_background">#FFF5F5F5</color>
     <color name="splash_mark">#FF12355B</color>
@@ -20,7 +18,21 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="item_normal">#FFFFFFFF</color>
+    <color name="item_selected">#FFE3F2FD</color>
+    <color name="item_focused">#FFBBDEFB</color>
+    <color name="item_hovered">#FFF5F5F5</color>
+    <color name="item_pressed">#FFE1F5FE</color>
+    <color name="focus_indicator">#FF1976D2</color>
     <color name="focus_button_stroke">#FF1976D2</color>
+    <color name="text_color_secondary">#99000000</color>
+
+    <!-- Ported from FastMediaSorter (values/colors.xml, S0538 / S0611 / S0684 / S2179; FILLER-0083):
+         destructive Stop/dialog red, wide green DialogConfirm pair (5.13:1 day), and soft-pink tonal DialogCancel pair (9.51:1 day). -->
+    <color name="delete_button">#FFD32F2F</color>
+    <color name="confirm_button_bg">#FF2E7D32</color>
+    <color name="confirm_button_on">#FFFFFFFF</color>
+    <color name="cancel_button_bg">#FFF4D9DE</color>
+    <color name="cancel_button_on">#FF5A1F2A</color>
 
     <!-- Six custom accent theme palettes ported from FastMediaSorter (S0569 / S0611). -->
     <color name="theme_dark_green_primary">#FF81C784</color>
@@ -142,4 +154,9 @@
     <color name="theme_light_red_on_primary_container">#FF3B0A0A</color>
     <color name="theme_light_red_secondary_container">#FFECCACA</color>
     <color name="theme_light_red_on_secondary_container">#FF3A1B1B</color>
+
+    <!-- Scheduled Tasks AppWidget surface colors (ported from FastMediaSorter widget_background.xml / widget_item_background.xml; FILLER-0086). -->
+    <color name="widget_bg_fill">#E6121212</color>
+    <color name="widget_bg_stroke">#33FFFFFF</color>
+    <color name="widget_item_bg_fill">#4DFFFFFF</color>
 </resources>

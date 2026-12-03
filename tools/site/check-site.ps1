@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 <#
 .SYNOPSIS
     Checks the hosted pages under site/ before they are published (owner's order of 2026-11-13, the public presence of Filler).
@@ -285,6 +285,18 @@ foreach ($page in $pages) {
     $commonHref = if ($isNotFound) { "${base}assets/common.css" } else { 'assets/common.css' }
     $commonAt = $html.IndexOf("<link rel=`"stylesheet`" href=`"$commonHref`">")
     if ($commonAt -lt 0 -or $commonAt -lt $html.IndexOf('assets/sza-kit.css')) { $findings.Add("$name`: assets/common.css is not linked after the kit") }
+    # PAGE-STYLE 4.3 (3.14): icon-only theme toggle with app.theme glyph, localized aria-label and title, synced on toggle
+    $themeMatch = [regex]::Match($html, '<button\b([^>]*\bid="themeBtn"[^>]*)>([\s\S]*?)</button>')
+    if (-not $themeMatch.Success) { $findings.Add("$name`: missing #themeBtn control") }
+    else {
+        $tbAttrs = $themeMatch.Groups[1].Value
+        $tbInner = $themeMatch.Groups[2].Value
+        if ($tbAttrs -notmatch '\baria-label="[^"]+"') { $findings.Add("$name`: #themeBtn lacks a non-empty aria-label") }
+        if ($tbAttrs -notmatch '\btitle="[^"]+"') { $findings.Add("$name`: #themeBtn lacks a non-empty title") }
+        if (-not $tbInner.Contains('<span class="gi gi-theme" aria-hidden="true"></span>')) { $findings.Add("$name`: #themeBtn lacks the .gi-theme glyph") }
+        if ((Get-VisibleText $tbInner) -ne '') { $findings.Add("$name`: #themeBtn carries visible text (PAGE-STYLE 3.14 requires icon-only)") }
+        if (-not $html.Contains("tb.setAttribute('title',")) { $findings.Add("$name`: theme script does not sync #themeBtn title on toggle") }
+    }
     $supportHref = switch ($kind) {
         'landing' { '#support' }
         'privacy' { if ($l -eq 'en') { './#support' } else { "$($landing[$l])#support" } }

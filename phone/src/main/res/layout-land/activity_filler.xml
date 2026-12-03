@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ported from FastMediaSorter release 48 (layout/activity_filler.xml, S4521), landscape host. One scrollable
-     column, inset from the wide edges, in the READY order: place, space, reserve, reserve slider (owner order of 2026-11-13, S0005), Start;
-     progress, the keep-open line (S0049) and Stop replace Start during a run, and the cleanup block appears only while an
-     earlier run left files, offering - on a connected storage (S0049) - to fill the rest next to deleting them
-     files. The portrait file carries the same ids in the same order. Deliberate differences: a Material
-     toolbar with the app name instead of the source's own toolbar widget - the source's ic_arrow_back is not
-     inherited, because the one phone screen is the launcher entry with no parent (S0005), while the source's
-     ic_storage title glyph is inherited as the toolbar logo beside the unchanged app name (S0050) - this app's spacing dimensions instead of the source's tokens, the reserve slider, and
-     (S0027) the Filler button styles - rectangular corners of radius 4, 16 dp padding, an ICON-SET glyph on each of
-     the four commands, a neutral Stop - instead of the stock Material 3 button styles (docs/SPECIFICATION_UI_SIZE_PROFILE.md). -->
+<!-- Ported from FastMediaSorter release 48 (layout-land/activity_filler.xml, S4521; button taxonomy and red Destructive
+     Stop restored in FILLER-0083), landscape host. One scrollable column, inset from the wide edges, in the READY order:
+     place, space, reserve, reserve slider (owner order of 2026-11-13, S0005), Start; progress, the keep-open line
+     (S0049) and red Destructive Stop replace Start during a run, and the cleanup block appears only while an earlier
+     run left files, offering - on a connected storage (S0049) - to fill the rest next to deleting them. The portrait
+     file carries the same ids in the same order. Deliberate differences: StandardToolbar omits ic_arrow_back because
+     the phone Filler screen is the launcher entry with no parent (S0005) while keeping the ic_storage title glyph
+     beside the app name (S0050, FILLER-0067); this app's filler_spacing_* dimensions; and the standalone
+     txtFillerKeepOpen + btnFillerResume ("Fill the rest", S0049). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/fillerRoot"
@@ -54,15 +53,14 @@
                 android:layout_marginTop="@dimen/filler_spacing_16"
                 android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/btnFillerChooseFolder"
                 style="@style/Widget.Filler.Button.Outlined"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/filler_spacing_8"
                 android:nextFocusDown="@id/sliderFillerReserve"
-                android:text="@string/filler_choose_folder"
-                app:icon="@drawable/ic_action_choose_folder" />
+                android:text="@string/filler_choose_folder" />
 
             <TextView
                 android:id="@+id/txtFillerFreeSpace"
@@ -91,15 +89,14 @@
                 android:valueFrom="0"
                 android:valueTo="6" />
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/btnFillerStart"
                 style="@style/Widget.Filler.Button.Filled"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/filler_spacing_16"
                 android:nextFocusUp="@id/sliderFillerReserve"
-                android:text="@string/filler_start"
-                app:icon="@drawable/ic_action_fill_space" />
+                android:text="@string/filler_start" />
 
             <LinearLayout
                 android:id="@+id/fillerRunGroup"
@@ -138,14 +135,13 @@
                     android:text="@string/filler_keep_open"
                     android:textAppearance="?attr/textAppearanceBodyMedium" />
 
-                <com.google.android.material.button.MaterialButton
+                <Button
                     android:id="@+id/btnFillerCancel"
-                    style="@style/Widget.Filler.Button.Outlined"
+                    style="@style/Widget.Filler.Button.Destructive"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/filler_spacing_8"
-                    android:text="@string/filler_cancel"
-                    app:icon="@drawable/ic_action_cancel" />
+                    android:text="@string/filler_cancel" />
             </LinearLayout>
 
             <LinearLayout
@@ -162,24 +158,22 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="?attr/textAppearanceBodyMedium" />
 
-                <com.google.android.material.button.MaterialButton
+                <Button
                     android:id="@+id/btnFillerResume"
                     style="@style/Widget.Filler.Button.Filled"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/filler_spacing_8"
                     android:text="@string/filler_resume"
-                    android:visibility="gone"
-                    app:icon="@drawable/ic_action_fill_space" />
+                    android:visibility="gone" />
 
-                <com.google.android.material.button.MaterialButton
+                <Button
                     android:id="@+id/btnFillerRetryCleanup"
                     style="@style/Widget.Filler.Button.Tonal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/filler_spacing_8"
-                    android:text="@string/filler_retry_cleanup"
-                    app:icon="@drawable/ic_action_delete" />
+                    android:text="@string/filler_retry_cleanup" />
             </LinearLayout>
 
             <TextView

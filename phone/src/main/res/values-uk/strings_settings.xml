@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">Налаштування</string>
+    <string name="settings_language">Мова</string>
+    <string name="settings_language_default">Як у системі</string>
+    <string name="settings_language_search_hint">Пошук мови..</string>
+    <string name="settings_language_no_results">Мов не знайдено</string>
+    <string name="settings_selected_label">Вибрано</string>
+    <string name="settings_keep_awake">Не вимикати екран</string>
+    <string name="settings_keep_awake_subtitle">Утримує екран увімкненим, доки застосунок відкрито, якщо не активне заощадження заряду.</string>
+    <string name="settings_notifications">Сповіщення</string>
+    <string name="settings_notifications_subtitle">Використовуються для показу перебігу, коли заплановане заповнення триває у фоні.</string>
+    <string name="settings_notifications_allowed">Дозволено</string>
+    <string name="settings_notifications_off">Вимкнено</string>
+    <string name="settings_logs">Журнали діагностики</string>
+    <string name="settings_logs_subtitle">Журнали сеансів зберігаються лише локально на цьому пристрої.</string>
+    <string name="settings_logs_crash_detected">Є звіт про збій попереднього сеансу - його можна експортувати.</string>
+    <string name="settings_logs_share">Поділитися</string>
+    <string name="settings_logs_save">Зберегти ZIP</string>
+    <string name="settings_logs_subject">Журнали діагностики Filler</string>
+    <string name="settings_logs_chooser_title">Надіслати журнали діагностики</string>
+    <string name="settings_logs_empty">Журнали діагностики ще не записані.</string>
+    <string name="settings_logs_saved">Журнали діагностики збережено.</string>
+    <string name="settings_logs_no_share_target">Не знайдено застосунок для надсилання архіву журналів.</string>
+    <string name="settings_logs_failed">Не вдалося експортувати журнали діагностики.</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">Логи годинника</string>
+    <string name="wear_log_report_notification_title">Логи годинника отримано</string>
+    <string name="wear_log_report_notification_text">Натисніть, щоб переглянути або експортувати журнали діагностики</string>
+</resources>

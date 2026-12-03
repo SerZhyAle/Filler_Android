@@ -16,14 +16,18 @@ class WatchFillerStateTest {
     private fun state(
         accessible: Boolean = true,
         availableBytes: Long? = enough,
+        totalBytes: Long? = enough,
         running: Boolean = false,
         pending: Boolean = false,
+        pendingAccessible: Boolean = false,
         reserveBytes: Long = FILLER_RESERVE_BYTES,
     ) = WatchFillerState(
         accessible = accessible,
         availableBytes = availableBytes,
+        totalBytes = totalBytes,
         running = running,
         pending = pending,
+        pendingAccessible = pendingAccessible,
         reserveBytes = reserveBytes,
     )
 
@@ -126,5 +130,13 @@ class WatchFillerStateTest {
             ),
             WatchFillerState.SELECTION_PROBLEMS,
         )
+    }
+
+    @Test
+    fun `resume requires an accessible pending session while not running`() {
+        assertFalse(state(pending = false, pendingAccessible = true).canResume)
+        assertFalse(state(pending = true, pendingAccessible = false).canResume)
+        assertFalse(state(pending = true, pendingAccessible = true, running = true).canResume)
+        assertTrue(state(pending = true, pendingAccessible = true, running = false).canResume)
     }
 }

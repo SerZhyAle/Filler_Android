@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">Configurações</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_default">Seguir o sistema</string>
+    <string name="settings_language_search_hint">Pesquisar idioma..</string>
+    <string name="settings_language_no_results">Nenhum idioma correspondente</string>
+    <string name="settings_selected_label">Selecionado</string>
+    <string name="settings_keep_awake">Manter tela ativa</string>
+    <string name="settings_keep_awake_subtitle">Mantém a tela ligada enquanto o aplicativo está aberto, exceto com economia de bateria ativa.</string>
+    <string name="settings_notifications">Notificações</string>
+    <string name="settings_notifications_subtitle">Usado para mostrar o progresso enquanto um preenchimento agendado roda em segundo plano.</string>
+    <string name="settings_notifications_allowed">Permitidas</string>
+    <string name="settings_notifications_off">Desativadas</string>
+    <string name="settings_logs">Registros de diagnóstico</string>
+    <string name="settings_logs_subtitle">Os registros de sessão são armazenados apenas localmente neste dispositivo.</string>
+    <string name="settings_logs_crash_detected">Um relatório de falha de uma sessão anterior está pronto para exportar.</string>
+    <string name="settings_logs_share">Compartilhar registros</string>
+    <string name="settings_logs_save">Salvar ZIP</string>
+    <string name="settings_logs_subject">Registros de diagnóstico do Filler</string>
+    <string name="settings_logs_chooser_title">Compartilhar registros de diagnóstico</string>
+    <string name="settings_logs_empty">Nenhum registro de diagnóstico gravado ainda.</string>
+    <string name="settings_logs_saved">Registros de diagnóstico salvos.</string>
+    <string name="settings_logs_no_share_target">Nenhum aplicativo encontrado para compartilhar o arquivo de registros.</string>
+    <string name="settings_logs_failed">Não foi possível exportar os registros de diagnóstico.</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">Registros do relógio</string>
+    <string name="wear_log_report_notification_title">Registros do relógio recebidos</string>
+    <string name="wear_log_report_notification_text">Toque para visualizar ou exportar os registros de diagnóstico</string>
+</resources>

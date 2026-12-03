@@ -65,7 +65,7 @@
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-lang="ua" aria-pressed="true">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Перемкнути на світлу тему"><span class="gi gi-theme" aria-hidden="true"></span><span>Тема</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Перемкнути на світлу тему" title="Перемкнути на світлу тему"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn" href="https://github.com/SerZhyAle/Filler_Android/blob/main/README_uk.md" target="_blank" rel="noopener noreferrer"><span>Документація</span><span class="gi gi-external gi-mirror" aria-hidden="true"></span><span class="sr">, відкриється в новому вікні</span></a>
   <a class="btn btn-primary" href="#get"><span>Встановити</span></a>
 </header>
@@ -118,7 +118,7 @@
       <article class="card"><h3>Виберіть місце й залиште запас</h3><p>Виберіть вбудовану пам'ять, картку пам'яті або папку на них у системному вікні вибору папки Android - або почніть одразу у власній папці Filler. Частину вільного місця Filler залишає для системи: за замовчуванням 1 ГБ, перед запуском її можна зменшити до 10 МБ. Одне підтвердження називає папку, обсяг і частину, що залишається вільною, перш ніж щось буде записано.</p></article>
       <article class="card"><h3>Стежте за заповненням, зупиніть будь-коли</h3><p>Поки Filler пише, видно, скільки записано, відсоток та час, що залишився. Зупинити можна будь-коли: уже записані файли видаляються.</p></article>
       <article class="card"><h3>Приберіть залишок після виймання картки</h3><p>Filler видаляє лише файли, які записав сам, і веде їхній список. Після зупинки, помилки запису, перезапуску чи виймання картки пам'яті він пропонує видалити залишок, щойно накопичувач знову доступний.</p></article>
-      <article class="card"><h3>Заповнюйте за розкладом</h3><p>На телефоні збережіть розклад, і Filler заповнить папку в заданий час за закритого застосунку, навіть після перезапуску, а потім видалить файли. Заповнення за розкладом залишає вільним звичайний 1 ГБ, виконується не частіше разу на день, і кожен запуск видно з часом і результатом.</p></article>
+      <article class="card"><h3>Заповнюйте за розкладом</h3><p>На телефоні збережіть розклад, і Filler заповнить папку в заданий час і з вибраним інтервалом за закритого застосунку, навіть після перезапуску, а потім видалить файли. Для кожного розкладу зберігається вибраний запас вільного місця (за замовчуванням 1 ГБ), а кожен запуск видно з часом і результатом. Змінюваний за розміром віджет на головному екрані показує активні розклади, останній статус і найближчі запуски з кнопками «Запустити всі» та «Призупинити/Відновити».</p></article>
       <article class="card"><h3>Заповнюйте з годинника</h3><p>На годиннику Wear OS Filler заповнює власну папку на годиннику й продовжує роботу, коли екран погас. Сповіщення показує перебіг заповнення та кнопку «Зупинити».</p></article>
     </div>
   </section>
@@ -185,7 +185,7 @@
   var h=document.documentElement,urls={ru:'index-ru.html',en:'./',ua:'index-uk.html'};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
   var tb=document.getElementById('themeBtn'),labels={light:'Перемкнути на темну тему',dark:'Перемкнути на світлу тему'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var t=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',t);tb.setAttribute('title',t)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

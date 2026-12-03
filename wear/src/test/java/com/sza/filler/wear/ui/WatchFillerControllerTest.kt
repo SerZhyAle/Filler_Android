@@ -494,6 +494,74 @@ class WatchFillerControllerTest {
         assertNull(controller.state.value.outcome)
     }
 
+    // Reserve presets, totalBytes, and interrupted-run resume (FILLER-0088).
+
+    @Test
+    fun `refresh records totalBytes alongside availableBytes`() = runWatchTest {
+        val state = refreshed()
+
+        assertEquals(FREE_BYTES, state.availableBytes)
+        assertEquals(FREE_BYTES, state.totalBytes)
+    }
+
+    @Test
+    fun `chooseReserve applies valid stops and ignores values outside the seven choices`() = runWatchTest {
+        refreshed()
+
+        controller.chooseReserve(100L shl 20)
+        assertEquals(100L shl 20, controller.state.value.reserveBytes)
+        assertTrue(controller.state.value.canStart)
+        assertNull(controller.state.value.outcome)
+
+        // Floor enforcement: 0 bytes is not a valid FILLER-RESERVE stop and must be ignored.
+        controller.chooseReserve(0L)
+        assertEquals(100L shl 20, controller.state.value.reserveBytes)
+    }
+
+    @Test
+    fun `resume continues an interrupted session through FillerRunService and cleans up`() = runWatchTest {
+        registerFreeBytes(downloads, 2L shl 30)
+        engineStorage.available = 500L shl 20
+        engineJournal.sessions += pendingSession()
+        val before = refreshed()
+        assertTrue(before.pending)
+        assertTrue(before.pendingAccessible)
+        assertTrue(before.canResume)
+
+        controller.chooseReserve(250L shl 20)
+        assertTrue(controller.resume())
+        assertEquals(FillerRunService::class.java.name, host.startedServices.single().component?.className)
+        requireNotNull(controller.runIn(scope)).join()
+
+        val after = controller.state.value
+        assertEquals(WatchFillerOutcome.DONE, after.outcome)
+        assertFalse(after.running)
+        assertFalse(after.pending)
+        assertEquals(FILLER_RESERVE_BYTES, after.reserveBytes)
+        assertEquals(250L shl 20, engineStorage.appendedBytes)
+        assertEquals(1, engineStorage.cleanups)
+        assertTrue(engineJournal.sessions.isEmpty())
+    }
+
+    @Test
+    fun `resume refuses when storage is unmounted or foreground host is refused`() = runWatchTest {
+        engineJournal.sessions += pendingSession()
+        ShadowEnvironment.setExternalStorageState(downloads, Environment.MEDIA_UNMOUNTED)
+        val unmounted = refreshed()
+        assertTrue(unmounted.pending)
+        assertFalse(unmounted.pendingAccessible)
+        assertFalse(unmounted.canResume)
+        assertFalse(controller.resume())
+
+        ShadowEnvironment.setExternalStorageState(downloads, Environment.MEDIA_MOUNTED)
+        registerFreeBytes(downloads, 2L shl 30)
+        refreshed()
+        host.refuse = true
+        assertFalse(controller.resume())
+        assertEquals(WatchFillerOutcome.NOT_STARTED, controller.state.value.outcome)
+        assertFalse(controller.state.value.running)
+    }
+
     /** Measures the place again, as the screen does whenever it becomes visible, and waits for the result. */
     private suspend fun refreshed(): WatchFillerState {
         controller.refresh()

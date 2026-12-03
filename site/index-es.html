@@ -61,7 +61,7 @@
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-lang="ua" aria-pressed="false">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Cambiar al tema claro"><span class="gi gi-theme" aria-hidden="true"></span><span>Tema</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Cambiar al tema claro" title="Cambiar al tema claro"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn" href="https://github.com/SerZhyAle/Filler_Android/blob/main/README_es.md" target="_blank" rel="noopener noreferrer"><span>Documentación</span><span class="gi gi-external gi-mirror" aria-hidden="true"></span><span class="sr">, se abre en una ventana nueva</span></a>
   <a class="btn btn-primary" href="#get"><span>Instalar</span></a>
 </header>
@@ -115,7 +115,7 @@
       <article class="card"><h3>Elige dónde y deja espacio</h3><p>Elige el almacenamiento interno, una tarjeta de memoria o una carpeta en ella con el selector de carpetas de Android, o empieza de inmediato en la carpeta propia de Filler. Filler deja libre una parte del espacio para el sistema: 1 GB de forma predeterminada, y puede bajar hasta 10 MB si la reduces antes de una ejecución. Una sola confirmación indica la carpeta, la cantidad y la parte que se deja libre antes de que se escriba nada.</p></article>
       <article class="card"><h3>Sigue una ejecución y detenla cuando quieras</h3><p>Mientras Filler escribe, ves cuánto se ha escrito, el porcentaje y el tiempo restante. Detenlo cuando quieras: los archivos escritos hasta ese momento se eliminan.</p></article>
       <article class="card"><h3>Limpieza después de sacar la tarjeta</h3><p>Filler elimina solo los archivos que escribió y guarda una lista de ellos. Después de una detención, un error de escritura, un reinicio o el retiro de una tarjeta de memoria, ofrece eliminar lo que quede en cuanto el almacenamiento vuelve a estar disponible.</p></article>
-      <article class="card"><h3>Relleno programado</h3><p>En el teléfono, guarda una programación y Filler llena una carpeta a la hora fijada con la app cerrada, incluso después de un reinicio, y luego elimina los archivos. Un relleno programado deja libre el 1 GB habitual, se ejecuta como máximo una vez al día, y cada ejecución aparece en una lista con su hora y su resultado.</p></article>
+      <article class="card"><h3>Relleno programado</h3><p>En el teléfono, guarda una programación y Filler llenará una carpeta a la hora de inicio y con el intervalo fijados con la aplicación cerrada, incluso tras reiniciar, y luego borrará los archivos. Cada programación mantiene libre la reserva que elijas (1 GB por defecto), y cada ejecución queda registrada con su hora y resultado. Un widget redimensionable de la pantalla de inicio muestra las programaciones activas, el último estado y las próximas ejecuciones con controles para ejecutar todo y pausar/reanudar.</p></article>
       <article class="card"><h3>Relleno desde un reloj</h3><p>En un reloj Wear OS, Filler llena su propia carpeta en el reloj y sigue después de que la pantalla se apaga. Una notificación muestra el progreso y un botón Detener.</p></article>
     </div>
   </section>
@@ -182,7 +182,7 @@
   var h=document.documentElement,urls={ru:'index-ru.html',en:'./',ua:'index-uk.html'};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
   var tb=document.getElementById('themeBtn'),labels={light:'Cambiar al tema oscuro',dark:'Cambiar al tema claro'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var t=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',t);tb.setAttribute('title',t)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

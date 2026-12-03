@@ -109,6 +109,17 @@ class WatchFillerStorageTest {
         registerFreeBytes(downloads, 500L shl 20)
 
         assertEquals(500L shl 20, storage.availableBytes(target()))
+        assertEquals(500L shl 20, storage.totalBytes(target()))
+    }
+
+    @Test
+    fun `unmounted or missing volume reports null total bytes`() = runWatchTest {
+        val own = target()
+        ShadowEnvironment.setExternalStorageState(downloads, Environment.MEDIA_UNMOUNTED)
+        assertNull(storage.totalBytes(own))
+
+        val bare = WatchFillerStorage(NoExternalDirectoryContext(context), journal)
+        assertNull(bare.totalBytes(own))
     }
 
     @Test

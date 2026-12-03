@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">Aide</string>
+    <string name="help_back">Retour</string>
+    <string name="help_keyboard_shortcuts">Tous les raccourcis</string>
+    <string name="help_open_on_site">Ouvrir dans le navigateur sur le site</string>
+    <string name="help_external_link_title">Ouvrir dans le navigateur?</string>
+    <string name="help_external_link_message">Ce lien mène hors de l\'application et s\'ouvre dans votre navigateur.</string>
+    <string name="help_action_open">Ouvrir</string>
+
+    <string name="kbm_help_title">Raccourcis et commandes</string>
+    <string name="kbm_help_empty">Aucun raccourci n\'est encore enregistré pour cet écran.</string>
+    <string name="kbm_help_open_docs">Ouvrir la documentation en ligne</string>
+    <string name="kbm_help_section_screen">Écran</string>
+    <string name="kbm_help_section_dialog">Boîte de dialogue</string>
+    <string name="kbm_help_section_gamepad">Manette</string>
+    <string name="kbm_help_section_mouse">Souris</string>
+    <string name="kbm_help_section_global">Généraux</string>
+
+    <string name="kbm_help_global_f1">Ouvrir l\'aide pour cet écran ou cette boîte de dialogue</string>
+    <string name="kbm_help_global_back">Fermer l\'écran ou revenir en arrière</string>
+    <string name="kbm_help_global_tab">Déplacer le focus vers l\'avant / l\'arrière</string>
+    <string name="kbm_help_nav_arrows">Déplacer le focus entre les commandes</string>
+    <string name="kbm_help_nav_activate">Activer la commande sélectionnée</string>
+    <string name="kbm_help_gamepad_left_stick">Déplacer le focus</string>
+    <string name="kbm_help_gamepad_right_stick">Faire défiler l\'écran</string>
+    <string name="kbm_help_gamepad_shoulders">Défiler d\'une page vers le haut / bas</string>
+    <string name="kbm_help_mouse_wheel">Faire défiler l\'écran ou la liste</string>
+    <string name="kbm_help_mouse_back">Revenir à l\'écran précédent</string>
+    <string name="kbm_help_mouse_context">Ouvrir l\'action contextuelle sur la commande ciblée</string>
+
+    <string name="kbm_help_main_reserve">Régler l\'espace réservé libre sur le curseur</string>
+    <string name="kbm_help_main_controls">Déplacer le focus entre dossier, réserve et remplissage</string>
+    <string name="kbm_help_schedule_controls">Parcourir l\'interrupteur principal, la barre d\'actions et les cartes</string>
+    <string name="kbm_help_settings_rows">Ligne de paramètre précédente / suivante</string>
+    <string name="kbm_help_settings_activate">Ouvrir le sélecteur ou basculer le paramètre</string>
+    <string name="kbm_help_dialog_arrows">Déplacer le focus entre champs et boutons</string>
+    <string name="kbm_help_dialog_confirm">Confirmer l\'action principale</string>
+    <string name="kbm_help_dialog_cancel">Annuler et fermer la boîte de dialogue</string>
+</resources>

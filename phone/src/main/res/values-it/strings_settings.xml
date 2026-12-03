@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">Impostazioni</string>
+    <string name="settings_language">Lingua</string>
+    <string name="settings_language_default">Segui sistema</string>
+    <string name="settings_language_search_hint">Cerca lingua..</string>
+    <string name="settings_language_no_results">Nessuna lingua corrispondente</string>
+    <string name="settings_selected_label">Selezionata</string>
+    <string name="settings_keep_awake">Mantieni schermo attivo</string>
+    <string name="settings_keep_awake_subtitle">Mantiene lo schermo acceso mentre l\'app è aperta, salvo risparmio energetico attivo.</string>
+    <string name="settings_notifications">Notifiche</string>
+    <string name="settings_notifications_subtitle">Mostra l\'avanzamento mentre un riempimento pianificato è in esecuzione in background.</string>
+    <string name="settings_notifications_allowed">Consentite</string>
+    <string name="settings_notifications_off">Disattivate</string>
+    <string name="settings_logs">Log diagnostici</string>
+    <string name="settings_logs_subtitle">I log di sessione sono salvati solo localmente su questo dispositivo.</string>
+    <string name="settings_logs_crash_detected">Un rapporto di arresto anomalo precedente è pronto per l\'esportazione.</string>
+    <string name="settings_logs_share">Condividi log</string>
+    <string name="settings_logs_save">Salva ZIP</string>
+    <string name="settings_logs_subject">Log diagnostici di Filler</string>
+    <string name="settings_logs_chooser_title">Condividi log diagnostici</string>
+    <string name="settings_logs_empty">Nessun log diagnostico ancora registrato.</string>
+    <string name="settings_logs_saved">Log diagnostici salvati.</string>
+    <string name="settings_logs_no_share_target">Nessuna app trovata per condividere l\'archivio dei log.</string>
+    <string name="settings_logs_failed">Impossibile esportare i log diagnostici.</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">Log dell\&apos;orologio</string>
+    <string name="wear_log_report_notification_title">Log dell\&apos;orologio ricevuti</string>
+    <string name="wear_log_report_notification_text">Tocca per visualizzare o esportare i log diagnostici</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">Ajuda</string>
+    <string name="help_back">Voltar</string>
+    <string name="help_keyboard_shortcuts">Todos os atalhos</string>
+    <string name="help_open_on_site">Abrir no navegador no site</string>
+    <string name="help_external_link_title">Abrir no navegador?</string>
+    <string name="help_external_link_message">Este link leva para fora do aplicativo e será aberto no navegador.</string>
+    <string name="help_action_open">Abrir</string>
+
+    <string name="kbm_help_title">Atalhos e controles</string>
+    <string name="kbm_help_empty">Nenhum atalho registrado para esta tela ainda.</string>
+    <string name="kbm_help_open_docs">Abrir documentação online</string>
+    <string name="kbm_help_section_screen">Tela</string>
+    <string name="kbm_help_section_dialog">Diálogo</string>
+    <string name="kbm_help_section_gamepad">Controle</string>
+    <string name="kbm_help_section_mouse">Mouse</string>
+    <string name="kbm_help_section_global">Globais</string>
+
+    <string name="kbm_help_global_f1">Abrir ajuda para esta tela ou diálogo</string>
+    <string name="kbm_help_global_back">Fechar tela ou voltar</string>
+    <string name="kbm_help_global_tab">Mover o foco para frente / trás</string>
+    <string name="kbm_help_nav_arrows">Mover o foco entre os controles</string>
+    <string name="kbm_help_nav_activate">Ativar o controle em foco</string>
+    <string name="kbm_help_gamepad_left_stick">Mover o foco</string>
+    <string name="kbm_help_gamepad_right_stick">Rolar a tela</string>
+    <string name="kbm_help_gamepad_shoulders">Rolar uma página acima / abaixo</string>
+    <string name="kbm_help_mouse_wheel">Rolar a tela ou lista</string>
+    <string name="kbm_help_mouse_back">Voltar à tela anterior</string>
+    <string name="kbm_help_mouse_context">Abrir ação contextual no controle em foco</string>
+
+    <string name="kbm_help_main_reserve">Ajustar o espaço livre reservado no controle deslizante</string>
+    <string name="kbm_help_main_controls">Mover o foco entre pasta, reserva e preenchimento</string>
+    <string name="kbm_help_schedule_controls">Navegar entre interruptor principal, ações e cartões</string>
+    <string name="kbm_help_settings_rows">Linha de configuração anterior / seguinte</string>
+    <string name="kbm_help_settings_activate">Abrir seletor ou alternar opção</string>
+    <string name="kbm_help_dialog_arrows">Mover o foco entre campos e botões</string>
+    <string name="kbm_help_dialog_confirm">Confirmar ação principal</string>
+    <string name="kbm_help_dialog_cancel">Cancelar e fechar o diálogo</string>
+</resources>

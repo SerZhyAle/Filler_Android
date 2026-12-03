@@ -1,6 +1,7 @@
 package com.sza.filler.ui.schedule
 
-import android.util.Log
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -8,6 +9,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sza.filler.FillerApplication
+import com.sza.filler.R
+import com.sza.filler.data.schedule.FillHistoryEntry
 import com.sza.filler.data.schedule.FillSchedule
 import com.sza.filler.data.schedule.FillScheduleData
 import com.sza.filler.data.schedule.FillScheduleSlots
@@ -16,25 +19,32 @@ import com.sza.filler.domain.filler.FillerPlace
 import com.sza.filler.domain.filler.FillerTargetResolver
 import com.sza.filler.domain.filler.RunScheduledFillUseCase
 import com.sza.filler.run.FillScheduler
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.sza.filler.widget.ScheduledTasksWidgetRefresher
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-// This product's own (S0025). The confirmation rule is ported from FastMediaSorter release 48
-// (ui/scheduledops/ScheduledOperationsDialogManager.confirmFill, S4522): a schedule is saved only for a place
-// usablePlace accepts now, and only after a confirmation naming the reserve. The source's editor serves every
-// operation type; this one asks only for the folder, the time and the interval.
+// Ported in structure from FastMediaSorter (ui/scheduledops/ScheduledOperationsViewModel.kt, S1009, S3365, S4522;
+// FILLER-0085). Deliberate differences:
+// - backed by FillScheduleStore and FillScheduler instead of Hilt Room repositories;
+// - hosts ScheduledOpDialogSession so an open modal editor survives rotation and SAF OpenDocumentTree recreation.
 
-/** A schedule being made ([editingId] null) or changed. [place] is null until a usable folder is chosen. */
-data class ScheduleDraft(
+/** Folder option offered in [ScheduledOperationDialog]'s exposed dropdown. */
+data class FolderOption(
+    val location: String,
+    val label: String,
+)
+
+/** Validated editor draft passed from [ScheduledOperationDialog] to [ScheduledOperationsDialogManager.confirmFill]. */
+data class FillScheduleDraft(
     val editingId: String?,
-    val location: String?,
-    val place: FillerPlace?,
-    val minuteOfDay: Int,
-    val intervalDays: Int,
+    val location: String,
+    val startTimeHour: Int,
+    val startTimeMinute: Int,
+    val intervalHours: Int,
+    val intervalMinutes: Int,
+    val reserveBytes: Long,
+    val silentMode: Boolean,
 )
 
 class ScheduleViewModel(
@@ -43,141 +53,189 @@ class ScheduleViewModel(
     private val resolver: FillerTargetResolver,
     private val scheduledFill: RunScheduledFillUseCase,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val onSchedulesChanged: suspend () -> Unit = {},
 ) : ViewModel() {
 
     val data: StateFlow<FillScheduleData> = store.data
+    val loaded: StateFlow<Boolean> = store.loaded
 
-    private val draftState = MutableStateFlow<ScheduleDraft?>(null)
-    val draft: StateFlow<ScheduleDraft?> = draftState.asStateFlow()
+    /**
+     * The open create/edit modal dialog session, kept here so it outlives configuration changes and
+     * SAF `OpenDocumentTree` activity recreation (`S1009`). Null while no dialog is open.
+     */
+    var dialogSession: ScheduledOpDialogSession? = null
 
-    /** True once a picked folder turned out not usable; the screen shows the sentence once and clears it. */
-    private val notUsableState = MutableStateFlow(false)
-    val notUsable: StateFlow<Boolean> = notUsableState.asStateFlow()
+    private var observedEmpty: Boolean? = null
 
-    /** A new schedule starts with the folder the Filler screen uses by default, at the default time, every day. */
-    fun startNew() {
-        viewModelScope.launch {
-            val location = resolver.defaultLocation()
-            val place = location?.let { scheduledFill.usablePlace(it) }
-            draftState.value = ScheduleDraft(null, location.takeIf { place != null }, place, DEFAULT_MINUTE, 1)
+    /** A SAF result delivered before the recreated screen could take it waits for the reopened dialog. */
+    fun deferFolderPick(uri: Uri?) {
+        if (uri != null) dialogSession?.pendingPickedUri = uri
+    }
+
+    /**
+     * Ported from FastMediaSorter `reconcileTarget()` (`S3365`): turns master switch on when schedules go
+     * empty -> non-empty, or off when the last schedule is removed; returns null on initial load or no transition
+     * so a manual toggle flip is never reverted.
+     */
+    fun reconcileTarget(): Boolean? {
+        if (!loaded.value) return null
+        val snapshot = data.value
+        val isEmpty = snapshot.schedules.isEmpty()
+        val previous = observedEmpty
+        observedEmpty = isEmpty
+        return if (previous == null || previous == isEmpty) {
+            null
+        } else {
+            (!isEmpty).takeIf { it != snapshot.masterEnabled }
         }
     }
 
-    fun edit(schedule: FillSchedule) {
-        viewModelScope.launch {
-            val place = scheduledFill.usablePlace(schedule.location)
-            draftState.value = ScheduleDraft(
-                schedule.id,
-                schedule.location.takeIf { place != null },
-                place,
-                schedule.minuteOfDay,
-                schedule.intervalDays,
-            )
-        }
-    }
-
-    fun onFolderPicked(location: String) {
-        viewModelScope.launch {
-            resolver.grant(location)
-            val place = scheduledFill.usablePlace(location)
-            if (place == null) {
-                notUsableState.value = true
-            } else {
-                draftState.update { it?.copy(location = location, place = place) }
+    suspend fun knownFolderOptions(context: Context): List<FolderOption> {
+        val options = LinkedHashMap<String, FolderOption>()
+        resolver.defaultLocation()?.let { loc ->
+            scheduledFill.usablePlace(loc)?.let { place ->
+                options[loc] = FolderOption(
+                    location = loc,
+                    label = context.getString(R.string.filler_location, place.folderName, place.volumeName),
+                )
             }
         }
+        store.schedules().forEach { schedule ->
+            if (!options.containsKey(schedule.location)) {
+                options[schedule.location] = FolderOption(
+                    location = schedule.location,
+                    label = context.getString(R.string.filler_location, schedule.folderName, schedule.volumeName),
+                )
+            }
+        }
+        return options.values.toList()
     }
 
-    fun setTime(minuteOfDay: Int) = draftState.update { it?.copy(minuteOfDay = minuteOfDay) }
+    suspend fun usablePlace(location: String): FillerPlace? = scheduledFill.usablePlace(location)
 
-    fun setInterval(days: Int) = draftState.update { it?.copy(intervalDays = days) }
-
-    fun cancelDraft() {
-        draftState.value = null
+    suspend fun grantAndResolvePlace(location: String): FillerPlace? {
+        resolver.grant(location)
+        return scheduledFill.usablePlace(location)
     }
 
-    fun notUsableShown() {
-        notUsableState.value = false
-    }
+    suspend fun historyFor(scheduleId: String): List<FillHistoryEntry> = store.historyFor(scheduleId)
 
-    /** The place the draft may be saved for, checked again now; null means the screen says why and saves nothing. */
-    suspend fun usableDraftPlace(): FillerPlace? {
-        val location = draftState.value?.location ?: return null
-        return scheduledFill.usablePlace(location).also { if (it == null) notUsableState.value = true }
-    }
-
-    /** Saves the confirmed draft and queues its next slot; an edit replaces the old slots. */
-    fun commit(place: FillerPlace) {
-        val draft = draftState.value ?: return
-        val location = draft.location ?: return
+    fun saveSchedule(draft: FillScheduleDraft, place: FillerPlace) {
         viewModelScope.launch {
             val now = clock()
             val previous = draft.editingId?.let { store.schedule(it) }
+            val nextRunAt = FillScheduleSlots.computeNextRunAt(
+                draft.startTimeHour,
+                draft.startTimeMinute,
+                draft.intervalHours,
+                draft.intervalMinutes,
+                now,
+            )
             val schedule = FillSchedule(
                 id = draft.editingId ?: UUID.randomUUID().toString(),
-                location = location,
+                location = draft.location,
                 folderName = place.folderName,
                 volumeName = place.volumeName,
-                minuteOfDay = draft.minuteOfDay,
-                intervalDays = draft.intervalDays,
-                firstDay = FillScheduleSlots.firstDay(draft.minuteOfDay, now),
+                startTimeHour = draft.startTimeHour,
+                startTimeMinute = draft.startTimeMinute,
+                intervalHours = draft.intervalHours,
+                intervalMinutes = draft.intervalMinutes,
                 enabled = previous?.enabled ?: true,
+                silentMode = draft.silentMode,
+                reserveBytes = draft.reserveBytes,
+                lastRunAt = previous?.lastRunAt,
+                lastSuccessAt = previous?.lastSuccessAt,
+                lastRunStatus = previous?.lastRunStatus,
+                nextRunAt = nextRunAt,
                 revision = now,
             )
             store.save(schedule)
-            Log.d("Probe", "FILLER-0025: schedule saved, every ${schedule.intervalDays} day(s) at minute ${schedule.minuteOfDay}")
-            if (schedule.enabled && !store.isPaused()) scheduler.replace(schedule) else scheduler.cancel(schedule.id)
-            draftState.value = null
+            if (schedule.enabled && store.isMasterEnabled() && !store.isPaused()) {
+                scheduler.replace(schedule)
+            } else {
+                scheduler.cancel(schedule.id)
+            }
+            onSchedulesChanged()
         }
     }
 
-    fun setEnabled(schedule: FillSchedule, enabled: Boolean) {
-        if (schedule.enabled == enabled) return
+    fun setMasterEnabled(enabled: Boolean) {
         viewModelScope.launch {
-            val changed = schedule.copy(enabled = enabled, revision = clock())
+            store.setMasterEnabled(enabled)
+            val saved = store.schedules()
+            if (enabled && !store.isPaused()) scheduler.queueAll(saved) else scheduler.cancelAll(saved)
+            onSchedulesChanged()
+        }
+    }
+
+    fun setPaused(paused: Boolean) {
+        viewModelScope.launch {
+            store.setPaused(paused)
+            val saved = store.schedules()
+            if (paused || !store.isMasterEnabled()) scheduler.cancelAll(saved) else scheduler.queueAll(saved)
+            onSchedulesChanged()
+        }
+    }
+
+    fun toggleEnabled(schedule: FillSchedule) {
+        viewModelScope.launch {
+            val changed = schedule.copy(enabled = !schedule.enabled, revision = clock())
             store.save(changed)
-            if (enabled && !store.isPaused()) scheduler.replace(changed) else scheduler.cancel(changed.id)
+            if (changed.enabled && store.isMasterEnabled() && !store.isPaused()) {
+                scheduler.replace(changed)
+            } else {
+                scheduler.cancel(changed.id)
+            }
+            onSchedulesChanged()
         }
     }
 
     fun runNow(schedule: FillSchedule) {
         scheduler.runNow(schedule)
-        Log.d("Probe", "FILLER-0067: schedule run now queued for ${schedule.id}")
     }
 
-    fun togglePauseAll() {
+    fun runAllNow(onQueued: (Int) -> Unit) {
         viewModelScope.launch {
-            val nextPaused = !store.isPaused()
-            store.setPaused(nextPaused)
+            val count = scheduler.runAllNow(store.schedules())
+            onQueued(count)
+            onSchedulesChanged()
+        }
+    }
+
+    fun delete(scheduleId: String) {
+        viewModelScope.launch {
+            scheduler.cancel(scheduleId)
+            store.delete(scheduleId)
+            onSchedulesChanged()
+        }
+    }
+
+    fun deleteAll() {
+        viewModelScope.launch {
             val saved = store.schedules()
-            if (nextPaused) scheduler.cancelAll(saved) else scheduler.queueAll(saved)
-            Log.d("Probe", "FILLER-0067: schedules paused=$nextPaused")
+            scheduler.cancelAll(saved)
+            store.deleteAll()
+            onSchedulesChanged()
         }
     }
 
     fun clearHistory() {
         viewModelScope.launch {
             store.clearHistory()
-            Log.d("Probe", "FILLER-0067: schedule history cleared")
-        }
-    }
-
-    fun delete(schedule: FillSchedule) {
-        viewModelScope.launch {
-            scheduler.cancel(schedule.id)
-            store.delete(schedule.id)
-            if (draftState.value?.editingId == schedule.id) draftState.value = null
         }
     }
 
     companion object {
-        /** 03:00, a time the phone is usually charging and unused. */
-        const val DEFAULT_MINUTE = 3 * 60
-
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) as FillerApplication
-                ScheduleViewModel(app.schedules, app.scheduler, app.storage, app.scheduledFill)
+                ScheduleViewModel(
+                    store = app.schedules,
+                    scheduler = app.scheduler,
+                    resolver = app.storage,
+                    scheduledFill = app.scheduledFill,
+                    onSchedulesChanged = { ScheduledTasksWidgetRefresher.refresh(app) },
+                )
             }
         }
     }

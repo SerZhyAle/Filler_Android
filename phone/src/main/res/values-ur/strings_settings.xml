@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">ترتیبات</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_language_default">سسٹم کے مطابق</string>
+    <string name="settings_language_search_hint">زبان تلاش کریں..</string>
+    <string name="settings_language_no_results">کوئی مماثل زبان نہیں ملی</string>
+    <string name="settings_selected_label">منتخب</string>
+    <string name="settings_keep_awake">اسکرین بیدار رکھیں</string>
+    <string name="settings_keep_awake_subtitle">بیٹری سیور فعال نہ ہونے پر ایپ کھلی رہنے تک اسکرین آن رکھتا ہے۔</string>
+    <string name="settings_notifications">اطلاعات</string>
+    <string name="settings_notifications_subtitle">پس منظر میں شیڈول شدہ بھرائی کے دوران پیش رفت دکھانے کے لیے استعمال ہوتا ہے۔</string>
+    <string name="settings_notifications_allowed">اجازت ہے</string>
+    <string name="settings_notifications_off">بند</string>
+    <string name="settings_logs">تشخیصی لاگز</string>
+    <string name="settings_logs_subtitle">سیشن لاگز صرف اس ڈیوائس پر مقامی طور پر محفوظ ہوتے ہیں۔</string>
+    <string name="settings_logs_crash_detected">پچھلے سیشن کی کریش رپورٹ برآمد کرنے کے لیے تیار ہے۔</string>
+    <string name="settings_logs_share">لاگز شیئر کریں</string>
+    <string name="settings_logs_save">ZIP محفوظ کریں</string>
+    <string name="settings_logs_subject">Filler تشخیصی لاگز</string>
+    <string name="settings_logs_chooser_title">تشخیصی لاگز شیئر کریں</string>
+    <string name="settings_logs_empty">ابھی تک کوئی تشخیصی لاگ درج نہیں ہوا۔</string>
+    <string name="settings_logs_saved">تشخیصی لاگز محفوظ ہو گئے۔</string>
+    <string name="settings_logs_no_share_target">لاگ آرکائیو شیئر کرنے کے لیے کوئی ایپ نہیں ملی۔</string>
+    <string name="settings_logs_failed">تشخیصی لاگز برآمد نہیں ہو سکے۔</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">گھڑی کے لاگز</string>
+    <string name="wear_log_report_notification_title">گھڑی کے لاگز موصول ہوئے</string>
+    <string name="wear_log_report_notification_text">تشخیصی لاگز دیکھنے یا برآمد کرنے کے لیے ٹیپ کریں</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">Настройки</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_default">Как в системе</string>
+    <string name="settings_language_search_hint">Поиск языка..</string>
+    <string name="settings_language_no_results">Языки не найдены</string>
+    <string name="settings_selected_label">Выбрано</string>
+    <string name="settings_keep_awake">Не выключать экран</string>
+    <string name="settings_keep_awake_subtitle">Удерживает экран включённым, пока приложение открыто, если не активна экономия заряда.</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_notifications_subtitle">Используются для показа прогресса, пока запланированное заполнение выполняется в фоне.</string>
+    <string name="settings_notifications_allowed">Разрешены</string>
+    <string name="settings_notifications_off">Выключены</string>
+    <string name="settings_logs">Журналы диагностики</string>
+    <string name="settings_logs_subtitle">Журналы сеансов хранятся только локально на этом устройстве.</string>
+    <string name="settings_logs_crash_detected">Обнаружен отчёт о сбое предыдущего сеанса - его можно экспортировать.</string>
+    <string name="settings_logs_share">Поделиться</string>
+    <string name="settings_logs_save">Сохранить ZIP</string>
+    <string name="settings_logs_subject">Журналы диагностики Filler</string>
+    <string name="settings_logs_chooser_title">Отправить журналы диагностики</string>
+    <string name="settings_logs_empty">Журналы диагностики ещё не записаны.</string>
+    <string name="settings_logs_saved">Журналы диагностики сохранены.</string>
+    <string name="settings_logs_no_share_target">Не найдено приложение для отправки архива журналов.</string>
+    <string name="settings_logs_failed">Не удалось экспортировать журналы диагностики.</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">Логи часов</string>
+    <string name="wear_log_report_notification_title">Логи часов получены</string>
+    <string name="wear_log_report_notification_text">Нажмите, чтобы открыть или экспортировать логи диагностики</string>
+</resources>

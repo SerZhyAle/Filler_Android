@@ -68,6 +68,16 @@ class WatchFillerStorage(
         }
     }
 
+    /** Total capacity of the watch storage volume for the Free / Total summary card (FILLER-0088). */
+    suspend fun totalBytes(target: FillerTarget): Long? = withContext(Dispatchers.IO) {
+        if (!validate(target)) return@withContext null
+        try {
+            root()?.let { StatFs(it.path).totalBytes }
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
     override suspend fun create(session: FillerSession, index: Int): FillerFile = withContext(Dispatchers.IO) {
         check(validate(session.target))
         val parent = root() ?: throw IOException("App storage unavailable")

@@ -144,19 +144,23 @@ legacy `reach-candidate.json` from the separately built APK remains a secondary 
 
 ### Publish an authorized release through the Play Developer API
 
-Follow the canon's Google Play release procedure, section 7, and `GOOGLE-PLAY` 0.4 sections 4 and 8. Use Play
-Console for App content, review and managed-publishing actions as required by the exact release order. Use the API
-for signed AAB transfer and track assignment after these checks.
+Follow the canon's Google Play release procedure, section 7, and `GOOGLE-PLAY` 0.7 sections 4 and 8-11 (`0.4`
+sections 4 and 8 for API edit publication). Use Play Console for App content, review and managed-publishing
+actions as required by the exact release order. Use the API for signed AAB transfer and track assignment after
+these checks.
 
 1. **Check first-use evidence.** For `com.sza.filler`, record an accepted prior artifact from App bundle explorer
    or retained Play acceptance evidence. Include the versionCode, source and observation date. Record the merged
    manifest comparison and read back the saved declaration for every new type, covering both Filler `dataSync`
-   uses with demonstrations. Stop before API writes if artifact history is missing or the declaration cannot be
+   uses with demonstrations. Stop before API writes if artifact history is missing or a new declaration cannot be
    shown and saved. A draft track release requires a commit. Opening the form by making a draft or held commit,
-   or saving the form inside an open edit, is forbidden by `GOOGLE-PLAY` section 8C. Follow the current API-only
-   decision in the [release record](../../docs/play/PLAY_RELEASE_RECORD.md#first-use-and-access-evidence). Any
-   future Console exception requires a documented safe sequence and separate owner authorization for the exact
-   release and each outward step. [Edits guide](https://developers.google.com/android-publisher/edits),
+   or saving the form inside an open edit, is forbidden by `GOOGLE-PLAY` section 8C. On `2026-11-27`
+   (`FILLER-0056`), the [release record](../../docs/play/PLAY_RELEASE_RECORD.md#first-use-and-access-evidence)
+   recorded accepted phone (`261127225`) and Wear OS (`261127229`) bundles and the saved `dataSync` declaration;
+   subsequent releases pass those retained `.aab` files as `previous` in `play-input.json` and stop under section
+   8C whenever a future candidate introduces an undeclared foreground-service permission or type. Any future
+   Console exception requires a documented safe sequence and separate owner authorization for the exact release
+   and each outward step. [Edits guide](https://developers.google.com/android-publisher/edits),
    [edit concurrency](https://developers.google.com/android-publisher/concurrency-considerations),
    [App content policy](https://support.google.com/googleplay/android-developer/answer/13392821?hl=en).
 2. **Confirm publisher access and the scope of the edit.** The service account named by
@@ -164,21 +168,25 @@ for signed AAB transfer and track assignment after these checks.
    Play Console Users and permissions. Keep the key outside every repository. Confirm the exact track IDs for
    `com.sza.filler` and compare the track changes with the authorized release, including any existing releases
    or rollout affected by the update. The local ledger declares `internal` for phone and `wear:internal` for Wear
-   OS. Use the identifiers returned for this app, including when they differ from those examples. First testing
-   uses each form factor's internal track. Coordinate publishers, Console writes and edit-opening probes as one
-   work stream for the application id. Finish and delete any track-discovery edit before starting the publisher.
+   OS (`production` and `wear:production` for production). Use the identifiers returned for this app, including
+   when they differ from those examples. First testing uses each form factor's internal track. Coordinate
+   publishers, Console writes and edit-opening probes as one work stream for the application id: on one machine,
+   the external publisher and the canon `release-ledger probe` hold the `GOOGLE-PLAY` 0.5 section 9 byte lock
+   `%LOCALAPPDATA%/sza/play-publishing/com.sza.filler.lock` from before `edits.insert` until the edit ends. Finish
+   and delete any track-discovery edit before starting the publisher.
    [Service-account setup](https://developers.google.com/android-publisher/getting_started?hl=en),
    [tracks guide](https://developers.google.com/android-publisher/tracks).
 3. **Prepare one batch.** Use the guarded FastMediaSorter Python publisher from its checkout. Put the exact
    signed Filler AABs, pinned versionName, per-artifact versionCodes, track IDs and release notes into
-   `play-batch.json` beside the candidate's `preflight.json`. Release notes carry one block per listing language, named
-   by the `play` code of `tools/locale/locales.json`.
-   When phone and Wear OS belong to the same release, stage both in one edit with one successful commit. A
+   `play-batch.json` beside the candidate's `preflight.json`. Release notes carry `en-US`, `ru-RU`, `uk` and the
+   ten rendered listing languages, one block per `play` code of `tools/locale/locales.json`.
+   When phone and Wear OS belong to the same release, stage both in one edit with one successful commit
+   (**Shape 1 - One salvo** under `GOOGLE-PLAY` 0.6 section 10 rule 31; omit an unchanged watch per rule 6). A
    deliberately separate release waits for the previous app-wide review verdict. Approve changed listing content
    in the same batch when it ships with the release. Prepare an explicit Filler `listingRoot` from the approved
-   sources when the API must stage that content. The publisher reads its `en-US`, `ru-RU` and `uk-UA` directories
-   as Play locales `en-US`, `ru-RU` and `uk`; confirm the publisher's directory names for the other listing languages
-   before the batch. Each directory carries `title.txt`, `short_description.txt`,
+   sources when the API must stage that content. The publisher reads the thirteen directories `en-US`, `ru-RU`,
+   `uk-UA` (mapped to Play locale `uk`), `de-DE`, `it-IT`, `es-419`, `fr-FR`, `pt-BR`, `ar`, `hi-IN`, `bn-BD`,
+   `ur` and `zh-CN`. Each directory carries `title.txt`, `short_description.txt`,
    `full_description.txt` and any approved images in the publisher's slot layout. Match outstanding Console
    changes to the approved batch as well.
 
@@ -210,7 +218,9 @@ for signed AAB transfer and track assignment after these checks.
 
 4. **Bind the plan to evidence.** Use the following offline dry run and compare its `Planned operations` JSON
    with the shippable Filler verdict, bundle hashes, note languages and approved Play actions. Relative paths in
-   the batch resolve from the batch file's directory.
+   the batch resolve from the batch file's directory. The dry run also prints the required `Owner go:` line
+   (`Owner go: com.sza.filler | <targets> | <yyyy-MM-dd> | <the owner's words>`), which must stand unfenced in the
+   release ticket or plan file passed via `--go`.
 
    ```powershell
    $publisherRoot = 'P:/ANDROID/FastMediaSorter_mob_v2'
@@ -225,12 +235,16 @@ for signed AAB transfer and track assignment after these checks.
    to its saved App content evidence. Use an empty object when the observed manifest comparison has no new type.
    Tie the attestation to the shippable Filler verdict. The publisher requires this attestation as a separate
    input from Filler's build verdict.
-5. **Commit once in an attended release.** Run the following only after the exact release has been authorized
-   and the above checks pass. Immediately before each commit request, verify Publishing overview has no active
-   app-wide review and that its pending changes match the authorized batch. Confirm in the publisher's terminal.
+5. **Commit once in an attended release.** Run the following only after the exact release has been authorized,
+   the `Owner go:` line stands in `<release-plan-file>` (pass the resolved file path, because bare `Sxxxx` ticket
+   tokens resolve against FastMediaSorter's `PLAN/`), and the above checks pass. Immediately before each commit
+   request, the publisher clears `%LOCALAPPDATA%/sza/play-publishing/com.sza.filler.confirm.txt` (or
+   `SZA_PLAY_CONFIRM_FILE`) and prompts on stderr: verify Publishing overview has no active app-wide review and
+   that its pending changes match the authorized batch, then write `'com.sza.filler <edit-id> <mode>'` into that
+   confirmation file within 15 minutes.
 
    ```powershell
-   & $publisherPython -B $publisher --batch '<candidate-folder>/play-batch.json' --preflight '<candidate-folder>/play-api-preflight.json'
+   & $publisherPython -B $publisher --batch '<candidate-folder>/play-batch.json' --preflight '<candidate-folder>/play-api-preflight.json' --go '<release-plan-file>'
    ```
 
    Require `changesInReviewBehavior=ERROR_IF_IN_REVIEW` on both commit modes. The automatic mode can send

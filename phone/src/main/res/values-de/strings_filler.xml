@@ -36,32 +36,8 @@
     <string name="filler_confirm_reserve_lowered">Das ist weniger als die üblichen %1$s, daher haben das System und andere Apps während des Laufs weniger Platz.</string>
     <string name="help">Hilfe</string>
     <string name="help_with_key">Hilfe (F1)</string>
-    <string name="filler_help_heading">Was jeder Teil dieses Bildschirms tut</string>
-    <string name="filler_help_entry">%1$d. %2$s</string>
-    <string name="filler_help_place_label">Ordner und Speicher</string>
-    <string name="filler_help_place_text">Zeigt den Ordner, in den die temporären Dateien geschrieben werden, und den Speicher, auf dem er liegt.</string>
-    <string name="filler_help_choose_folder_text">Wählt einen anderen Ordner, zum Beispiel auf einer Speicherkarte, um stattdessen diesen Speicher zu füllen. Während des Füllens nicht verfügbar.</string>
-    <string name="filler_help_free_space_label">Freier Speicher</string>
-    <string name="filler_help_free_space_text">Wie viel Platz auf dem Speicher gerade frei ist. Das Füllen schreibt temporäre Dateien in diesen Platz, bis auf den frei gehaltenen Teil.</string>
-    <string name="filler_help_reserve_text">Der Schieberegler legt fest, wie viel Platz während des Füllens für das System und andere Apps frei bleibt. Die übliche Menge ist die letzte Stufe des Reglers. Eine kleinere Menge füllt mehr, lässt aber weniger Platz und gilt nur für den nächsten Durchlauf. Während des Füllens ausgeblendet.</string>
-    <string name="filler_help_start_text">Fragt nach einer Bestätigung und füllt dann den freien Platz über dem frei gehaltenen Teil. Verfügbar, wenn ein Ordner gewählt ist, sein freier Platz gemessen und größer als der frei gehaltene Teil ist und keine Dateien eines früheren Durchlaufs auf das Löschen warten.</string>
-    <string name="filler_help_confirmation_label">Bestätigung</string>
-    <string name="filler_help_confirmation_text">Vor dem Füllen zeigt eine Frage, wie viel geschrieben wird, in welchen Ordner und auf welchen Speicher und wie viel frei bleibt. Wenn Sie den frei gehaltenen Platz verringert haben, sagt ein zusätzlicher Absatz das, denn System und andere Apps haben dann während des Durchlaufs weniger Platz. Füllen startet, Abbrechen ändert nichts.</string>
-    <string name="filler_help_progress_label">Fortschritt</string>
-    <string name="filler_help_progress_text">Während des Füllens: wie viel von der geplanten Menge geschrieben ist, der erledigte Anteil und die verbleibende Zeit.</string>
-    <string name="filler_help_keep_open_label">App geöffnet halten</string>
-    <string name="filler_help_keep_open_text">Bittet Sie, während des Füllens die App geöffnet zu lassen. Wird die App geschlossen, stoppt das Füllen und die Dateien bleiben auf dem Speicher; öffnen Sie die App wieder, um den Rest aufzufüllen oder die Dateien zu löschen.</string>
-    <string name="filler_help_stop_text">Stoppt das Füllen sofort und löscht jede temporäre Datei, die dieser Durchlauf geschrieben hat. Ihre eigenen Dateien bleiben unberührt.</string>
-    <string name="filler_help_resume_text">Füllt den Rest eines Füllens auf, das gestoppt wurde, als die App geschlossen wurde: es schreibt in denselben Ordner und auf denselben Speicher und löscht am Ende alle temporären Dateien wie immer. Steht neben Restliche Dateien löschen, solange die übrig gebliebenen Dateien auf einem verbundenen Speicher liegen.</string>
-    <string name="filler_help_cleanup_text">Erscheint, wenn Dateien eines nicht beendeten Füllens noch auf einem Speicher liegen, zum Beispiel nachdem der Speicher getrennt oder die App geschlossen wurde. Verbinden Sie diesen Speicher und tippen Sie darauf: Nur die Dateien, die die App geschrieben hat, werden gelöscht. Das Füllen wartet, bis sie weg sind.</string>
-    <string name="filler_help_result_label">Ergebnis</string>
-    <string name="filler_help_result_text">Sagt nach einem Durchlauf, wie er endete: fertig, gestoppt oder was schiefging und was als Nächstes zu tun ist.</string>
-    <string name="filler_help_watch_label">Uhrbildschirm</string>
-    <string name="filler_help_watch_text">Dieselbe App läuft auf einer Wear-OS-Uhr, auf einem eigenen Bildschirm. Der Uhrbildschirm hat keine Hilfe-Schaltfläche; diese Erklärung ist deshalb auch seine Hilfe. Die Schaltfläche Über Filler darin zeigt die laufende Version, den Autor und die Adressen von Produktseite, Dokumentation und Datenschutzerklärung und nennt die App für das Telefon. Die Uhr schreibt temporäre Dateien nur in den Speicher der Uhr, eine Ordnerauswahl gibt es nicht. Das Füllen läuft im Hintergrund mit einer Benachrichtigung, und die Schaltfläche Stoppen in der Benachrichtigung beendet das Füllen und löscht die Dateien.</string>
-    <string name="filler_help_help_text">Öffnet diese Erklärung. Schließen mit Zurück, einem Tippen außerhalb der Liste, Esc oder F1.</string>
     <!-- Color theme picker (FILLER-0067). -->
     <string name="filler_theme">Farbthema</string>
-    <string name="filler_help_theme_text">Wechselt zwischen Automatisch (Gerät folgen), Hell, Dunkel und sechs farbigen Akzentthemen.</string>
     <string-array name="color_theme_options">
         <item>Automatisch (Gerät folgen)</item>
         <item>Hell</item>
@@ -85,5 +61,4 @@
     <string name="filler_about_license">Lizenz (MIT)</string>
     <string name="filler_about_source">Quellcode</string>
     <string name="filler_about_support">Hilfe und Kontakt</string>
-    <string name="filler_help_about_text">Öffnet ein Fenster über diese App: was sie tut, welche Version läuft, wer sie gemacht hat, die Seitenadresse des Autors, Links zu Produktseite, Dokumentation, Datenschutzerklärung, Lizenz, Quellcode und Hilfe und die Version für Uhren.</string>
 </resources>

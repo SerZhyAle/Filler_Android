@@ -8,4 +8,10 @@
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
         <item name="android:windowSplashScreenAnimationDuration">700</item>
     </style>
+
+    <!-- Material You widget theme adapting to launcher dynamic colors on Android 12+ (ported from FastMediaSorter S0134; FILLER-0086). -->
+    <style name="Widget.Filler" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:colorBackground">@android:color/system_neutral1_900</item>
+        <item name="android:textColorPrimary">@android:color/system_neutral1_50</item>
+    </style>
 </resources>

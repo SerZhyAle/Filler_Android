@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_page_title">সহায়তা</string>
+    <string name="help_back">পিছনে</string>
+    <string name="help_keyboard_shortcuts">সব শর্টকাট</string>
+    <string name="help_open_on_site">ব্রাউজারে ওয়েবসাইটে খুলুন</string>
+    <string name="help_external_link_title">ব্রাউজারে খুলবেন?</string>
+    <string name="help_external_link_message">এই লিংকটি অ্যাপের বাইরে নিয়ে যায় এবং আপনার ব্রাউজারে খুলবে।</string>
+    <string name="help_action_open">খুলুন</string>
+
+    <string name="kbm_help_title">শর্টকাট এবং নিয়ন্ত্রণ</string>
+    <string name="kbm_help_empty">এই স্ক্রিনের জন্য এখনও কোনো শর্টকাট নিবন্ধিত হয়নি।</string>
+    <string name="kbm_help_open_docs">অনলাইন নথিপত্র খুলুন</string>
+    <string name="kbm_help_section_screen">স্ক্রিন</string>
+    <string name="kbm_help_section_dialog">ডায়ালগ</string>
+    <string name="kbm_help_section_gamepad">গেমপ্যাড</string>
+    <string name="kbm_help_section_mouse">মাউস</string>
+    <string name="kbm_help_section_global">সার্বজনীন</string>
+
+    <string name="kbm_help_global_f1">এই স্ক্রিন বা ডায়ালগের সহায়তা খুলুন</string>
+    <string name="kbm_help_global_back">স্ক্রিন বন্ধ করুন বা ফিরে যান</string>
+    <string name="kbm_help_global_tab">ফোকাস সামনে / পিছনে সরান</string>
+    <string name="kbm_help_nav_arrows">নিয়ন্ত্রণগুলোর মধ্যে ফোকাস সরান</string>
+    <string name="kbm_help_nav_activate">ফোকাস করা নিয়ন্ত্রণ সক্রিয় করুন</string>
+    <string name="kbm_help_gamepad_left_stick">ফোকাস সরান</string>
+    <string name="kbm_help_gamepad_right_stick">স্ক্রিন স্ক্রোল করুন</string>
+    <string name="kbm_help_gamepad_shoulders">এক পৃষ্ঠা উপরে / নিচে স্ক্রোল করুন</string>
+    <string name="kbm_help_mouse_wheel">স্ক্রিন বা তালিকা স্ক্রোল করুন</string>
+    <string name="kbm_help_mouse_back">আগের স্ক্রিনে ফিরে যান</string>
+    <string name="kbm_help_mouse_context">ফোকাস করা নিয়ন্ত্রণে কনটেক্সট অ্যাকশন খুলুন</string>
+
+    <string name="kbm_help_main_reserve">স্লাইডারে সংরক্ষিত খালি জায়গা পরিবর্তন করুন</string>
+    <string name="kbm_help_main_controls">ফোল্ডার, সংরক্ষণ এবং ফিল নিয়ন্ত্রণে ফোকাস সরান</string>
+    <string name="kbm_help_schedule_controls">মূল সুইচ, অ্যাকশন বার এবং সময়সূচি কার্ডে যান</string>
+    <string name="kbm_help_settings_rows">আগের / পরের সেটিং সারি</string>
+    <string name="kbm_help_settings_activate">নির্বাচক খুলুন বা সেটিং পরিবর্তন করুন</string>
+    <string name="kbm_help_dialog_arrows">ক্ষেত্র এবং বোতামের মধ্যে ফোকাস সরান</string>
+    <string name="kbm_help_dialog_confirm">মূল কাজ নিশ্চিত করুন</string>
+    <string name="kbm_help_dialog_cancel">বাতিল করে ডায়ালগ বন্ধ করুন</string>
+</resources>

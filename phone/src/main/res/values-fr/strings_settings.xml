@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">Paramètres</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_default">Suivre le système</string>
+    <string name="settings_language_search_hint">Rechercher une langue..</string>
+    <string name="settings_language_no_results">Aucune langue correspondante</string>
+    <string name="settings_selected_label">Sélectionnée</string>
+    <string name="settings_keep_awake">Garder l\'écran allumé</string>
+    <string name="settings_keep_awake_subtitle">Garde l\'écran allumé tant que l\'application est ouverte, sauf économiseur de batterie actif.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_subtitle">Affiche la progression pendant qu\'un remplissage planifié s\'exécute en arrière-plan.</string>
+    <string name="settings_notifications_allowed">Autorisées</string>
+    <string name="settings_notifications_off">Désactivées</string>
+    <string name="settings_logs">Journaux de diagnostic</string>
+    <string name="settings_logs_subtitle">Les journaux de session sont enregistrés localement sur cet appareil uniquement.</string>
+    <string name="settings_logs_crash_detected">Un rapport de plantage d\'une session précédente est prêt à être exporté.</string>
+    <string name="settings_logs_share">Partager les journaux</string>
+    <string name="settings_logs_save">Enregistrer ZIP</string>
+    <string name="settings_logs_subject">Journaux de diagnostic Filler</string>
+    <string name="settings_logs_chooser_title">Partager les journaux de diagnostic</string>
+    <string name="settings_logs_empty">Aucun journal de diagnostic enregistré.</string>
+    <string name="settings_logs_saved">Journaux de diagnostic enregistrés.</string>
+    <string name="settings_logs_no_share_target">Aucune application trouvée pour partager l\'archive des journaux.</string>
+    <string name="settings_logs_failed">Impossible d\'exporter les journaux de diagnostic.</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">Journaux de la montre</string>
+    <string name="wear_log_report_notification_title">Journaux de la montre reçus</string>
+    <string name="wear_log_report_notification_text">Appuyez pour afficher ou exporter les journaux de diagnostic</string>
+</resources>

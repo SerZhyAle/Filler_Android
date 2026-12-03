@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Ported from FastMediaSorter (wear/src/main/res/values/wear.xml, S4012; FILLER-0089).
+      The watch advertises that Filler is installed on it so the phone companion can detect it
+      over the Wear Data Layer CapabilityClient under shared applicationId = com.sza.filler.
+    -->
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>filler_watch_app</item>
+    </string-array>
+</resources>

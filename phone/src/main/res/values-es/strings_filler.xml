@@ -36,32 +36,8 @@
     <string name="filler_confirm_reserve_lowered">Es menos de lo habitual (%1$s), así que el sistema y otras apps tendrán menos espacio mientras dure la ejecución.</string>
     <string name="help">Ayuda</string>
     <string name="help_with_key">Ayuda (F1)</string>
-    <string name="filler_help_heading">Qué hace cada parte de esta pantalla</string>
-    <string name="filler_help_entry">%1$d. %2$s</string>
-    <string name="filler_help_place_label">Carpeta y almacenamiento</string>
-    <string name="filler_help_place_text">Muestra la carpeta donde se escriben los archivos temporales y el almacenamiento en el que está.</string>
-    <string name="filler_help_choose_folder_text">Elige otra carpeta, por ejemplo en una tarjeta de memoria, para llenar ese almacenamiento. No disponible mientras se llena.</string>
-    <string name="filler_help_free_space_label">Espacio libre</string>
-    <string name="filler_help_free_space_text">Cuánto espacio libre tiene ahora el almacenamiento. El relleno escribe archivos temporales en ese espacio, salvo la parte que se deja libre.</string>
-    <string name="filler_help_reserve_text">El control deslizante fija cuánto espacio queda libre para el sistema y otras apps mientras se llena. La cantidad habitual es la última posición del control. Una cantidad menor llena más pero deja menos sitio, y solo vale para el siguiente relleno. Oculto mientras se llena.</string>
-    <string name="filler_help_start_text">Pide confirmación y luego llena el espacio libre por encima de la parte que se deja libre. Disponible cuando hay una carpeta elegida, su espacio libre está medido y es mayor que esa parte, y no hay archivos de un relleno anterior esperando a eliminarse.</string>
-    <string name="filler_help_confirmation_label">Confirmación</string>
-    <string name="filler_help_confirmation_text">Antes de llenar, una pregunta muestra cuánto se escribirá, en qué carpeta y almacenamiento, y cuánto queda libre. Si redujiste el espacio que se deja libre, un párrafo adicional lo indica, porque el sistema y otras apps tienen entonces menos sitio durante el relleno. Llenar empieza; Cancelar no cambia nada.</string>
-    <string name="filler_help_progress_label">Progreso</string>
-    <string name="filler_help_progress_text">Mientras se llena: cuánto se ha escrito de lo previsto, la parte hecha y el tiempo restante.</string>
-    <string name="filler_help_keep_open_label">Mantener la app abierta</string>
-    <string name="filler_help_keep_open_text">Mientras se llena, pide mantener la app abierta. Si la app se cierra, el relleno se detiene y los archivos se quedan en el almacenamiento; abre la app de nuevo para llenar el resto o eliminarlos.</string>
-    <string name="filler_help_stop_text">Detiene el relleno al instante y elimina todos los archivos temporales que escribió este relleno. Tus propios archivos no se tocan.</string>
-    <string name="filler_help_resume_text">Llena el resto de un relleno que se detuvo al cerrarse la app: escribe en la misma carpeta y almacenamiento, y al final elimina todos los archivos temporales como siempre. Se ofrece junto a Eliminar archivos restantes mientras los archivos restantes estén en un almacenamiento conectado.</string>
-    <string name="filler_help_cleanup_text">Aparece cuando los archivos de un relleno que no terminó siguen en un almacenamiento, por ejemplo después de desconectarlo o de cerrar la app. Conecta ese almacenamiento y tócalo: solo se eliminan los archivos que escribió la app. El relleno espera hasta que desaparezcan.</string>
-    <string name="filler_help_result_label">Resultado</string>
-    <string name="filler_help_result_text">Tras un relleno, dice cómo terminó: hecho, detenido, o qué falló y qué hacer a continuación.</string>
-    <string name="filler_help_watch_label">Pantalla del reloj</string>
-    <string name="filler_help_watch_text">La misma app funciona en un reloj Wear OS, en una pantalla propia. La pantalla del reloj no tiene botón de ayuda, así que esta explicación también es su ayuda. Su botón Acerca de muestra la versión en ejecución, el autor y las direcciones de la página del producto, la documentación y la política de privacidad, y menciona la app para teléfonos. El reloj escribe los archivos temporales solo en el almacenamiento del reloj, sin elegir carpeta. El relleno se ejecuta en segundo plano con una notificación, y el botón Detener de la notificación detiene el relleno y elimina los archivos.</string>
-    <string name="filler_help_help_text">Abre esta explicación. Se cierra con Atrás, un toque fuera de la lista, Esc o F1.</string>
     <!-- Color theme picker (FILLER-0067). -->
     <string name="filler_theme">Tema de color</string>
-    <string name="filler_help_theme_text">Cambia entre Automático (según el dispositivo), Claro, Oscuro y seis temas de color personalizados.</string>
     <string-array name="color_theme_options">
         <item>Automático (según el dispositivo)</item>
         <item>Claro</item>
@@ -85,5 +61,4 @@
     <string name="filler_about_license">Licencia (MIT)</string>
     <string name="filler_about_source">Código fuente</string>
     <string name="filler_about_support">Soporte</string>
-    <string name="filler_help_about_text">Abre una ventana sobre esta app: qué hace, qué versión se está ejecutando, quién la creó, la dirección del sitio del autor, enlaces a la página del producto, la documentación, la política de privacidad, la licencia, el código fuente y el soporte, y la versión para relojes.</string>
 </resources>

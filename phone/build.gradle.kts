@@ -75,6 +75,7 @@ android {
     buildFeatures {
         // The ported screen reads its views through a generated binding, as the source does (S0005).
         viewBinding = true
+        buildConfig = true
     }
 
     testOptions {
@@ -95,11 +96,15 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.savedstate)
     implementation(libs.google.material)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.google.gms.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
     implementation(project(":filler-core"))
 
     testImplementation(libs.junit)

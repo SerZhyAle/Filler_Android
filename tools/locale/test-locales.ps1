@@ -34,7 +34,7 @@ function Copy-Subset([string]$From, [string]$To) {
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
         Copy-Item -LiteralPath (Join-Path $From $rel) -Destination $dst -Force
     }
-    foreach ($rel in 'site', 'tools/locale/dictionaries') {
+    foreach ($rel in 'site', 'phone/src/main/assets/help', 'tools/locale/dictionaries') {
         $dst = Join-Path $To $rel
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
         Copy-Item -LiteralPath (Join-Path $From $rel) -Destination $dst -Recurse -Force

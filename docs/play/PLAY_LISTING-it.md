@@ -26,7 +26,7 @@ Pulizia, sempre
 Filler elimina solo i file che ha scritto lui stesso, mai altro. Ne tiene un elenco, quindi dopo un'interruzione, un errore di scrittura, un riavvio o la rimozione di una scheda di memoria propone di eliminare ciò che resta non appena la memoria è di nuovo disponibile.
 
 Su pianificazione
-Salva una pianificazione e Filler riempie una cartella all'orario fissato con l'app chiusa, anche dopo il riavvio del telefono, poi elimina i file. Un riempimento pianificato lascia sempre libero il consueto 1 GB, viene eseguito al massimo una volta al giorno, e ogni esecuzione è elencata con ora ed esito.
+Salva una pianificazione e Filler riempie una cartella all'ora di avvio e all'intervallo impostati ad app chiusa, anche dopo il riavvio del telefono, poi elimina i file. Ogni pianificazione mantiene libera la riserva scelta (1 GB per impostazione predefinita), e ogni esecuzione è elencata con orario ed esito. Un widget ridimensionabile della schermata iniziale mostra le pianificazioni attive, l'ultimo stato e le prossime esecuzioni con i controlli Esegui tutto e Metti in pausa/Riprendi.
 
 Qualsiasi dispositivo, anche l'orologio
 Filler funziona con il tocco, la tastiera, il mouse e il D-pad, in verticale e in orizzontale, su telefoni, tablet e altri dispositivi Android e su orologi Wear OS.
@@ -38,4 +38,4 @@ L'interfaccia dell'app Android è in 13 lingue.
 
 ## What's new
 
-Prima versione di Filler per smartphone, tablet Android e orologi Wear OS: riempi lo spazio libero con file temporanei ed eliminali in seguito, configura la riserva lasciata libera, programma esecuzioni automatiche, cambia tema colore, usa la guida integrata ed esegui l'app in 13 lingue senza accesso a Internet.
+Le pianificazioni hanno ora orario di inizio, intervallo di ripetizione e riserva propria; un widget ridimensionabile le mostra con «Esegui tutto» e «Metti tutto in pausa». Nuove Impostazioni: lingua, tema colori, «Mantieni schermo attivo», log diagnostici e Informazioni. La guida si apre offline con un riepilogo delle scorciatoie da tastiera. L'app per l'orologio è ricostruita con temi colore, impostazioni e riquadro Filler, apre Filler sul telefono e mostra l'icona all'avvio.

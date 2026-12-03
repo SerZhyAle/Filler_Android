@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filler_settings">সেটিংস</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_language_default">সিস্টেম অনুসরণ</string>
+    <string name="settings_language_search_hint">ভাষা খুঁজুন..</string>
+    <string name="settings_language_no_results">কোনো মিল পাওয়া যায়নি</string>
+    <string name="settings_selected_label">নির্বাচিত</string>
+    <string name="settings_keep_awake">স্ক্রিন চালু রাখুন</string>
+    <string name="settings_keep_awake_subtitle">ব্যাটারি সেভার সক্রিয় না থাকলে অ্যাপ খোলা অবস্থায় স্ক্রিন চালু রাখে।</string>
+    <string name="settings_notifications">বিজ্ঞপ্তি</string>
+    <string name="settings_notifications_subtitle">পটভূমিতে নির্ধারিত ভরাট চলার সময় অগ্রগতি দেখাতে ব্যবহৃত হয়।</string>
+    <string name="settings_notifications_allowed">অনুমোদিত</string>
+    <string name="settings_notifications_off">বন্ধ</string>
+    <string name="settings_logs">ডায়াগনস্টিক লগ</string>
+    <string name="settings_logs_subtitle">সেশন লগ কেবল এই ডিভাইসে স্থানীয়ভাবে সংরক্ষিত থাকে।</string>
+    <string name="settings_logs_crash_detected">আগের সেশনের একটি ক্র্যাশ প্রতিবেদন রপ্তানির জন্য প্রস্তুত আছে।</string>
+    <string name="settings_logs_share">লগ শেয়ার করুন</string>
+    <string name="settings_logs_save">ZIP সংরক্ষণ</string>
+    <string name="settings_logs_subject">Filler ডায়াগনস্টিক লগ</string>
+    <string name="settings_logs_chooser_title">ডায়াগনস্টিক লগ শেয়ার করুন</string>
+    <string name="settings_logs_empty">এখনো কোনো ডায়াগনস্টিক লগ লেখা হয়নি।</string>
+    <string name="settings_logs_saved">ডায়াগনস্টিক লগ সংরক্ষিত হয়েছে।</string>
+    <string name="settings_logs_no_share_target">লগ আর্কাইভ শেয়ার করার মতো কোনো অ্যাপ পাওয়া যায়নি।</string>
+    <string name="settings_logs_failed">ডায়াগনস্টিক লগ রপ্তানি করা যায়নি।</string>
+    <string name="settings_about_version_build">v%1$s (%2$d)</string>
+    <string name="wear_log_report_channel_name">ঘড়ির লগ</string>
+    <string name="wear_log_report_notification_title">ঘড়ির লগ পাওয়া গেছে</string>
+    <string name="wear_log_report_notification_text">ডায়াগনস্টিক লগ দেখতে বা এক্সপোর্ট করতে ট্যাপ করুন</string>
+</resources>

@@ -7,24 +7,52 @@
     <dimen name="filler_spacing_16">16dp</dimen>
     <dimen name="filler_content_padding_horizontal_land">48dp</dimen>
 
-    <!-- The boolean-option token of BOOLEAN-OPTION 2.2 section 2 (S0045): the visible square of the schedule's
-         enabled checkbox, at the 24 dp touch minimum the contract asks and Material 3 1.14's 18 dp face does not
-         reach. The checkbox-to-caption gap is filler_spacing_8 below and the row's Edit and Delete buttons keep
-         their own tokens; the record is docs/SPECIFICATION_UI_SIZE_PROFILE.md. -->
-    <dimen name="filler_checkbox_square">24dp</dimen>
+    <!-- Ported from FastMediaSorter (values/dimens.xml, S4352 / S0538 / S0684 / S4835; FILLER-0083, FILLER-0085):
+         canonical button corner radius (12 dp), 48 dp touch target floor, zero elevation token, orientation-independent
+         dialog horizontal background inset (10 dp), unified DialogConfirm (120 dp x 56 dp) / DialogCancel (48 dp) pair,
+         and DialogWindowSizer bounds. -->
+    <dimen name="token_radius_12">12dp</dimen>
+    <dimen name="token_touch_target_min">48dp</dimen>
+    <dimen name="dimension_zero">0dp</dimen>
+    <dimen name="dialog_background_inset_horizontal">10dp</dimen>
+    <dimen name="dialog_action_button_min_height">56dp</dimen>
+    <dimen name="dialog_cancel_button_min_height">48dp</dimen>
+    <dimen name="dialog_confirm_button_min_width">120dp</dimen>
+    <dimen name="dialog_min_width">280dp</dimen>
+    <dimen name="dialog_max_width">480dp</dimen>
+    <dimen name="dialog_wide_max_width">560dp</dimen>
+    <dimen name="dialog_action_button_gap">16dp</dimen>
+    <dimen name="token_spacing_8">8dp</dimen>
+    <dimen name="token_spacing_16">16dp</dimen>
+    <dimen name="margin_normal">8dp</dimen>
 
-    <!-- The touch-profile tokens of BUTTONS section 3 (S0027), the ordinary baseline of the product's one interface
-         scale, not fixed literals anywhere else: the baseline corner radius, the horizontal padding per side, the
-         caption glyph tier and the glyph-to-caption gap. The 48 dp hit target stays Material's 40 dp face plus the
-         4 dp inset above and below it. The record is docs/SPECIFICATION_UI_SIZE_PROFILE.md. -->
-    <dimen name="filler_button_corner_radius">4dp</dimen>
-    <dimen name="filler_button_padding_horizontal">16dp</dimen>
-    <dimen name="filler_button_glyph_size">20dp</dimen>
-    <dimen name="filler_button_glyph_gap">8dp</dimen>
     <!-- The hit target of a text link row (the About window, FILLER-0075). -->
     <dimen name="filler_link_min_height">48dp</dimen>
 
     <!-- Ported from FastMediaSorter (values/dimens.xml, S4460; FILLER-0067): gap between the toolbar title glyph
          and the screen title on StandardToolbar. -->
     <dimen name="toolbar_title_icon_gap">8dp</dimen>
+
+    <!-- Ported from FastMediaSorter (values/dimens.xml, S1398; FILLER-0082): background-operation progress track height. -->
+    <dimen name="background_operation_bar_height">4dp</dimen>
+
+    <!-- Ported from FastMediaSorter (values/dimens.xml; FILLER-0084): Settings row and language picker tokens. -->
+    <dimen name="button_height">48dp</dimen>
+    <dimen name="list_item_height">48dp</dimen>
+    <dimen name="padding_normal">12dp</dimen>
+    <dimen name="padding_small">6dp</dimen>
+    <dimen name="margin_small">4dp</dimen>
+    <dimen name="margin_tiny">2dp</dimen>
+    <dimen name="margin_medium">12dp</dimen>
+    <dimen name="dialog_scroll_max_height">500dp</dimen>
+    <dimen name="settings_switch_margin_end">10dp</dimen>
+    <dimen name="settings_help_icon_size">24dp</dimen>
+    <dimen name="settings_help_icon_margin">4dp</dimen>
+    <dimen name="toggler_title_text_size">14sp</dimen>
+    <dimen name="toggler_desc_text_size">12sp</dimen>
+    <dimen name="settings_row_value_text_size">16sp</dimen>
+    <dimen name="resource_card_desc_text_size">14sp</dimen>
+
+    <!-- Ported from FastMediaSorter (values/dimens.xml; FILLER-0086): Scheduled Tasks home-screen widget text size. -->
+    <dimen name="item_subtitle_text_size">14sp</dimen>
 </resources>

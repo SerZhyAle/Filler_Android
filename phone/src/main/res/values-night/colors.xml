@@ -18,5 +18,19 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="item_normal">#FF121212</color>
+    <color name="item_selected">#FF1565C0</color>
+    <color name="item_focused">#FF1E3A5F</color>
+    <color name="item_hovered">#FF2A2A2A</color>
+    <color name="item_pressed">#FF0D47A1</color>
+    <color name="focus_indicator">#FF64B5F6</color>
     <color name="focus_button_stroke">#FF64B5F6</color>
+    <color name="text_color_secondary">#99FFFFFF</color>
+
+    <!-- Ported from FastMediaSorter (values-night/colors.xml, S0538 / S0611 / S0684 / S2179; FILLER-0083):
+         dark-theme destructive red, green DialogConfirm pair (7.41:1 night), and soft-pink tonal DialogCancel pair (7.76:1 night). -->
+    <color name="delete_button">#FFEF5350</color>
+    <color name="confirm_button_bg">#FF81C784</color>
+    <color name="confirm_button_on">#FF0A2E0A</color>
+    <color name="cancel_button_bg">#FF5C3A43</color>
+    <color name="cancel_button_on">#FFFFDCE4</color>
 </resources>

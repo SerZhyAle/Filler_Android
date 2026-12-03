@@ -10,9 +10,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sza.filler.R
 import com.sza.filler.databinding.ActivityFillerBinding
 import com.sza.filler.domain.filler.FILLER_RESERVE_BYTES
+import com.sza.filler.util.showBoundToHost
 
 // Ported from FastMediaSorter release 48 (ui/filler/FillerScreenManager.kt, S4521). Deliberate differences:
-// - the dialog is shown with show(), the source's showBoundToHost helper belongs to its own base screen;
+// - the dialog is bound to the hosting activity lifecycle via showBoundToHost(context) (FILLER-0082);
 // - the negative button reads the platform's android.R.string.cancel, translated in every locale, instead of
 //   the source's shared string;
 // - the reserve control and the confirmation line for a lowered reserve (owner order of 2026-11-13, S0005):
@@ -79,7 +80,7 @@ class FillerScreenManager(
             .setMessage(listOfNotNull(message, loweredNote).joinToString("\n\n"))
             .setPositiveButton(R.string.filler_confirm_positive) { _, _ -> onConfirmed() }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showBoundToHost(context)
     }
 
     /** Set without a user gesture, so the activity's listener, which forwards user moves only, stays quiet. */

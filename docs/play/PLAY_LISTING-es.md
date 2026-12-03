@@ -26,7 +26,7 @@ Limpieza, siempre
 Filler elimina solo los archivos que él mismo escribió, nunca otra cosa. Guarda una lista de ellos, así que después de una detención, un error de escritura, un reinicio o el retiro de una tarjeta de memoria, ofrece eliminar lo que quede en cuanto el almacenamiento vuelve a estar disponible.
 
 Con programación
-Guarda una programación y Filler llena una carpeta a la hora fijada con la app cerrada, incluso después de que el teléfono se reinicia, y luego elimina los archivos. Un relleno programado siempre deja libre el 1 GB habitual, se ejecuta como máximo una vez al día, y cada ejecución aparece en una lista con su hora y su resultado.
+Guarda una programación y Filler llenará una carpeta a la hora de inicio y con el intervalo fijados con la aplicación cerrada, incluso tras reiniciar el teléfono, y luego borrará los archivos. Cada programación mantiene libre la reserva que elijas (1 GB por defecto), y cada ejecución queda registrada con su hora y resultado. Un widget redimensionable de la pantalla de inicio muestra las programaciones activas, el último estado y las próximas ejecuciones con controles para ejecutar todo y pausar/reanudar.
 
 Cualquier dispositivo, y el reloj
 Filler funciona con pantalla táctil, teclado, mouse y D-pad, en orientación vertical y horizontal, en teléfonos, tablets y otros dispositivos Android, y en relojes Wear OS.
@@ -38,4 +38,4 @@ La interfaz de la app para Android está en 13 idiomas.
 
 ## What's new
 
-Primera versión de Filler para teléfonos, tabletas Android y relojes Wear OS: llena el espacio libre con archivos temporales y elimínalos después, configura la reserva libre, programa ejecuciones automáticas, cambia el tema de color, usa la ayuda integrada y ejecuta la aplicación en 13 idiomas sin acceso a Internet.
+Las programaciones tienen ahora hora de inicio, intervalo de repetición y reserva propia; un widget redimensionable las muestra con «Ejecutar todo» y «Pausar todo». Nuevos Ajustes: idioma, tema de color, «Mantener pantalla encendida», registros de diagnóstico e Información. La ayuda se abre sin conexión con un resumen de atajos de teclado. La app del reloj está rehecha con temas de color, ajustes y mosaico de Filler, abre Filler en el teléfono y muestra su icono al iniciarse.

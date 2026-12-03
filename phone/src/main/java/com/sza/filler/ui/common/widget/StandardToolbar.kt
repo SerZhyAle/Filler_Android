@@ -26,11 +26,16 @@ class StandardToolbar @JvmOverloads constructor(
     defStyleAttr: Int = androidx.appcompat.R.attr.toolbarStyle,
 ) : MaterialToolbar(context, attrs, defStyleAttr) {
 
+    /** The icon tint declared by this toolbar style, including for menu actions. */
+    var barIconTint: ColorStateList? = null
+        private set
+
     init {
         context.obtainStyledAttributes(attrs, R.styleable.StandardToolbar, defStyleAttr, 0).use { typedArray ->
+            barIconTint = typedArray.getColorStateList(R.styleable.StandardToolbar_stbTitleIconTint)
             val iconRes = typedArray.getResourceId(R.styleable.StandardToolbar_stbTitleIcon, 0)
             if (iconRes != 0) {
-                applyTitleIcon(iconRes, typedArray.getColorStateList(R.styleable.StandardToolbar_stbTitleIconTint))
+                applyTitleIcon(iconRes, barIconTint)
             }
         }
     }

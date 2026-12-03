@@ -61,7 +61,7 @@
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-lang="ua" aria-pressed="false">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="হালকা থিমে যান"><span class="gi gi-theme" aria-hidden="true"></span><span>থিম</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="হালকা থিমে যান" title="হালকা থিমে যান"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn" href="https://github.com/SerZhyAle/Filler_Android/blob/main/README_bn.md" target="_blank" rel="noopener noreferrer"><span>নথিপত্র</span><span class="gi gi-external gi-mirror" aria-hidden="true"></span><span class="sr">, নতুন উইন্ডোতে খোলে</span></a>
   <a class="btn btn-primary" href="#get"><span>ইনস্টল করুন</span></a>
 </header>
@@ -115,7 +115,7 @@
       <article class="card"><h3>কোথায় ভরবেন বেছে নিন, কিছু জায়গা রাখুন</h3><p>Android-এর ফোল্ডার পিকারে অভ্যন্তরীণ স্টোরেজ, মেমরি কার্ড বা তার কোনো ফোল্ডার বেছে নিন, অথবা সঙ্গে সঙ্গেই Filler-এর নিজস্ব ফোল্ডারে শুরু করুন। Filler খালি জায়গার একটি অংশ সিস্টেমের জন্য খালি রাখে: ডিফল্টভাবে 1 GB, আর রানের আগে কমালে সর্বনিম্ন 10 MB পর্যন্ত। কিছু লেখার আগে একটি নিশ্চিতকরণ বার্তা ফোল্ডার, পরিমাণ ও খালি রাখা অংশ জানায়।</p></article>
       <article class="card"><h3>রান লক্ষ রাখুন, যেকোনো মুহূর্তে থামান</h3><p>Filler লেখার সময় আপনি দেখতে পান কতটা লেখা হয়েছে, কত শতাংশ সম্পন্ন এবং কত সময় বাকি। যখন ইচ্ছা থামান: এ পর্যন্ত লেখা ফাইলগুলো মুছে ফেলা হয়।</p></article>
       <article class="card"><h3>কার্ড খুলে নেওয়ার পরে পরিষ্কার</h3><p>Filler শুধু নিজের লেখা ফাইলই মোছে এবং সেগুলোর একটি তালিকা রাখে। থামানো, লেখার ত্রুটি, রিস্টার্ট বা মেমরি কার্ড খুলে নেওয়ার পরে, স্টোরেজ ফিরে আসামাত্র এটি বাকি ফাইলগুলো মুছে ফেলার প্রস্তাব দেয়।</p></article>
-      <article class="card"><h3>সময়সূচি অনুযায়ী ভরুন</h3><p>ফোনে একটি সময়সূচি সংরক্ষণ করুন, আর Filler অ্যাপ বন্ধ থাকলেও, এমনকি রিস্টার্টের পরেও, নির্দিষ্ট সময়ে একটি ফোল্ডার ভরে, তারপর ফাইলগুলো মুছে দেয়। নির্ধারিত ভরা স্বাভাবিক 1 GB খালি রাখে, দিনে সর্বাধিক একবার চলে, এবং প্রতিটি রান তার সময় ও ফলাফলসহ তালিকায় থাকে।</p></article>
+      <article class="card"><h3>সময়সূচি অনুযায়ী ভরুন</h3><p>ফোনে একটি সময়সূচি সংরক্ষণ করলে Filler নির্ধারিত শুরুর সময় ও ব্যবধানে অ্যাপ বন্ধ থাকলেও একটি ফোল্ডার পূর্ণ করে, এমনকি রিস্টার্টের পরেও, এবং পরে ফাইলগুলো মুছে ফেলে। প্রতিটি সময়সূচি আপনার বেছে নেওয়া রিজার্ভ ফাঁকা রাখে (ডিফল্ট 1 GB), এবং প্রতিটি চালানো তার সময় ও ফলাফলসহ তালিকাভুক্ত থাকে। একটি আকার পরিবর্তনযোগ্য হোম-স্ক্রিন উইজেট সক্রিয় সময়সূচি, সর্বশেষ অবস্থা এবং আসন্ন চালানোগুলো সব চালান ও বিরতি/পুনরায় চালু নিয়ন্ত্রণসহ দেখায়।</p></article>
       <article class="card"><h3>ঘড়ি থেকে ভরুন</h3><p>Wear OS ঘড়িতে Filler ঘড়িতে থাকা নিজের ফোল্ডার ভরে এবং স্ক্রিন অন্ধকার হওয়ার পরেও চলতে থাকে। একটি নোটিফিকেশন অগ্রগতি ও একটি “থামান” বোতাম দেখায়।</p></article>
     </div>
   </section>
@@ -182,7 +182,7 @@
   var h=document.documentElement,urls={ru:'index-ru.html',en:'./',ua:'index-uk.html'};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
   var tb=document.getElementById('themeBtn'),labels={light:'গাঢ় থিমে যান',dark:'হালকা থিমে যান'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var t=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',t);tb.setAttribute('title',t)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

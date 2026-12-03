@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="splash_slogan">L\'ennemi ne le trouvera pas..</string>
+    <string name="background_operation_bar_description">Opération en arrière-plan en cours</string>
 </resources>

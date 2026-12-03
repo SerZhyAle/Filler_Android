@@ -1,15 +1,20 @@
 package com.sza.filler
 
 import android.app.Application
+import android.content.Context
+import com.sza.filler.core.input.TvKeyRouter
+import com.sza.filler.core.logging.LoggingHelper
+import com.sza.filler.core.ui.KeepScreenAwakeManager
+import com.sza.filler.core.util.LocaleHelper
 import com.sza.filler.data.filler.AppFillerStorage
 import com.sza.filler.data.filler.FillerSessionJournal
 import com.sza.filler.data.filler.LocalFillerStorage
 import com.sza.filler.data.repository.PlatformStorageVolumeSource
 import com.sza.filler.data.schedule.FillScheduleStore
-import com.sza.filler.domain.filler.CappedScheduledFill
 import com.sza.filler.domain.filler.FillerEngine
 import com.sza.filler.domain.filler.RunScheduledFillUseCase
 import com.sza.filler.run.FillScheduler
+import com.sza.filler.ui.common.backgroundop.BackgroundOperationTrackManager
 import com.sza.filler.ui.theme.ColorThemePrefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,8 +28,15 @@ import kotlinx.coroutines.withContext
  * in what they write or delete.
  */
 class FillerApplication : Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.applyLocale(base))
+        LoggingHelper.initialize(this)
+        LoggingHelper.installCrashHandler()
+    }
+
     override fun onCreate() {
         super.onCreate()
+        LocaleHelper.restoreForAppCompat(this)
         ColorThemePrefs.applySavedMode(this)
     }
     /** Lives as long as the process, like the source's application scope the journal reads itself in. */
@@ -43,15 +55,25 @@ class FillerApplication : Application() {
 
     val scheduler: FillScheduler by lazy { FillScheduler(this) }
 
-    /** The run of one slot: the engine's verdict as a schedule result, without the daily cap. */
+    /** The run of one slot: the engine's verdict as a schedule result, bounded by the schedule's reserve. */
     val scheduledFill: RunScheduledFillUseCase by lazy { RunScheduledFillUseCase(engine, storage, storage) }
 
-    /** What a slot actually calls: the run behind the daily cap of unattended fills. */
-    val cappedFill: CappedScheduledFill by lazy { CappedScheduledFill(scheduledFill, schedules) }
+    /** Shared key router for TV remotes, keyboards, media buttons and hardware keys (FILLER-0082). */
+    val tvKeyRouter: TvKeyRouter by lazy { TvKeyRouter() }
 
-    /** Queues the next slot of every switched-on schedule unless schedules are globally paused (FILLER-0067). */
+    /** Shared keep-screen-awake preference and OS Battery Saver policy manager (FILLER-0082). */
+    val keepScreenAwakeManager: KeepScreenAwakeManager by lazy { KeepScreenAwakeManager(this) }
+
+    /** Shared tracker for active background scheduled-fill runs displayed across phone screens (FILLER-0082). */
+    val backgroundOperationTrackManager: BackgroundOperationTrackManager by lazy {
+        BackgroundOperationTrackManager(
+            onStopSchedule = { scheduleId -> scheduler.cancel(scheduleId) },
+        )
+    }
+
+    /** Queues the next slot of every switched-on schedule when master-enabled and not globally paused. */
     suspend fun queueSchedules() {
-        if (schedules.isPaused()) return
+        if (!schedules.isMasterEnabled() || schedules.isPaused()) return
         val saved = schedules.schedules()
         withContext(Dispatchers.Default) { scheduler.queueAll(saved) }
     }

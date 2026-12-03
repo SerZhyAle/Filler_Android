@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
 
 // Frozen anchor (owner, 2026-11-13; S0013 answer B, S0007): the watch app installs under the SAME application
@@ -72,6 +73,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
     testOptions {
         unitTests {
             // Robolectric runs the adapter and controller tests against a real Context, its files and the journal (S0029).
@@ -89,16 +95,41 @@ kotlin {
 dependencies {
     // The one place of the shared pure Filler logic (S0003, S0013 criterion 4): the engine, the session journal
     // and the estimator are consumed from here by `:phone` and `:wear` alike, never copied. The watch storage
-    // adapter, the run host and the screen over it are this module's own (S0019).
+    // adapter, the run host and the Compose for Wear OS screens over it are this module's own (S0019, FILLER-0088).
     implementation(project(":filler-core"))
 
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.activity.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.wear.ongoing)
+    val wearComposeBom = platform(libs.androidx.compose.bom)
+    implementation(wearComposeBom)
+    implementation(libs.androidx.wear.compose.material)
+    implementation(libs.androidx.wear.compose.foundation)
+    implementation(libs.androidx.wear.compose.navigation)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material.icons.core)
+    implementation(libs.androidx.compose.material.icons.extended)
+    debugImplementation(libs.androidx.compose.ui.tooling)
 
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.wear.input)
+    implementation(libs.androidx.wear.ongoing)
+    implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.protolayout)
+    implementation(libs.androidx.protolayout.material)
+    implementation(libs.androidx.protolayout.expression)
+    implementation(libs.androidx.wear.remote.interactions)
+    implementation(libs.androidx.concurrent.futures.ktx)
+    implementation(libs.google.gms.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.play.services)
+
+    testImplementation(wearComposeBom)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
 
 gradle.taskGraph.whenReady {

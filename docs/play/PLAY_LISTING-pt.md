@@ -26,7 +26,7 @@ Limpeza, sempre
 O Filler exclui somente os arquivos que ele mesmo gravou, nunca outra coisa. Ele mantém uma lista deles, então após uma interrupção, um erro de gravação, uma reinicialização ou a remoção de um cartão de memória, oferece excluir o que restou assim que o armazenamento voltar.
 
 Com agendamento
-Salve um agendamento e o Filler preenche uma pasta no horário definido com o app fechado, mesmo depois que o telefone reinicia, e então exclui os arquivos. Um preenchimento agendado sempre mantém livre o 1 GB habitual, é executado no máximo uma vez por dia, e cada execução aparece na lista com o horário e o resultado.
+Salve um agendamento e o Filler preenche uma pasta na hora de início e no intervalo definidos com o app fechado, mesmo após reiniciar o celular, e depois apaga os arquivos. Cada agendamento mantém livre a reserva escolhida (1 GB por padrão), e cada execução é listada com horário e resultado. Um widget redimensionável na tela inicial mostra os agendamentos ativos, o último status e as próximas execuções com os controles Executar tudo e Pausar/Retomar.
 
 Qualquer dispositivo, e o relógio
 O Filler funciona com toque, teclado, mouse e D-pad, na orientação retrato e paisagem, em telefones, tablets e outros dispositivos Android e em relógios Wear OS.
@@ -38,4 +38,4 @@ A interface do app para Android está disponível em 13 idiomas.
 
 ## What's new
 
-Primeira versão do Filler para celulares, tablets Android e relógios Wear OS: preencha o espaço livre com arquivos temporários e exclua-os depois, configure a reserva livre, agende execuções automáticas, alterne temas de cores, use a ajuda integrada e execute o aplicativo em 13 idiomas sem acesso à internet.
+Os agendamentos agora têm horário de início, intervalo de repetição e reserva própria; um widget redimensionável os mostra com "Executar tudo" e "Pausar tudo". Novas Configurações: idioma, tema de cores, "Manter tela ativa", registros de diagnóstico e Sobre. A ajuda abre offline com um resumo dos atalhos de teclado. O app do relógio foi refeito com temas de cores, configurações e bloco do Filler, abre o Filler no celular e mostra seu ícone ao iniciar.
