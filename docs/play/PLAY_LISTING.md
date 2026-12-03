@@ -61,10 +61,13 @@ descriptions became the 13 languages of the Android app, so the console holds th
 until the descriptions are re-entered and the counters compared, S0022). Store settings: category Tools, contact email `sza@ukr.net`, website empty until a landing at
 `https://serzhyale.github.io/Filler_Android/` answers 200, then the landing, never the repository. Graphics:
 `icon-512.png` and `feature-graphic-1024x500.png` beside this file, render targets of
-`tools/store/render-store-assets.ps1`; ru-RU and uk fall back to them. Screenshots are not uploaded; the sets to upload
-are in `screenshots/phone/<locale>/` (four of 1080 x 1920) and `screenshots/wear/<locale>/` (three of 454 x 454) for
-en-US, ru-RU and uk, 24-bit PNG, taken on emulators on 2026-11-27 from the debug build 2.61.1271.934 (S0022; the owner's
-choice of 2026-11-20). They are listing graphics and prove no device check. Form factors: Wear
+`tools/store/render-store-assets.ps1`; ru-RU and uk fall back to them. The screenshot sets are in
+`screenshots/phone/<locale>/` (four of 1080 x 1920: main, filling, schedule, settings) and `screenshots/wear/<locale>/`
+(three of 454 x 454: main, confirm, filling) for en-US, ru-RU and uk, 24-bit PNG, taken on emulators on 2026-12-03
+from the release build 2.61.2032.158 (FILLER-0095; the shots its last fix did not touch carried over from
+2.61.2032.123, which differs only in the watch run view's opening position). They replace the 2026-11-27 sets of the
+debug build 2.61.1271.934 (S0022; the owner's choice of 2026-11-20), whose fourth phone shot showed the help overlay
+removed by FILLER-0087. They are listing graphics and prove no device check. Form factors: Wear
 OS added (its three steps - Wear screenshots, a Wear bundle on a testing track, the review-policy opt-in - wait for the
 release); Android XR stays Active by Google's default. The App content answers are in
 [PLAY_DATA_SAFETY.md](PLAY_DATA_SAFETY.md), "Console record". The "On a schedule" paragraph of the full description
