@@ -1,6 +1,6 @@
 {
-  "version": "2.61.1272.253",
-  "source": "commit bcc682cf08e349e3623194ae11feb4512dc93de0",
+  "version": "2.61.2032.158",
+  "source": "commit 23aa5ae66ecc0f951c038a23318822b8836fe5cd",
   "decisions": [
     "2026-12-03, owner, FILLER-0095: the watch package names the ABIs arm64-v8a, armeabi-v7a, x86 and x86_64 from release package 2 on (libandroidx.graphics.path.so of Compose UI); accepted because every Wear OS device is ARM, so no watch loses the app."
   ],
