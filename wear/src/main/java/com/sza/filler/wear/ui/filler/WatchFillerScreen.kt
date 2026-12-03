@@ -106,13 +106,20 @@ fun WatchFillerScreen(
     var showStartConfirm by rememberSaveable { mutableStateOf(false) }
     var showCleanConfirm by rememberSaveable { mutableStateOf(false) }
     var showReservePicker by rememberSaveable { mutableStateOf(false) }
+    // The idle view and the run view share one list state, so a run used to open at the position the idle list had
+    // when Start was tapped: on a 192 dp round the percent and the progress bar sat above the screen (FILLER-0095,
+    // W9). A run that starts while this screen shows opens at the list top; a run already going when the screen
+    // opens keeps the restored position.
+    var runShown by rememberSaveable { mutableStateOf(state.running) }
 
     LaunchedEffect(state.running) {
         if (state.running) {
             showStartConfirm = false
             showCleanConfirm = false
             showReservePicker = false
+            if (!runShown) listState.scrollToItem(0)
         }
+        runShown = state.running
     }
 
     // Hold FLAG_KEEP_SCREEN_ON during active on-screen observation of a run alongside FillerRunService.
