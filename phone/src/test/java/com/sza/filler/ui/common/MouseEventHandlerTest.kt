@@ -17,7 +17,8 @@ import org.robolectric.annotation.Config
 
 // Ported from FastMediaSorter (ui/common/MouseEventHandlerTest.kt, S0289, S0333; FILLER-0082).
 // Deliberate differences:
-// - builds real MotionEvent and View instances under Robolectric instead of MockK so no extra test library is added;
+// - builds real MotionEvent and View instances under Robolectric instead of MockK so no extra test library is added,
+//   and sets the pressed button as the event's action button reflectively where the upstream test stubbed it;
 // - adds ActivityMouseDispatchHelper coverage for mouse Back navigation.
 
 @RunWith(RobolectricTestRunner::class)
@@ -146,7 +147,15 @@ class MouseEventHandlerTest {
                 setAxisValue(MotionEvent.AXIS_HSCROLL, horizontalScroll)
             },
         )
-        return MotionEvent.obtain(0L, 0L, action, 1, props, coords, metaState, buttonState, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0)
+        val event = MotionEvent.obtain(0L, 0L, action, 1, props, coords, metaState, buttonState, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0)
+        // MotionEvent.obtain leaves actionButton at 0; a real press reports the pressed button there, and the
+        // handler reads it (the upstream test stubbed it with MockK). setActionButton is hidden, so set it reflectively.
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_BUTTON_PRESS) {
+            if (buttonState != 0) {
+                MotionEvent::class.java.getMethod("setActionButton", Int::class.javaPrimitiveType).invoke(event, buttonState)
+            }
+        }
+        return event
     }
 
     private class RecordingCallbacks : MouseEventHandler.MouseEventCallbacks {

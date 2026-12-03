@@ -148,6 +148,7 @@ class LoggingHelperTest {
         val result = largeOut.toString(Charsets.UTF_8.name())
         assertTrue(result.startsWith("HEAD_CONTENT"))
         assertTrue(result.contains("[Diag] LOG TRUNCATED"))
-        assertTrue(result.endsWith("_TAIL_CONTENT"))
+        // The 12 kept tail bytes are the last 12 characters of the file.
+        assertTrue(result.endsWith("TAIL_CONTENT"))
     }
 }

@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 // - uses AppLog instead of Timber.
 
 /**
- * Offline help page viewer (`CONTEXT-HELP` rule 12): loads a bundled `assets/help/<lang>/*.html`
+ * Offline help page viewer (`CONTEXT-HELP` rule 12): loads a bundled `assets/help/<lang>/<page>.html`
  * page into a hardened `WebView` (`javaScriptEnabled = false`, `blockNetworkLoads = true`,
  * `allowFileAccess = false`, `allowContentAccess = false`), supports RTL body mirroring,
  * provides a keyboard/TV/mouse shortcut sheet button, and confirms before opening browser links.
