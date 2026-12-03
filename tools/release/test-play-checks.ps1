@@ -66,4 +66,15 @@ Assert-Case (('android.hardware.screen.portrait' -in $parsedBadging.requiredFeat
 $phone.badging.glEsVersion = 131072
 $expected.wear = 111
 Assert-Case (@(Get-PlayCandidateProblems $state $candidates $previous $today $expected).Count -eq 1) 'higher OpenGL ES requirement narrows reach'
-Write-Output 'play-checks: PASS (12 cases)'
+$phone.badging.glEsVersion = 65536
+$previous.wear = [pscustomobject]@{ badging = ($base | ConvertTo-Json | ConvertFrom-Json); foreground = $none }
+$watch.badging.nativeCode = @('arm64-v8a', 'x86_64')
+$abiLine = 'wear ABIs any -> arm64-v8a,x86_64'
+Assert-Case (@(Get-PlayCandidateProblems $state $candidates $previous $today $expected) -contains $abiLine) 'native code limits a former any-ABI package'
+$state | Add-Member -NotePropertyName acceptedReach -NotePropertyValue @([pscustomobject]@{ change = $abiLine; decision = '' })
+Assert-Case (@(Get-PlayCandidateProblems $state $candidates $previous $today $expected) -contains $abiLine) 'an accepted reach change without a decision still fails'
+$state.acceptedReach = @([pscustomobject]@{ change = $abiLine; decision = 'owner, 2026-12-03, FILLER-0095' })
+Assert-Case (@(Get-PlayCandidateProblems $state $candidates $previous $today $expected).Count -eq 0) 'an exact reach change with an owner decision is accepted'
+$watch.badging.minSdk = 30
+Assert-Case (@(Get-PlayCandidateProblems $state $candidates $previous $today $expected).Count -eq 1) 'an accepted change does not cover another narrowing'
+Write-Output 'play-checks: PASS (16 cases)'

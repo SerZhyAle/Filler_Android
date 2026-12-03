@@ -301,7 +301,11 @@ pre-flight (two pre-flights, two instants); from then on it is the package last 
 The first release defines the secondary APK baseline: commit its `reach-candidate.json` as `tools/release/reach-baseline.json`
 in the change that records the release. From then on each candidate is compared per package (phone, wear): a higher
 minSdk, a newly named or dropped ABI, or a newly required feature is a FAIL that needs an owner decision before the
-release. The watch package requires `android.hardware.type.watch` by design, so the baseline carries it. Countries
+release. The watch package requires `android.hardware.type.watch` by design, so the baseline carries it. An owner
+decision to accept a shrink is written in two places before the release: the baseline takes the accepted reach with a
+dated line in its `decisions` list, and `play-input.json` takes `acceptedReach` entries, each the exact reach line of
+the Play check and the decision; the Play check accepts that line and nothing else (`FILLER-0095`, the watch
+package's ABIs after Compose UI brought `libandroidx.graphics.path.so`). Countries
 and form factors are console settings, kept as they are (all countries), and are checked in the console.
 The Play pre-upload check above independently compares the universal APK made from each AAB with the previous AAB.
 
@@ -313,7 +317,10 @@ packages carry only JVM libraries (AndroidX, Material, Kotlin, coroutines, all A
 licence is the MIT `LICENSE` of the public repository. The pre-flight fails a package that bundles native code
 without the notices. The alternative weighed: a generated notices asset in every APK from the resolved runtime
 inventory (StreamsPlayer's model), which the Apache-2.0 redistribution clause favours; it is the first thing to take
-if the owner prefers it or a dependency brings native code.
+if the owner prefers it or a dependency brings native code. Since release package 2 (`FILLER-0095`) the watch package
+bundles `libandroidx.graphics.path.so` (Compose UI) and carries `wear/src/main/assets/THIRD-PARTY-NOTICES.txt`: the
+bundled components, their licences and the Apache-2.0 text, written from the release runtime classpath of `:wear`. Update
+it when a watch dependency changes. The phone package bundles no native code and carries none.
 
 ## Ledger and "What's new" (G7)
 

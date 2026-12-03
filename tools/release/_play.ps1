@@ -28,6 +28,22 @@ function Get-PlayForeground([xml] $Manifest) {
     return [pscustomobject]@{ permissions = @($permissions); types = @($types | Sort-Object -Unique) }
 }
 
+# A reach change the owner accepted before the release (S0023 G5) is recorded in the Play input as
+# acceptedReach: [{ "change": "<the exact reach line>", "decision": "<who, when, which ticket>" }]. Only an exact line
+# with a non-empty decision is accepted; any other narrowing still fails (FILLER-0095).
+function Test-PlayReachAccepted($InputState, [string] $Issue) {
+    $prop = $InputState.PSObject.Properties['acceptedReach']
+    if ($null -eq $prop) { return $false }
+    foreach ($entry in @($prop.Value)) {
+        if ($null -eq $entry) { continue }
+        $change = $entry.PSObject.Properties['change']
+        $decision = $entry.PSObject.Properties['decision']
+        if ($null -ne $change -and $null -ne $decision -and [string]$change.Value -ceq $Issue -and
+            -not [string]::IsNullOrWhiteSpace([string]$decision.Value)) { return $true }
+    }
+    return $false
+}
+
 function Get-PlayCandidateProblems($InputState, [object[]] $Candidates, $Previous, [datetime] $Today, $Expected = $null) {
     $problems = [System.Collections.Generic.List[string]]::new()
     $codes = @($InputState.history.entries | ForEach-Object { [long]$_.code })
@@ -51,6 +67,7 @@ function Get-PlayCandidateProblems($InputState, [object[]] $Candidates, $Previou
         if ($null -ne $old) {
             $reachProblems = Compare-Reach ([pscustomobject]@{ $family = $old.badging }) ([pscustomobject]@{ $family = $badging })
             foreach ($issue in $reachProblems) {
+                if (Test-PlayReachAccepted $InputState $issue) { continue }
                 $problems.Add($issue)
             }
             if ([long]$badging.glEsVersion -gt [long]$old.badging.glEsVersion) {
