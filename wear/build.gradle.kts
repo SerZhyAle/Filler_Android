@@ -111,6 +111,10 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.activity.ktx)
+    // play-services-wearable brings androidx.fragment 1.0.0, which cannot deliver the Activity Result API that
+    // MainActivity uses for the notification permission; pin the catalog's fragment like the phone module does
+    // (release lint InvalidFragmentVersionForActivityResult, FILLER-0095).
+    implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
