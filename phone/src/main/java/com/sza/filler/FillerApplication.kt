@@ -7,8 +7,10 @@ import com.sza.filler.core.logging.LoggingHelper
 import com.sza.filler.core.ui.KeepScreenAwakeManager
 import com.sza.filler.core.util.LocaleHelper
 import com.sza.filler.data.filler.AppFillerStorage
+import com.sza.filler.data.filler.ChosenFolderStore
 import com.sza.filler.data.filler.FillerSessionJournal
 import com.sza.filler.data.filler.LocalFillerStorage
+import com.sza.filler.data.filler.PreferencesChosenFolderStore
 import com.sza.filler.data.repository.PlatformStorageVolumeSource
 import com.sza.filler.data.schedule.FillScheduleStore
 import com.sza.filler.domain.filler.FillerEngine
@@ -50,6 +52,9 @@ class FillerApplication : Application() {
     }
 
     val engine: FillerEngine by lazy { FillerEngine(storage, journal) }
+
+    /** The folder picked on the main screen, read again after a restart and offered to a new schedule. */
+    val chosenFolder: ChosenFolderStore by lazy { PreferencesChosenFolderStore(this) }
 
     val schedules: FillScheduleStore by lazy { FillScheduleStore(this, applicationScope) }
 

@@ -164,6 +164,10 @@ $cases = @(
        Expect = @('docs/play/PLAY_LISTING\.md says 3 \(3\), the source phoneLocales is 13'); Mutate = { param($t) Edit-Text $t 'docs/play/PLAY_LISTING.md' 'interface is in 13 languages' 'interface is in 3 languages' } }
     @{ Name = 'pages: the pointer counts one more'; Gate = 'facts'; Exit = 1; Verdict = $factsFail
        Expect = @('docs/contracts/SITE-STRUCTURE\.md says 27 \(27\), the source sitemapPages is 26'); Mutate = { param($t) Edit-Text $t 'docs/contracts/SITE-STRUCTURE.md' 'exactly the 26 pages' 'exactly the 27 pages' } }
+    @{ Name = 'app-id: receipt filename is not an identifier'; Gate = 'facts'; Exit = 0; Verdict = $factsPass
+       Mutate = { param($t) Add-File $t 'docs/play/receipt-test.md' 'Receipt: com.sza.filler.8594156f8fab91104572d4c2f133653b4786b90e00c7a75161f7142fd149c74a.committed.json' } }
+    @{ Name = 'app-id: wrong identifier in release record'; Gate = 'facts'; Exit = 1; Verdict = $factsFail
+       Expect = @('docs/play/receipt-test\.md types com\.sza\.other'); Mutate = { param($t) Add-File $t 'docs/play/receipt-test.md' 'Application id: com.sza.other' } }
     @{ Name = 'app-id: the README types another id'; Gate = 'facts'; Exit = 1; Verdict = $factsFail
        Expect = @('README\.md types com\.sza\.fillers, the application id is com\.sza\.filler'); Mutate = { param($t) Edit-Text $t 'README.md' 'com\.sza\.filler' 'com.sza.fillers' } }
     @{ Name = 'app-id: a Play link of another app'; Gate = 'facts'; Exit = 1; Verdict = $factsFail

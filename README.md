@@ -14,6 +14,8 @@ restart, keeping your chosen reserve free (1 GB by default), with every run list
 It is the local-storage Filler of FastMediaSorter as its own app, and an independent product: it shares no application
 code with the other products of the family, only the published contracts.
 
+On a phone, tap Use app folder to switch back to Filler's own folder.
+
 ## Building
 
 With JDK and the Android SDK installed, `./gradlew :phone:assembleDebug :wear:assembleDebug` builds the debug APKs of

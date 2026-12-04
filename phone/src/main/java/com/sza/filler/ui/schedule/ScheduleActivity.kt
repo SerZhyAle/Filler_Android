@@ -61,6 +61,7 @@ class ScheduleActivity : BaseActivity<ActivityScheduleBinding>() {
     override fun onResumeWithViews() {
         super.onResumeWithViews()
         screenManager.updateNotificationPermissionButton()
+        viewModel.refreshDisplayLabels()
     }
 
     override fun getInitialFocusView(): View = binding.rowScheduledOpsEnabled

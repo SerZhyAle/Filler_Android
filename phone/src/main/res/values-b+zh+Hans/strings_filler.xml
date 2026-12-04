@@ -4,8 +4,10 @@
 <resources>
     <string name="filler_intro">用临时文件填满存储设备的可用空间，然后将其删除。您自己的文件保持不变。</string>
     <string name="filler_choose_folder">选择文件夹</string>
+    <string name="filler_use_app_folder">使用应用文件夹</string>
     <string name="filler_no_folder">未选择文件夹。请选择内部存储或存储卡上的文件夹。</string>
     <string name="filler_location">%2$s 上的文件夹 %1$s</string>
+    <string name="filler_volume_internal">内部共享存储空间</string>
     <string name="filler_free_space">可用空间：%1$s</string>
     <string name="filler_free_space_unknown">可用空间：未测量</string>
     <string name="filler_reserve">为系统保留：%1$s</string>

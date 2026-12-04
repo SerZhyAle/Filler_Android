@@ -8,6 +8,8 @@ Filler remplit l'espace libre d'un support de stockage avec des fichiers tempora
 
 C'est le Filler de stockage local de FastMediaSorter devenu une application à part entière, et un produit indépendant : il ne partage aucun code applicatif avec les autres produits de la famille, uniquement les contrats publiés.
 
+Sur le téléphone, touchez Utiliser le dossier de l’application pour revenir au dossier de Filler.
+
 ## Compilation
 
 Avec le JDK et le SDK Android installés, `./gradlew :phone:assembleDebug :wear:assembleDebug` compile les APK de débogage de l'application pour téléphone et de l'application pour montre. D'où vient le produit : [docs/PLAN_BOOTSTRAP_HANDOFF.md](docs/PLAN_BOOTSTRAP_HANDOFF.md).

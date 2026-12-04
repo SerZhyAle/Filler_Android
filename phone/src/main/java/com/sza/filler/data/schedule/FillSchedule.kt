@@ -1,6 +1,7 @@
 package com.sza.filler.data.schedule
 
 import com.sza.filler.domain.filler.FILLER_RESERVE_BYTES
+import com.sza.filler.domain.filler.FillerPlace
 import com.sza.filler.domain.filler.ScheduledFillOutcome
 import com.sza.filler.domain.filler.ScheduledFillReason
 import java.time.Instant
@@ -104,6 +105,44 @@ fun FillSchedule.afterRun(
     lastSuccessAt = if (outcome == ScheduledFillOutcome.OK) startedAt else lastSuccessfulMarkerAt,
     nextRunAt = FillScheduleSlots.computeNextRunAfter(this, finishedAt, zone),
 )
+
+/**
+ * Re-resolves stored schedule folder and volume labels for display using the active locale, keeping the
+ * persisted strings as fallback when a location cannot currently be resolved (e.g. unmounted storage).
+ */
+suspend fun FillScheduleData.withResolvedPlaces(
+    resolvePlace: suspend (String) -> FillerPlace?,
+): FillScheduleData {
+    if (schedules.isEmpty()) return this
+    val resolvedByLocation = LinkedHashMap<String, FillerPlace?>()
+    val placesByScheduleId = LinkedHashMap<String, FillerPlace>(schedules.size)
+    val localizedSchedules = schedules.map { schedule ->
+        val place = if (resolvedByLocation.containsKey(schedule.location)) {
+            resolvedByLocation[schedule.location]
+        } else {
+            resolvePlace(schedule.location).also { resolvedByLocation[schedule.location] = it }
+        }
+        if (place != null) {
+            placesByScheduleId[schedule.id] = place
+            schedule.copy(folderName = place.folderName, volumeName = place.volumeName)
+        } else {
+            schedule
+        }
+    }
+    val localizedHistory = if (history.isEmpty() || placesByScheduleId.isEmpty()) {
+        history
+    } else {
+        history.map { entry ->
+            val place = placesByScheduleId[entry.scheduleId]
+            if (place != null) {
+                entry.copy(folderName = place.folderName, volumeName = place.volumeName)
+            } else {
+                entry
+            }
+        }
+    }
+    return copy(schedules = localizedSchedules, history = localizedHistory)
+}
 
 /** Slot arithmetic ported from FastMediaSorter `ScheduledOperation.kt`. */
 object FillScheduleSlots {

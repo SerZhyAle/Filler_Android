@@ -4,8 +4,10 @@
 <resources>
     <string name="filler_intro">Füllt den freien Speicherplatz eines Speichergeräts mit temporären Dateien und löscht sie anschließend. Ihre eigenen Dateien bleiben unverändert.</string>
     <string name="filler_choose_folder">Ordner wählen</string>
+    <string name="filler_use_app_folder">App-Ordner verwenden</string>
     <string name="filler_no_folder">Kein Ordner gewählt. Wählen Sie einen Ordner im internen Speicher oder auf einer Speicherkarte.</string>
     <string name="filler_location">Ordner %1$s auf %2$s</string>
+    <string name="filler_volume_internal">Interner gemeinsamer Speicher</string>
     <string name="filler_free_space">Freier Speicher: %1$s</string>
     <string name="filler_free_space_unknown">Freier Speicher: nicht gemessen</string>
     <string name="filler_reserve">Für das System freigehalten: %1$s</string>

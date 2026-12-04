@@ -19,6 +19,8 @@ Filler remplit l'espace libre d'un périphérique de stockage avec des fichiers 
 Choisissez l'emplacement
 Choisissez le stockage interne ou une carte mémoire, ou un dossier de celle-ci, dans le sélecteur de dossiers d'Android, ou démarrez aussitôt dans le dossier propre à Filler. Filler affiche l'espace libre qu'il a mesuré et la part qu'il laisse libre pour le système. Par défaut, il laisse 1 Go libre ; avant une exécution, vous pouvez réduire cette part jusqu'à 10 Mo.
 
+Sur le téléphone, touchez Utiliser le dossier de l’application pour revenir au dossier de Filler.
+
 Remplir et suivre
 Une seule confirmation indique le dossier, la quantité et la part laissée libre avant que quoi que ce soit ne soit écrit. Pendant l'exécution, vous voyez la quantité écrite, le pourcentage et le temps restant. Vous pouvez arrêter à tout moment, et les fichiers écrits jusque-là sont supprimés.
 

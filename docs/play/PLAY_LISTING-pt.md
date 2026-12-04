@@ -19,6 +19,8 @@ O Filler preenche o espaço livre de um dispositivo de armazenamento com arquivo
 Escolha onde
 Selecione o armazenamento interno ou um cartão de memória, ou uma pasta nele, no seletor de pastas do Android, ou comece imediatamente na pasta própria do Filler. O Filler mostra o espaço livre que mediu e a parte que mantém livre para o sistema. Por padrão, mantém 1 GB livre; antes de uma execução, você pode reduzir esse valor para apenas 10 MB.
 
+No celular, toque em Usar pasta do app para voltar à pasta do Filler.
+
 Preencha e acompanhe
 Uma única confirmação informa a pasta, a quantidade e a parte mantida livre antes que qualquer coisa seja gravada. Durante a execução você vê quanto já foi gravado, a porcentagem e o tempo restante. Você pode parar a qualquer momento, e os arquivos gravados até então são excluídos.
 

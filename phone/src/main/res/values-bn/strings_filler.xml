@@ -4,8 +4,10 @@
 <resources>
     <string name="filler_intro">স্টোরেজ ডিভাইসের খালি জায়গা অস্থায়ী ফাইল দিয়ে ভরে, তারপর সেগুলো মুছে দেয়। আপনার নিজের ফাইল যেমন আছে তেমনই থাকে।</string>
     <string name="filler_choose_folder">ফোল্ডার বেছে নিন</string>
+    <string name="filler_use_app_folder">অ্যাপের ফোল্ডার ব্যবহার করুন</string>
     <string name="filler_no_folder">কোনো ফোল্ডার বেছে নেওয়া হয়নি। অভ্যন্তরীণ স্টোরেজ বা মেমরি কার্ডে একটি ফোল্ডার বেছে নিন।</string>
     <string name="filler_location">%2$s-এ ফোল্ডার %1$s</string>
+    <string name="filler_volume_internal">অভ্যন্তরীণ শেয়ার্ড স্টোরেজ</string>
     <string name="filler_free_space">খালি জায়গা: %1$s</string>
     <string name="filler_free_space_unknown">খালি জায়গা: মাপা হয়নি</string>
     <string name="filler_reserve">সিস্টেমের জন্য খালি রাখা: %1$s</string>

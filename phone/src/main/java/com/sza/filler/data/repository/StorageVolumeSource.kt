@@ -7,6 +7,8 @@ import android.os.StatFs
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
 import android.util.Log
+import com.sza.filler.R
+import com.sza.filler.core.util.LocaleHelper
 import com.sza.filler.domain.model.StorageVolumeInfo
 
 // Ported from FastMediaSorter release 48 (data/repository/StorageVolumeSource.kt). Deliberate differences:
@@ -14,7 +16,9 @@ import com.sza.filler.domain.model.StorageVolumeInfo
 // - android.util.Log instead of Timber, which this app does not carry;
 // - the API 23 branches are gone: minSdk is 26 here, so StorageManager.getStorageVolumes() always exists;
 // - the source's mention of its StorageVolumeRepositoryImpl and UriPathResolver consumers is dropped,
-//   neither exists in this app.
+//   neither exists in this app;
+// - primary storage resolves R.string.filler_volume_internal via LocaleHelper.localizedContext so it follows
+//   the active in-app language instead of the OS system_server locale (FILLER-0096).
 
 /**
  * Blocking access to the platform's storage volumes, and the seam unit tests drive with a fake.
@@ -84,9 +88,15 @@ class PlatformStorageVolumeSource(private val context: Context) : StorageVolumeS
         val mounted = volume.state == Environment.MEDIA_MOUNTED
         val path = if (mounted) volumePath(volume) else null
         val usage = path?.let { readUsage(it) }
+        val localizedContext = LocaleHelper.localizedContext(context, LocaleHelper.getLanguage(context))
+        val displayName = if (volume.isPrimary) {
+            localizedContext.getString(R.string.filler_volume_internal)
+        } else {
+            volume.getDescription(localizedContext).orEmpty()
+        }
         return StorageVolumeInfo(
             id = if (volume.isPrimary) StorageVolumeInfo.PRIMARY_VOLUME_ID else volume.uuid.orEmpty(),
-            displayName = volume.getDescription(context).orEmpty(),
+            displayName = displayName,
             isRemovable = volume.isRemovable,
             isMounted = mounted,
             mountPath = path,

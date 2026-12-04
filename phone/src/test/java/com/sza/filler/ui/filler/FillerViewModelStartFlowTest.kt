@@ -1,6 +1,7 @@
 package com.sza.filler.ui.filler
 
 import androidx.lifecycle.SavedStateHandle
+import com.sza.filler.data.filler.ChosenFolderStore
 import com.sza.filler.domain.filler.FILLER_RESERVE_BYTES
 import com.sza.filler.domain.filler.FillerEngine
 import com.sza.filler.domain.filler.FillerFile
@@ -41,6 +42,7 @@ import java.util.UUID
 @Config(sdk = [34])
 class FillerViewModelStartFlowTest {
     private val storage = FakeStorage()
+    private val chosenFolder = FakeChosenFolder()
 
     @Before
     fun setUp() {
@@ -55,7 +57,7 @@ class FillerViewModelStartFlowTest {
     private fun viewModel(
         journal: FakeJournal = FakeJournal(),
         savedState: SavedStateHandle = SavedStateHandle(),
-    ) = FillerViewModel(FillerEngine(storage, journal), storage, storage, savedState)
+    ) = FillerViewModel(FillerEngine(storage, journal), storage, storage, chosenFolder, savedState)
 
     @Test
     fun freshLaunchSelectsTheDefaultFolderAndOffersStart() = runTest {
@@ -169,6 +171,103 @@ class FillerViewModelStartFlowTest {
         assertTrue(model.state.value.canStart)
     }
 
+    // FILLER-0097: the picked folder outlives the process (owner decision of 2026-12-03). A second model over the
+    // same kept folder and an empty saved state is what a cold start is.
+
+    @Test
+    fun aPickedFolderIsSelectedAgainOnAColdStart() = runTest {
+        viewModel().onFolderPicked(PICKED)
+
+        val state = viewModel().state.value
+
+        assertEquals(PICKED, state.place?.target?.location)
+        assertNull(state.outcome)
+        assertTrue(state.canStart)
+    }
+
+    @Test
+    fun useAppFolderReplacesThePickInSavedStateAndAcrossColdStarts() = runTest {
+        val savedState = SavedStateHandle()
+        val model = viewModel(savedState = savedState)
+        model.onFolderPicked(PICKED)
+
+        model.useAppFolder()
+
+        assertEquals(DEFAULT, model.state.value.place?.target?.location)
+        assertEquals(storage.available, model.state.value.availableBytes)
+        assertEquals(DEFAULT, savedState.get<String>("filler_location"))
+        assertEquals(DEFAULT, viewModel().state.value.place?.target?.location)
+        assertEquals(listOf(PICKED), storage.granted)
+    }
+
+    @Test
+    fun useAppFolderWhileTheKeptVolumeIsGoneMakesTheFallbackExplicit() = runTest {
+        chosenFolder.location = PICKED
+        storage.revoked += PICKED
+        val model = viewModel()
+
+        model.useAppFolder()
+        storage.revoked -= PICKED
+
+        assertEquals(DEFAULT, viewModel().state.value.place?.target?.location)
+    }
+
+    @Test
+    fun resumingAnEarlierFillDoesNotReplaceTheSelectedAppFolder() = runTest {
+        chosenFolder.location = PICKED
+        storage.available = FILLER_RESERVE_BYTES
+        val session = FillerSession(UUID.randomUUID().toString(), checkNotNull(storage.place(PICKED)).target)
+        val model = viewModel(FakeJournal(listOf(session)))
+
+        model.useAppFolder()
+        model.resume()
+
+        assertNull(model.state.value.pending)
+        assertEquals(FillerOutcome.DONE, model.state.value.outcome)
+        assertEquals(DEFAULT, model.state.value.place?.target?.location)
+    }
+
+    @Test
+    fun aKeptFolderOnAMissingStorageGivesWayToTheDefaultAndStaysKept() = runTest {
+        chosenFolder.location = GONE
+
+        val state = viewModel().state.value
+
+        assertEquals(DEFAULT, state.place?.target?.location)
+        assertNull(state.outcome)
+        assertEquals(GONE, chosenFolder.location)
+    }
+
+    @Test
+    fun aKeptFolderThatLostItsGrantGivesWayToTheDefaultAndComesBackWithIt() = runTest {
+        chosenFolder.location = PICKED
+        storage.revoked += PICKED
+
+        assertEquals(DEFAULT, viewModel().state.value.place?.target?.location)
+
+        storage.revoked -= PICKED
+        assertEquals(PICKED, viewModel().state.value.place?.target?.location)
+    }
+
+    @Test
+    fun aRefusedPickLeavesTheEarlierFolderKept() = runTest {
+        val model = viewModel()
+        model.onFolderPicked(PICKED)
+
+        model.onFolderPicked(CLOUD)
+
+        assertEquals(PICKED, chosenFolder.location)
+    }
+
+    @Test
+    fun theSavedStateOfTheScreenWinsOverTheKeptFolder() = runTest {
+        chosenFolder.location = PICKED
+
+        val state = viewModel(savedState = SavedStateHandle(mapOf("filler_location" to DEFAULT))).state.value
+
+        assertEquals(DEFAULT, state.place?.target?.location)
+    }
+
     // S0049: the resume offer of a fill that a closed app left unfinished (owner decision of 2026-11-16).
 
     @Test
@@ -210,6 +309,8 @@ class FillerViewModelStartFlowTest {
         var created = 0
             private set
         val granted = mutableListOf<String>()
+        /** Folders whose write grant is gone while their storage is still mounted. */
+        val revoked = mutableSetOf<String>()
         private val places = mapOf(
             DEFAULT to FillerPlace(DEFAULT_TARGET, "Internal storage", "Download"),
             PICKED to FillerPlace(FillerTarget(PICKED, "card"), "Memory card", "Fill"),
@@ -221,7 +322,8 @@ class FillerViewModelStartFlowTest {
             return true
         }
         override suspend fun place(location: String): FillerPlace? = places[location]
-        override suspend fun validate(target: FillerTarget) = accessible && places.values.any { it.target == target }
+        override suspend fun validate(target: FillerTarget) =
+            accessible && target.location !in revoked && places.values.any { it.target == target }
         override suspend fun availableBytes(target: FillerTarget): Long? = available
         override suspend fun create(session: FillerSession, index: Int): FillerFile {
             created++
@@ -230,6 +332,14 @@ class FillerViewModelStartFlowTest {
         override suspend fun append(file: FillerFile, count: Int) = Unit
         override suspend fun cleanup(session: FillerSession): Boolean = cleanupSucceeds
         override suspend fun discardPendingCreate(session: FillerSession) = true
+    }
+
+    private class FakeChosenFolder : ChosenFolderStore {
+        var location: String? = null
+        override suspend fun read(): String? = location
+        override suspend fun save(location: String) {
+            this.location = location
+        }
     }
 
     /** Holds the sessions a previous process left behind, as the real journal does after a restart. */
@@ -250,6 +360,7 @@ class FillerViewModelStartFlowTest {
         const val DEFAULT = "filler://default"
         const val PICKED = "filler://picked"
         const val CLOUD = "filler://cloud"
+        const val GONE = "filler://gone"
         val DEFAULT_TARGET = FillerTarget(DEFAULT, "primary")
     }
 }

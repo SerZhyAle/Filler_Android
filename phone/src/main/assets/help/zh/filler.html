@@ -37,12 +37,19 @@
 <summary><span class="mk">1</span><span><span class="name">文件夹与存储</span><span class="one">显示当前活动的目标文件夹和存储设备。</span></span></summary>
 <div class="full">
 <p>默认情况下 Filler 使用手机上自己的应用文件夹，无需请求存储权限。通过系统选择器授权文件夹后，此处将显示其名称与存储卷。</p>
+<p>Filler 会记住你选择的文件夹，并在下次启动时再次选中它。当该文件夹或其所在存储无法写入时，则改用应用文件夹。</p>
 </div>
 </details>
 <details class="el" id="choose-folder">
 <summary><span class="mk">2</span><span><span class="name">选择文件夹</span><span class="one">通过 SAF 授予内部存储或存储卡上文件夹的访问权限。</span></span></summary>
 <div class="full">
 <p>打开 Android 文件夹选择器，通过 Storage Access Framework (SAF) 授予单个本地文件夹的写入权限。远程或云端提供程序会被拒绝，因为 Filler 仅写入本地设备存储。填充期间禁用。</p>
+</div>
+</details>
+<details class="el" id="use-app-folder">
+<summary><span class="mk">2.1</span><span><span class="name">使用应用文件夹</span><span class="one">在手机上，点按“使用应用文件夹”即可返回 Filler 自己的文件夹。</span></span></summary>
+<div class="full">
+<p>Filler 会记住此选择，下次启动时仍使用该文件夹。填充期间该按钮不可用。</p>
 </div>
 </details>
 <details class="el" id="free-space">

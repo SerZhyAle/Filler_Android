@@ -19,6 +19,8 @@ Filler llena el espacio libre de un dispositivo de almacenamiento con archivos t
 Elige dónde
 Elige el almacenamiento interno o una tarjeta de memoria, o una carpeta en ella, con el selector de carpetas de Android, o empieza de inmediato en la carpeta propia de Filler. Filler muestra el espacio libre que midió y la parte que deja libre para el sistema. De forma predeterminada deja 1 GB libre; antes de una ejecución puedes reducirlo hasta 10 MB.
 
+En el teléfono, toca Usar carpeta de la app para volver a la carpeta de Filler.
+
 Llena y sigue el avance
 Una sola confirmación indica la carpeta, la cantidad y la parte que se deja libre antes de que se escriba nada. Durante la ejecución ves cuánto se ha escrito, el porcentaje y el tiempo restante. Puedes detenerla en cualquier momento, y los archivos escritos hasta entonces se eliminan.
 

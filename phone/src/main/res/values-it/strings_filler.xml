@@ -4,8 +4,10 @@
 <resources>
     <string name="filler_intro">Riempie lo spazio libero di un dispositivo di archiviazione con file temporanei, poi li elimina. I tuoi file restano come sono.</string>
     <string name="filler_choose_folder">Scegli cartella</string>
+    <string name="filler_use_app_folder">Usa cartella dell’app</string>
     <string name="filler_no_folder">Nessuna cartella scelta. Scegli una cartella nella memoria interna o su una scheda di memoria.</string>
     <string name="filler_location">Cartella %1$s su %2$s</string>
+    <string name="filler_volume_internal">Memoria condivisa interna</string>
     <string name="filler_free_space">Spazio libero: %1$s</string>
     <string name="filler_free_space_unknown">Spazio libero: non misurato</string>
     <string name="filler_reserve">Riservato al sistema: %1$s</string>

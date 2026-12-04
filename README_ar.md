@@ -8,6 +8,8 @@
 
 إنه Filler الخاص بالتخزين المحلي في FastMediaSorter وقد صار تطبيقًا قائمًا بذاته، ومنتجًا مستقلًا: لا يشترك في أي شيفرة تطبيق مع منتجات العائلة الأخرى، بل في العقود المنشورة فقط.
 
+على الهاتف، اضغط على «استخدام مجلد التطبيق» للعودة إلى مجلد Filler الخاص.
+
 ## البناء
 
 بعد تثبيت JDK وAndroid SDK، يبني الأمر `./gradlew :phone:assembleDebug :wear:assembleDebug` ملفات APK للتنقيح لتطبيق الهاتف وتطبيق الساعة. من أين جاء المنتج: [docs/PLAN_BOOTSTRAP_HANDOFF.md](docs/PLAN_BOOTSTRAP_HANDOFF.md).

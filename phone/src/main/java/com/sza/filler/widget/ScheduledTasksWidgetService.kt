@@ -11,6 +11,7 @@ import com.sza.filler.core.logging.AppLog
 import com.sza.filler.core.util.LocaleHelper
 import com.sza.filler.data.schedule.FillScheduleData
 import com.sza.filler.data.schedule.FillScheduleSlots
+import com.sza.filler.data.schedule.withResolvedPlaces
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 
@@ -86,7 +87,9 @@ class ScheduledTasksRemoteViewsFactory(
             }
             // S2795: re-resolved on every refresh so in-app language and clock formatting changes apply at once.
             val localizedContext = LocaleHelper.localizedContext(context, LocaleHelper.getLanguage(context))
-            val snapshot = runBlocking(Dispatchers.IO) { app.schedules.snapshot() }
+            val snapshot = runBlocking(Dispatchers.IO) {
+                app.schedules.snapshot().withResolvedPlaces(app.storage::place)
+            }
             val upcoming = selectUpcomingSchedules(snapshot, System.currentTimeMillis())
             items = upcoming.map { row ->
                 val formattedNext = DateUtils.formatDateTime(

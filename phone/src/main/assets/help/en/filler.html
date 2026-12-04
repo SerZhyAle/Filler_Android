@@ -36,12 +36,19 @@
 <summary><span class="mk">1</span><span><span class="name">Folder and storage</span><span class="one">Shows the active destination folder and storage device.</span></span></summary>
 <div class="full">
 <p>By default Filler uses its own app folder on the phone without asking for storage access. Once you grant a folder through the system picker, its folder name and storage volume appear here.</p>
+<p>Filler remembers the folder you picked and selects it again the next time it starts. While that folder or its storage cannot be written, the app folder is used instead.</p>
 </div>
 </details>
 <details class="el" id="choose-folder">
 <summary><span class="mk">2</span><span><span class="name">Choose folder</span><span class="one">Grants SAF access to a folder on built-in storage or a memory card.</span></span></summary>
 <div class="full">
 <p>Opens the Android folder picker so you can grant write access to one specific local folder via Storage Access Framework (SAF). Remote or cloud providers are rejected because Filler writes to local device storage only. Disabled while a fill is running.</p>
+</div>
+</details>
+<details class="el" id="use-app-folder">
+<summary><span class="mk">2.1</span><span><span class="name">Use app folder</span><span class="one">On a phone, tap Use app folder to switch back to Filler's own folder.</span></span></summary>
+<div class="full">
+<p>Filler remembers this choice for the next launch. The button is disabled during a fill.</p>
 </div>
 </details>
 <details class="el" id="free-space">

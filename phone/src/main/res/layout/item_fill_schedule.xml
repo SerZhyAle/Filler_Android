@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ported from FastMediaSorter (layout/item_scheduled_operation.xml, S0536, S4075, S4479; FILLER-0085):
      enable toggle + ic_storage glyph + folder title + 48 dp btnRunStatus badge, schedule summary + optional
-     non-default reserve badge, dedicated tvLastSuccess line, and compact History / Run now / Edit / Delete row. -->
+     non-default reserve badge, dedicated tvLastSuccess line, and compact History / Run now / Edit / Delete row.
+     Deliberate difference (FILLER-0096): tvSourceName wraps across lines instead of single-line ellipsizing so
+     ru/uk folder+volume titles display in full. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Widget.Material3.CardView.Outlined"
@@ -51,8 +53,6 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textStyle="bold" />
 

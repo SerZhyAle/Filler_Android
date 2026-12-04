@@ -19,6 +19,8 @@ Filler füllt den freien Platz eines Speichergeräts mit temporären Dateien und
 Ort wählen
 Wählen Sie in der Android-Ordnerauswahl den internen Speicher oder eine Speicherkarte oder einen Ordner darauf, oder starten Sie sofort im eigenen Ordner von Filler. Filler zeigt den gemessenen freien Speicher und den Teil, den es für das System freihält. Standardmäßig hält es 1 GB frei; vor einem Durchlauf können Sie diesen Wert auf bis zu 10 MB verringern.
 
+Tippen Sie auf dem Smartphone auf „App-Ordner verwenden“, um zum eigenen Ordner von Filler zurückzukehren.
+
 Füllen und verfolgen
 Eine einzige Bestätigung nennt den Ordner, die Menge und den freigehaltenen Teil, bevor etwas geschrieben wird. Während des Durchlaufs sehen Sie, wie viel geschrieben ist, den Prozentsatz und die verbleibende Zeit. Sie können jederzeit stoppen, und die bis dahin geschriebenen Dateien werden gelöscht.
 

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.wear.compose.foundation.lazy.ScalingLazyListAnchorType
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.LocalContentColor
@@ -62,7 +63,9 @@ import kotlin.math.sqrt
 // S2008, S2273, S2522, S2773, S3100, S4073). Deliberate differences:
 // - extends rememberBatteryLevel() into rememberWearBatteryStatus() so charging status (EXTRA_STATUS) is read
 //   alongside charge percentage and rendered as a compact bolt glyph beside WearBatteryBar;
-// - registers ACTION_BATTERY_CHANGED with ContextCompat.RECEIVER_NOT_EXPORTED for Android 14+ targetSdk 37 safety.
+// - registers ACTION_BATTERY_CHANGED with ContextCompat.RECEIVER_NOT_EXPORTED for Android 14+ targetSdk 37 safety;
+// - replaces rememberClockAtRest's item-1 center-offset check with item-0 top-of-list scroll offset (FILLER-0099)
+//   so a shorter item 1 on a 227 dp round screen never hides TimeText and WearBatteryBar at rest.
 
 private const val BATTERY_HIGH_THRESHOLD = 25
 private const val BATTERY_LOW_THRESHOLD = 10
@@ -86,7 +89,7 @@ private val BATTERY_BOLT_SIZE_DP = 10.dp
 
 private val TIME_TEXT_PADDING_DP = 2.dp
 private const val CLOCK_SAMPLE_TEXT = "00:00"
-private const val CLOCK_ANCHOR_ITEM_INDEX = 1
+private const val CLOCK_TOP_ITEM_INDEX = 0
 private val CLOCK_SCROLL_SLOP = 2.dp
 
 private const val ROUND_INSET_FRACTION = 0.10f
@@ -311,8 +314,33 @@ internal fun sagitta(radius: Float, halfChord: Float): Float =
     radius - sqrt((radius * radius - halfChord * halfChord).coerceAtLeast(0f))
 
 /**
- * S4073: shows the clock and battery bar whole while the list rests at the top, and removes them cleanly
- * once scrolling moves past item 1 so Play WO-V16 never captures a half-clipped clock.
+ * Pure top-of-list check behind [rememberClockAtRest]: reconstructs item 0's unadjusted scroll offset
+ * relative to [beforeContentPaddingPx] (the exact inverse of Wear Compose's `convertToCenterOffset`),
+ * so clock visibility tracks whether the list has scrolled past its top padding instead of item 1's
+ * height or locale line wrapping (FILLER-0099).
+ */
+internal fun isWearClockAtRest(
+    totalItemsCount: Int,
+    hasVisibleItems: Boolean,
+    firstItemUnadjustedOffsetPx: Int?,
+    firstItemUnadjustedSizePx: Int,
+    viewportHeightPx: Int,
+    beforeContentPaddingPx: Int,
+    anchorIsItemStart: Boolean,
+    slopPx: Float,
+): Boolean {
+    if (totalItemsCount == 0 || !hasVisibleItems) return true
+    if (firstItemUnadjustedOffsetPx == null) return false
+    val anchorDeltaPx = if (anchorIsItemStart) 0 else firstItemUnadjustedSizePx / 2
+    val firstItemScrollOffsetPx =
+        firstItemUnadjustedOffsetPx + (viewportHeightPx / 2) - beforeContentPaddingPx - anchorDeltaPx
+    return -firstItemScrollOffsetPx <= slopPx
+}
+
+/**
+ * S4073 / FILLER-0099: shows the clock and battery bar whole while the list rests at the top, and removes
+ * them cleanly once item 0 scrolls past [CLOCK_SCROLL_SLOP] so Play WO-V16 never captures a half-clipped
+ * clock and a short item 1 never hides the clock at rest on 227 dp displays.
  */
 @Composable
 private fun rememberClockAtRest(listState: ScalingLazyListState?): Boolean {
@@ -321,12 +349,17 @@ private fun rememberClockAtRest(listState: ScalingLazyListState?): Boolean {
     val atRest by remember(listState, slopPx) {
         derivedStateOf {
             val info = listState.layoutInfo
-            val anchor = info.visibleItemsInfo.firstOrNull { it.index == CLOCK_ANCHOR_ITEM_INDEX }
-            when {
-                info.totalItemsCount <= CLOCK_ANCHOR_ITEM_INDEX -> true
-                anchor == null -> false
-                else -> -anchor.offset <= slopPx
-            }
+            val first = info.visibleItemsInfo.firstOrNull { it.index == CLOCK_TOP_ITEM_INDEX }
+            isWearClockAtRest(
+                totalItemsCount = info.totalItemsCount,
+                hasVisibleItems = info.visibleItemsInfo.isNotEmpty(),
+                firstItemUnadjustedOffsetPx = first?.unadjustedOffset,
+                firstItemUnadjustedSizePx = first?.unadjustedSize ?: 0,
+                viewportHeightPx = info.viewportSize.height,
+                beforeContentPaddingPx = info.beforeContentPadding,
+                anchorIsItemStart = info.anchorType == ScalingLazyListAnchorType.ItemStart,
+                slopPx = slopPx,
+            )
         }
     }
     return atRest

@@ -1,6 +1,7 @@
 package com.sza.filler.ui.filler
 
 import androidx.lifecycle.SavedStateHandle
+import com.sza.filler.data.filler.ChosenFolderStore
 import com.sza.filler.domain.filler.FILLER_MIN_RESERVE_BYTES
 import com.sza.filler.domain.filler.FILLER_RESERVE_BYTES
 import com.sza.filler.domain.filler.FillerEngine
@@ -49,7 +50,13 @@ class FillerViewModelReserveTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = FillerViewModel(FillerEngine(storage, journal), storage, storage, SavedStateHandle())
+    private fun viewModel() =
+        FillerViewModel(FillerEngine(storage, journal), storage, storage, NoChosenFolder, SavedStateHandle())
+
+    private object NoChosenFolder : ChosenFolderStore {
+        override suspend fun read(): String? = null
+        override suspend fun save(location: String) = Unit
+    }
 
     @Test
     fun defaultReserveRefusesLessFreeSpaceThanOneGibibyte() = runTest {

@@ -2,8 +2,10 @@
 <resources>
     <string name="filler_intro">Заповнює вільне місце накопичувача тимчасовими файлами, потім видаляє їх. Ваші файли залишаються як є.</string>
     <string name="filler_choose_folder">Вибрати теку</string>
+    <string name="filler_use_app_folder">Використати теку застосунку</string>
     <string name="filler_no_folder">Теку не вибрано. Виберіть теку у вбудованій пам\'яті або на картці пам\'яті.</string>
     <string name="filler_location">Тека %1$s на носії %2$s</string>
+    <string name="filler_volume_internal">Внутрішнє спільне сховище</string>
     <string name="filler_free_space">Вільно: %1$s</string>
     <string name="filler_free_space_unknown">Вільно: не виміряно</string>
     <string name="filler_reserve">Залишається вільним для системи: %1$s</string>

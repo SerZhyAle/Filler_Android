@@ -8,6 +8,8 @@ Filler 用临时文件填满存储设备的可用空间，然后将其删除。�
 
 它是将 FastMediaSorter 的本地存储 Filler 功能独立出来的应用，也是一个独立产品：它与该系列的其他产品不共享任何应用代码，只共享已发布的约定规范。
 
+在手机上，点按“使用应用文件夹”即可返回 Filler 自己的文件夹。
+
 ## 构建
 
 安装 JDK 和 Android SDK 后，运行 `./gradlew :phone:assembleDebug :wear:assembleDebug` 即可构建手机应用和手表应用的调试版 APK。产品的由来见 [docs/PLAN_BOOTSTRAP_HANDOFF.md](docs/PLAN_BOOTSTRAP_HANDOFF.md)。

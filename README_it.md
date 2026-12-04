@@ -8,6 +8,8 @@ Filler riempie lo spazio libero di un dispositivo di archiviazione con file temp
 
 È il Filler per la memoria locale di FastMediaSorter come app a sé, ed è un prodotto indipendente: non condivide codice applicativo con gli altri prodotti della famiglia, solo i contratti pubblicati.
 
+Sul telefono, tocca Usa cartella dell’app per tornare alla cartella di Filler.
+
 ## Compilazione
 
 Con il JDK e l'Android SDK installati, `./gradlew :phone:assembleDebug :wear:assembleDebug` compila gli APK di debug dell'app per telefono e dell'app per orologio. Da dove viene il prodotto: [docs/PLAN_BOOTSTRAP_HANDOFF.md](docs/PLAN_BOOTSTRAP_HANDOFF.md).

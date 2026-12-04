@@ -155,4 +155,114 @@ class WearUiPrimitivesLogicTest {
         assertTrue(BrandFrameGuard.hasShownThisProcess)
         BrandFrameGuard.resetForTest()
     }
+
+    @Test
+    fun `clock at rest stays visible at top on 227 dp regardless of item 1 height and before layout`() {
+        assertTrue(
+            isWearClockAtRest(
+                totalItemsCount = 0,
+                hasVisibleItems = false,
+                firstItemUnadjustedOffsetPx = null,
+                firstItemUnadjustedSizePx = 0,
+                viewportHeightPx = 454,
+                beforeContentPaddingPx = 45,
+                anchorIsItemStart = false,
+                slopPx = 4f,
+            ),
+        )
+        assertTrue(
+            isWearClockAtRest(
+                totalItemsCount = 5,
+                hasVisibleItems = false,
+                firstItemUnadjustedOffsetPx = null,
+                firstItemUnadjustedSizePx = 0,
+                viewportHeightPx = 454,
+                beforeContentPaddingPx = 45,
+                anchorIsItemStart = false,
+                slopPx = 4f,
+            ),
+        )
+        // 227 dp (454 px) at scroll 0: convertToCenterOffset = 0 - 227 + 45 + 34 = -148.
+        assertTrue(
+            isWearClockAtRest(
+                totalItemsCount = 6,
+                hasVisibleItems = true,
+                firstItemUnadjustedOffsetPx = -148,
+                firstItemUnadjustedSizePx = 68,
+                viewportHeightPx = 454,
+                beforeContentPaddingPx = 45,
+                anchorIsItemStart = false,
+                slopPx = 4f,
+            ),
+        )
+        // ItemStart at scroll 0: convertToCenterOffset = 0 - 227 + 45 = -182.
+        assertTrue(
+            isWearClockAtRest(
+                totalItemsCount = 6,
+                hasVisibleItems = true,
+                firstItemUnadjustedOffsetPx = -182,
+                firstItemUnadjustedSizePx = 68,
+                viewportHeightPx = 454,
+                beforeContentPaddingPx = 45,
+                anchorIsItemStart = true,
+                slopPx = 4f,
+            ),
+        )
+        // Centered list with item 0 below beforeContentPadding (+60 px): -148 + 60 = -88.
+        assertTrue(
+            isWearClockAtRest(
+                totalItemsCount = 2,
+                hasVisibleItems = true,
+                firstItemUnadjustedOffsetPx = -88,
+                firstItemUnadjustedSizePx = 68,
+                viewportHeightPx = 454,
+                beforeContentPaddingPx = 45,
+                anchorIsItemStart = false,
+                slopPx = 4f,
+            ),
+        )
+    }
+
+    @Test
+    fun `clock at rest respects scroll slop and hides once item 0 scrolls past top`() {
+        // Scrolled up 3 px (within 4 px slop): -148 - 3 = -151.
+        assertTrue(
+            isWearClockAtRest(
+                totalItemsCount = 6,
+                hasVisibleItems = true,
+                firstItemUnadjustedOffsetPx = -151,
+                firstItemUnadjustedSizePx = 68,
+                viewportHeightPx = 454,
+                beforeContentPaddingPx = 45,
+                anchorIsItemStart = false,
+                slopPx = 4f,
+            ),
+        )
+        // Scrolled up 5 px (past 4 px slop): -148 - 5 = -153.
+        assertFalse(
+            isWearClockAtRest(
+                totalItemsCount = 6,
+                hasVisibleItems = true,
+                firstItemUnadjustedOffsetPx = -153,
+                firstItemUnadjustedSizePx = 68,
+                viewportHeightPx = 454,
+                beforeContentPaddingPx = 45,
+                anchorIsItemStart = false,
+                slopPx = 4f,
+            ),
+        )
+        // Item 0 scrolled off-screen while later items remain visible.
+        assertFalse(
+            isWearClockAtRest(
+                totalItemsCount = 6,
+                hasVisibleItems = true,
+                firstItemUnadjustedOffsetPx = null,
+                firstItemUnadjustedSizePx = 0,
+                viewportHeightPx = 454,
+                beforeContentPaddingPx = 45,
+                anchorIsItemStart = false,
+                slopPx = 4f,
+            ),
+        )
+    }
 }

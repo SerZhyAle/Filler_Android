@@ -2,8 +2,10 @@
 <resources>
     <string name="filler_intro">Заполняет свободное место накопителя временными файлами, затем удаляет их. Ваши файлы остаются как есть.</string>
     <string name="filler_choose_folder">Выбрать папку</string>
+    <string name="filler_use_app_folder">Использовать папку приложения</string>
     <string name="filler_no_folder">Папка не выбрана. Выберите папку во встроенной памяти или на карте памяти.</string>
     <string name="filler_location">Папка %1$s на носителе %2$s</string>
+    <string name="filler_volume_internal">Внутренний общий накопитель</string>
     <string name="filler_free_space">Свободно: %1$s</string>
     <string name="filler_free_space_unknown">Свободно: не измерено</string>
     <string name="filler_reserve">Остаётся свободным для системы: %1$s</string>

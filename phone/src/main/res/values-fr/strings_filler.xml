@@ -4,8 +4,10 @@
 <resources>
     <string name="filler_intro">Remplit l\'espace libre d\'un périphérique de stockage avec des fichiers temporaires, puis les supprime. Vos propres fichiers restent intacts.</string>
     <string name="filler_choose_folder">Choisir un dossier</string>
+    <string name="filler_use_app_folder">Utiliser le dossier de l’application</string>
     <string name="filler_no_folder">Aucun dossier choisi. Choisissez un dossier sur le stockage interne ou sur une carte mémoire.</string>
     <string name="filler_location">Dossier %1$s sur %2$s</string>
+    <string name="filler_volume_internal">Stockage partagé interne</string>
     <string name="filler_free_space">Espace libre : %1$s</string>
     <string name="filler_free_space_unknown">Espace libre : non mesuré</string>
     <string name="filler_reserve">Réservé au système : %1$s</string>

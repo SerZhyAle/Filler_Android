@@ -48,7 +48,8 @@ class FillerScreenManager(
         } ?: context.getString(R.string.filler_free_space_unknown)
         binding.txtFillerReserve.text = context.getString(R.string.filler_reserve, size(state.reserveBytes))
         renderReserveSlider(state)
-        binding.btnFillerChooseFolder.isEnabled = !state.running
+        binding.btnFillerChooseFolder.isEnabled = state.canChangeFolder
+        binding.btnFillerUseAppFolder.isEnabled = state.canChangeFolder
         binding.btnFillerStart.isVisible = !state.running
         binding.btnFillerStart.isEnabled = state.canStart
         renderRun(state)
@@ -119,6 +120,7 @@ class FillerScreenManager(
             }
         }
         binding.btnFillerResume.isVisible = state.canResume
+        binding.btnFillerRetryCleanup.isEnabled = state.canChangeFolder
     }
 
     @StringRes

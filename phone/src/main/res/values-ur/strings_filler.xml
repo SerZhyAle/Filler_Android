@@ -4,8 +4,10 @@
 <resources>
     <string name="filler_intro">اسٹوریج ڈیوائس کی خالی جگہ کو عارضی فائلوں سے بھرتا ہے، پھر انہیں حذف کر دیتا ہے۔ آپ کی اپنی فائلیں جیسی ہیں ویسی ہی رہتی ہیں۔</string>
     <string name="filler_choose_folder">فولڈر منتخب کریں</string>
+    <string name="filler_use_app_folder">ایپ کا فولڈر استعمال کریں</string>
     <string name="filler_no_folder">کوئی فولڈر منتخب نہیں کیا گیا۔ اندرونی اسٹوریج یا میموری کارڈ پر کوئی فولڈر منتخب کریں۔</string>
     <string name="filler_location">%2$s پر فولڈر %1$s</string>
+    <string name="filler_volume_internal">اندرونی مشترکہ اسٹوریج</string>
     <string name="filler_free_space">خالی جگہ: %1$s</string>
     <string name="filler_free_space_unknown">خالی جگہ: ناپی نہیں گئی</string>
     <string name="filler_reserve">سسٹم کے لیے خالی رکھی گئی: %1$s</string>

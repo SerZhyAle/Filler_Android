@@ -19,6 +19,8 @@ Filler riempie lo spazio libero di un dispositivo di archiviazione con file temp
 Scegli dove
 Scegli nel selettore di cartelle di Android la memoria interna o una scheda di memoria, o una cartella su di essa, oppure avvia subito nella cartella di Filler. Filler mostra lo spazio libero misurato e la parte che lascia libera per il sistema. Per impostazione predefinita lascia libero 1 GB; prima di un riempimento puoi ridurlo fino a 10 MB.
 
+Sul telefono, tocca Usa cartella dell’app per tornare alla cartella di Filler.
+
 Riempi e segui
 Un'unica conferma indica la cartella, la quantità e la parte lasciata libera prima che venga scritto qualcosa. Durante il riempimento vedi quanto è stato scritto, la percentuale e il tempo rimanente. Puoi interrompere in qualsiasi momento, e i file scritti fino a quel momento vengono eliminati.
 

@@ -58,8 +58,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/filler_spacing_8"
-                android:nextFocusDown="@id/sliderFillerReserve"
+                android:nextFocusDown="@id/btnFillerUseAppFolder"
                 android:text="@string/filler_choose_folder" />
+
+            <Button
+                android:id="@+id/btnFillerUseAppFolder"
+                style="@style/Widget.Filler.Button.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:nextFocusUp="@id/btnFillerChooseFolder"
+                android:nextFocusDown="@id/sliderFillerReserve"
+                android:text="@string/filler_use_app_folder" />
 
             <TextView
                 android:id="@+id/txtFillerFreeSpace"
@@ -81,7 +91,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/filler_spacing_4"
                 android:contentDescription="@string/filler_reserve_slider_description"
-                android:nextFocusUp="@id/btnFillerChooseFolder"
+                android:nextFocusUp="@id/btnFillerUseAppFolder"
                 android:nextFocusDown="@id/btnFillerStart"
                 android:stepSize="1"
                 android:value="6"

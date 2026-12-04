@@ -17,6 +17,7 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import com.sza.filler.FillerApplication
 import com.sza.filler.R
+import com.sza.filler.core.util.LocaleHelper
 import com.sza.filler.data.schedule.FillHistoryEntry
 import com.sza.filler.data.schedule.FillSchedule
 import com.sza.filler.domain.filler.FillerProgressEstimator
@@ -63,47 +64,55 @@ class ScheduledFillWorker(
         }
         val due = inputData.getLong(KEY_DUE, 0L)
         val startedAt = System.currentTimeMillis()
-        val foregroundNote = promoteToForeground(schedule)
         val place = app.scheduledFill.usablePlace(schedule.location)
-        val plannedBytes = ((place?.let { app.storage.availableBytes(it.target) } ?: 0L) - schedule.reserveBytes)
+        val resolvedSchedule = place?.let {
+            schedule.copy(folderName = it.folderName, volumeName = it.volumeName)
+        } ?: schedule
+        val foregroundNote = promoteToForeground(resolvedSchedule)
+        val plannedBytes = ((place?.let { app.storage.availableBytes(it.target) } ?: 0L) - resolvedSchedule.reserveBytes)
             .coerceAtLeast(0L)
         val estimator = FillerProgressEstimator()
         estimator.record(0L, nowMillis())
         app.backgroundOperationTrackManager.onRunStarted(
-            scheduleId = schedule.id,
-            folderName = schedule.folderName,
-            volumeName = schedule.volumeName,
+            scheduleId = resolvedSchedule.id,
+            folderName = resolvedSchedule.folderName,
+            volumeName = resolvedSchedule.volumeName,
             plannedBytes = plannedBytes,
         )
         val onProgress: (Long) -> Unit = { written ->
             estimator.record(written, nowMillis())
             val remaining = if (plannedBytes > 0L) estimator.remainingMillis(plannedBytes) else null
             app.backgroundOperationTrackManager.onProgress(
-                scheduleId = schedule.id,
-                folderName = schedule.folderName,
-                volumeName = schedule.volumeName,
+                scheduleId = resolvedSchedule.id,
+                folderName = resolvedSchedule.folderName,
+                volumeName = resolvedSchedule.volumeName,
                 writtenBytes = written,
                 plannedBytes = plannedBytes,
                 remainingMillis = remaining,
             )
         }
         val result = try {
-            app.scheduledFill(schedule.location, schedule.folderName, schedule.reserveBytes, onProgress)
+            app.scheduledFill(
+                resolvedSchedule.location,
+                resolvedSchedule.folderName,
+                resolvedSchedule.reserveBytes,
+                onProgress,
+            )
         } catch (cancelled: CancellationException) {
             withContext(NonCancellable) {
                 val finishedAt = System.currentTimeMillis()
-                record(app, schedule, due, startedAt, finishedAt, STOPPED, foregroundNote)
+                record(app, resolvedSchedule, due, startedAt, finishedAt, STOPPED, foregroundNote)
                 ScheduledTasksWidgetRefresher.refresh(app)
             }
             throw cancelled
         } finally {
-            app.backgroundOperationTrackManager.onRunFinished(schedule.id)
+            app.backgroundOperationTrackManager.onRunFinished(resolvedSchedule.id)
         }
         val finishedAt = System.currentTimeMillis()
-        val updated = record(app, schedule, due, startedAt, finishedAt, result, foregroundNote)
+        val updated = record(app, resolvedSchedule, due, startedAt, finishedAt, result, foregroundNote)
         ScheduledTasksWidgetRefresher.refresh(app)
-        notifyErrorIfWanted(schedule, result)
-        val nextTarget = updated ?: schedule
+        notifyErrorIfWanted(resolvedSchedule, result)
+        val nextTarget = updated ?: resolvedSchedule
         if (!manualTrigger && app.schedules.isMasterEnabled() && !app.schedules.isPaused()) {
             app.scheduler.queueNext(nextTarget)
         }
@@ -160,17 +169,18 @@ class ScheduledFillWorker(
         }
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
+        val localized = LocaleHelper.localizedContext(context, LocaleHelper.getLanguage(context))
         manager.createNotificationChannel(
             NotificationChannelCompat.Builder(ALERTS_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-                .setName(context.getString(R.string.scheduled_ops_notif_channel_name))
+                .setName(localized.getString(R.string.scheduled_ops_notif_channel_name))
                 .build(),
         )
-        val label = context.getString(R.string.filler_location, schedule.folderName, schedule.volumeName)
-        val reasonText = context.getString(ScheduledRunReasonText.of(result.reason, result.outcome))
-        val text = context.getString(R.string.scheduled_ops_notif_failed_text, label, reasonText)
+        val label = localized.getString(R.string.filler_location, schedule.folderName, schedule.volumeName)
+        val reasonText = localized.getString(ScheduledRunReasonText.of(result.reason, result.outcome))
+        val text = localized.getString(R.string.scheduled_ops_notif_failed_text, label, reasonText)
         val notification = NotificationCompat.Builder(context, ALERTS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_filler)
-            .setContentTitle(context.getString(R.string.scheduled_ops_notif_failed_title))
+            .setContentTitle(localized.getString(R.string.scheduled_ops_notif_failed_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
@@ -197,15 +207,16 @@ class ScheduledFillWorker(
 
     private fun foregroundInfo(folderName: String?): ForegroundInfo {
         val context = applicationContext
+        val localized = LocaleHelper.localizedContext(context, LocaleHelper.getLanguage(context))
         NotificationManagerCompat.from(context).createNotificationChannel(
             NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
-                .setName(context.getString(R.string.schedule_notification_channel))
+                .setName(localized.getString(R.string.schedule_notification_channel))
                 .build(),
         )
-        val text = folderName?.let { context.getString(R.string.schedule_notification_text, it) }
+        val text = folderName?.let { localized.getString(R.string.schedule_notification_text, it) }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_filler)
-            .setContentTitle(context.getString(R.string.schedule_notification_title))
+            .setContentTitle(localized.getString(R.string.schedule_notification_title))
             .setContentText(text)
             .setContentIntent(buildScheduleIntent(context))
             .setOngoing(true)

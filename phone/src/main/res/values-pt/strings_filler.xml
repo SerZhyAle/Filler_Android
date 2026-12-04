@@ -4,8 +4,10 @@
 <resources>
     <string name="filler_intro">Preenche o espaço livre de um dispositivo de armazenamento com arquivos temporários e depois os exclui. Seus próprios arquivos ficam como estão.</string>
     <string name="filler_choose_folder">Escolher pasta</string>
+    <string name="filler_use_app_folder">Usar pasta do app</string>
     <string name="filler_no_folder">Nenhuma pasta escolhida. Escolha uma pasta no armazenamento interno ou em um cartão de memória.</string>
     <string name="filler_location">Pasta %1$s em %2$s</string>
+    <string name="filler_volume_internal">Armazenamento interno compartilhado</string>
     <string name="filler_free_space">Espaço livre: %1$s</string>
     <string name="filler_free_space_unknown">Espaço livre: não medido</string>
     <string name="filler_reserve">Reservado para o sistema: %1$s</string>

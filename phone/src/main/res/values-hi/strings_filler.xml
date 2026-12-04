@@ -4,8 +4,10 @@
 <resources>
     <string name="filler_intro">स्टोरेज डिवाइस की खाली जगह को अस्थायी फ़ाइलों से भरता है, फिर उन्हें हटा देता है। आपकी अपनी फ़ाइलें जैसी हैं वैसी ही रहती हैं।</string>
     <string name="filler_choose_folder">फ़ोल्डर चुनें</string>
+    <string name="filler_use_app_folder">ऐप का फ़ोल्डर इस्तेमाल करें</string>
     <string name="filler_no_folder">कोई फ़ोल्डर नहीं चुना गया। आंतरिक स्टोरेज या मेमोरी कार्ड पर कोई फ़ोल्डर चुनें।</string>
     <string name="filler_location">%2$s पर फ़ोल्डर %1$s</string>
+    <string name="filler_volume_internal">आंतरिक साझा संग्रहण</string>
     <string name="filler_free_space">खाली जगह: %1$s</string>
     <string name="filler_free_space_unknown">खाली जगह: मापी नहीं गई</string>
     <string name="filler_reserve">सिस्टम के लिए खाली रखी गई: %1$s</string>

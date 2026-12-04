@@ -26,6 +26,8 @@ Filler fills the free space of a storage device with temporary files and then de
 Choose where
 Pick built-in storage or a memory card, or a folder on it, in the Android folder picker, or start at once in Filler's own folder. Filler shows the free space it measured and the part it keeps free for the system. By default it keeps 1 GB free; before a run you can lower this to as little as 10 MB.
 
+On a phone, tap Use app folder to switch back to Filler's own folder.
+
 Fill and follow it
 One confirmation names the folder, the amount and the part kept free before anything is written. During the run you see how much is written, the percentage and the time left. You can stop at any moment, and the files written so far are deleted.
 

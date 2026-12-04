@@ -34,6 +34,7 @@
                 android:id="@+id/rowSettingsLanguage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/filler_spacing_8"
                 app:ssr_icon="@drawable/ic_app_language"
                 app:ssr_title="@string/settings_language" />
 
@@ -41,6 +42,7 @@
                 android:id="@+id/rowSettingsTheme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/filler_spacing_8"
                 app:ssr_icon="@drawable/ic_app_theme"
                 app:ssr_title="@string/filler_theme" />
 
@@ -48,6 +50,7 @@
                 android:id="@+id/rowSettingsKeepAwake"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/filler_spacing_8"
                 app:str_subtitle="@string/settings_keep_awake_subtitle"
                 app:str_title="@string/settings_keep_awake" />
 
@@ -55,6 +58,9 @@
                 android:id="@+id/rowSettingsNotifications"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/filler_spacing_8"
+                android:paddingTop="@dimen/padding_small"
+                android:paddingBottom="@dimen/padding_small"
                 app:ssr_icon="@drawable/ic_system_notification"
                 app:ssr_navMode="true"
                 app:ssr_subtitle="@string/settings_notifications_subtitle"
@@ -94,6 +100,8 @@
                 android:id="@+id/rowSettingsAbout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingTop="@dimen/padding_small"
+                android:paddingBottom="@dimen/padding_small"
                 app:ssr_icon="@drawable/ic_app_info"
                 app:ssr_navMode="true"
                 app:ssr_title="@string/filler_about" />

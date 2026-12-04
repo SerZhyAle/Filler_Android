@@ -7,11 +7,11 @@
     <string name="schedule_edit">Изменить</string>
     <string name="schedule_delete">Удалить</string>
     <string name="schedule_delete_title">Удалить это расписание?</string>
-    <string name="schedule_delete_message">Расписание для папки %1$s на %2$s перестанет работать. Его история останется.</string>
+    <string name="schedule_delete_message">Расписание для папки %1$s на носителе %2$s перестанет работать. Его история останется.</string>
     <string name="schedule_not_usable">Для заполнения нужна папка во встроенной памяти или на карте памяти, доступная для записи сейчас. Подключите накопитель или выберите другую папку.</string>
     <string name="schedule_history_late">Запущено через %1$d мин после заданного времени: система отложила запуск, например ради экономии заряда.</string>
     <string name="scheduled_ops_fill_confirm_title">Запланировать заполнение?</string>
-    <string name="scheduled_ops_fill_confirm_message">При каждом запуске в папку %1$s на %2$s записываются временные файлы, пока свободным не останется %3$s, затем они удаляются. Ваши файлы остаются как есть.</string>
+    <string name="scheduled_ops_fill_confirm_message">При каждом запуске в папку %1$s на носителе %2$s записываются временные файлы, пока свободным не останется %3$s, затем они удаляются. Ваши файлы остаются как есть.</string>
     <string name="scheduled_op_reason_fill_busy">Заполнение уже выполнялось</string>
     <string name="scheduled_op_reason_fill_not_local">Папка не на подключённом накопителе этого телефона</string>
     <string name="scheduled_op_reason_fill_storage_unavailable">Накопитель не подключён или недоступен для записи</string>

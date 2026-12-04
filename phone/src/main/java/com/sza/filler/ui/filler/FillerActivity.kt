@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
@@ -72,6 +73,10 @@ class FillerActivity : BaseActivity<ActivityFillerBinding>() {
         installHelpAction()
         screen = FillerScreenManager(this, binding)
         binding.btnFillerChooseFolder.setOnClickListener { folderPicker.launch(null) }
+        binding.btnFillerUseAppFolder.setOnClickListener {
+            Log.d("Probe", "FILLER-0101: Use app folder selected")
+            viewModel.useAppFolder()
+        }
         binding.btnFillerStart.setOnClickListener { screen.confirmStart(viewModel.state.value, viewModel::start) }
         binding.btnFillerCancel.setOnClickListener { viewModel.cancel() }
         binding.btnFillerResume.setOnClickListener { viewModel.resume() }
@@ -116,6 +121,7 @@ class FillerActivity : BaseActivity<ActivityFillerBinding>() {
     override fun getFocusedHelpAnchor(focused: View?): String? = when (focused?.id) {
         R.id.txtFillerLocation -> "place"
         R.id.btnFillerChooseFolder -> "choose-folder"
+        R.id.btnFillerUseAppFolder -> "use-app-folder"
         R.id.txtFillerFreeSpace -> "free-space"
         R.id.sliderFillerReserve -> "reserve"
         R.id.btnFillerStart -> "start"

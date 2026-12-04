@@ -4,8 +4,10 @@
 <resources>
     <string name="filler_intro">يملأ المساحة الفارغة في جهاز التخزين بملفات مؤقتة، ثم يحذفها. تبقى ملفاتك كما هي.</string>
     <string name="filler_choose_folder">اختيار مجلد</string>
+    <string name="filler_use_app_folder">استخدام مجلد التطبيق</string>
     <string name="filler_no_folder">لم يتم اختيار مجلد. اختر مجلدًا في وحدة التخزين الداخلية أو على بطاقة ذاكرة.</string>
     <string name="filler_location">المجلد %1$s على %2$s</string>
+    <string name="filler_volume_internal">وحدة التخزين الداخلية المشتركة</string>
     <string name="filler_free_space">المساحة الفارغة: %1$s</string>
     <string name="filler_free_space_unknown">المساحة الفارغة: غير مقيسة</string>
     <string name="filler_reserve">محجوزة للنظام: %1$s</string>

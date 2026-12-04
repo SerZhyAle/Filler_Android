@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sza.filler.FillerApplication
+import com.sza.filler.data.filler.ChosenFolderStore
 import com.sza.filler.domain.filler.FILLER_MIN_RESERVE_BYTES
 import com.sza.filler.domain.filler.FILLER_RESERVE_BYTES
 import com.sza.filler.domain.filler.FillerEngine
@@ -41,7 +42,11 @@ import java.util.concurrent.TimeUnit
 //   release 48). The source's debug line carrying its ticket id is not ported;
 // - the resume of a fill that a closed app left unfinished (owner decision of 2026-11-16, S0049): pendingAccessible,
 //   canResume and resume(), which continues the session the engine's resume offers, so the source's
-//   cleanup-only recovery gains a Fill-the-rest offer on the phone.
+//   cleanup-only recovery gains a Fill-the-rest offer on the phone;
+// - the picked folder outlives the process (owner decision of 2026-12-03, FILLER-0097): a pick that can be filled is
+//   kept in ChosenFolderStore and selected on a start with no saved state, with app-owned Downloads taking its place
+//   while the grant or the volume is gone. The source starts on app-owned Downloads again.
+// - the standalone phone app offers an explicit return to app-owned Downloads and remembers that choice.
 
 enum class FillerOutcome {
     DONE,
@@ -61,6 +66,7 @@ data class FillerUiState(
     val accessible: Boolean = false,
     val availableBytes: Long? = null,
     val running: Boolean = false,
+    val changingFolder: Boolean = false,
     val plannedBytes: Long = 0,
     val writtenBytes: Long = 0,
     /** Null until the run has been observed long enough for a time to be honest. */
@@ -72,11 +78,14 @@ data class FillerUiState(
     val reserveBytes: Long = FILLER_RESERVE_BYTES,
 ) {
     val canStart: Boolean
-        get() = !running && pending == null && accessible && (availableBytes ?: 0) > reserveBytes
+        get() = canChangeFolder && pending == null && accessible && (availableBytes ?: 0) > reserveBytes
+
+    val canChangeFolder: Boolean
+        get() = !running && !changingFolder
 
     /** The stopped fill's own files are the rest the resume writes; nothing else is there to fill (S0049). */
     val canResume: Boolean
-        get() = !running && pending != null && pendingAccessible
+        get() = canChangeFolder && pending != null && pendingAccessible
 
     /** Free space can change while a run is going, so the share is clamped rather than trusted past 100. */
     val percentDone: Int
@@ -110,32 +119,63 @@ class FillerViewModel(
     private val engine: FillerEngine,
     private val storage: FillerStorage,
     private val resolver: FillerTargetResolver,
+    private val chosenFolder: ChosenFolderStore,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(FillerUiState())
+    private val mutableState = MutableStateFlow(FillerUiState(changingFolder = true))
     val state: StateFlow<FillerUiState> = mutableState.asStateFlow()
 
     private val estimator = FillerProgressEstimator()
     private var run: Job? = null
     private var pendingSession: FillerSession? = null
-    private var selectionVersion = 0
-
-    init {
-        viewModelScope.launch {
+    private val initialSelection = viewModelScope.launch {
+        try {
             refreshPending()
-            val defaultLocation = if (savedState.get<String>(KEY_LOCATION) == null) resolver.defaultLocation() else null
-            (savedState.get<String>(KEY_LOCATION) ?: defaultLocation)?.let { select(it) }
+            (savedState.get<String>(KEY_LOCATION) ?: startLocation())?.let { select(it) }
+        } finally {
+            mutableState.update { it.copy(changingFolder = false) }
         }
     }
 
     fun onFolderPicked(location: String) {
         viewModelScope.launch {
-            resolver.grant(location)
-            savedState[KEY_LOCATION] = location
-            mutableState.update { it.copy(outcome = null) }
-            select(location)
+            initialSelection.join()
+            changeFolder {
+                resolver.grant(location)
+                select(location, remember = true)
+            }
         }
     }
+
+    fun useAppFolder() {
+        changeFolder {
+            val location = resolver.defaultLocation()
+            if (location == null) {
+                mutableState.update { it.copy(outcome = FillerOutcome.NO_ACCESS) }
+            } else {
+                select(location, remember = true)
+            }
+        }
+    }
+
+    private fun changeFolder(change: suspend () -> Unit) {
+        if (!state.value.canChangeFolder || run?.isActive == true) return
+        mutableState.update { it.copy(changingFolder = true) }
+        viewModelScope.launch {
+            try {
+                change()
+            } finally {
+                mutableState.update { it.copy(changingFolder = false) }
+            }
+        }
+    }
+
+    /** The kept pick while it can be filled, otherwise app-owned Downloads; the pick stays kept either way. */
+    private suspend fun startLocation(): String? =
+        chosenFolder.read()?.takeIf { usable(it) } ?: resolver.defaultLocation()
+
+    private suspend fun usable(location: String): Boolean =
+        resolver.place(location)?.let { storage.validate(it.target) } == true
 
     /**
      * Applies one of [FillerUiState.RESERVE_CHOICES_BYTES]; the value belongs to the next run only. Any other
@@ -174,7 +214,7 @@ class FillerViewModel(
                     },
                 )
             } finally {
-                withContext(NonCancellable) { finishRun(place, outcome) }
+                withContext(NonCancellable) { finishRun(outcome) }
             }
         }
     }
@@ -192,8 +232,7 @@ class FillerViewModel(
     fun resume() {
         val current = state.value
         val session = pendingSession
-        val place = current.pending
-        if (session == null || place == null || run?.isActive == true || !current.canResume) return
+        if (session == null || run?.isActive == true || !current.canResume) return
         val reserve = current.reserveBytes
         run = viewModelScope.launch {
             val planned = ((storage.availableBytes(session.target) ?: 0) - reserve).coerceAtLeast(0)
@@ -216,14 +255,14 @@ class FillerViewModel(
                     },
                 )
             } finally {
-                withContext(NonCancellable) { finishRun(place, outcome) }
+                withContext(NonCancellable) { finishRun(outcome) }
             }
         }
     }
 
     fun retryCleanup() {
         val session = pendingSession ?: return
-        if (run?.isActive == true) return
+        if (!state.value.canChangeFolder || run?.isActive == true) return
         run = viewModelScope.launch {
             val cleaned = engine.retryCleanup(session)
             refreshPending()
@@ -235,33 +274,34 @@ class FillerViewModel(
     }
 
     /** A lowered reserve was chosen for this run only, so the next start screen offers the default again. */
-    private suspend fun finishRun(place: FillerPlace, outcome: FillerOutcome) {
+    private suspend fun finishRun(outcome: FillerOutcome) {
         refreshPending()
         val residual = pendingSession != null
         val shown = if (residual && outcome != FillerOutcome.BUSY) FillerOutcome.CLEANUP_INCOMPLETE else outcome
+        state.value.place?.let { select(it.target.location) }
         mutableState.update {
             it.copy(running = false, remainingMillis = null, outcome = shown, reserveBytes = FILLER_RESERVE_BYTES)
         }
-        select(place.target.location)
     }
 
     /** Monotonic, so a wall-clock change during a long run cannot turn the estimate negative. */
     private fun nowMillis(): Long = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
 
-    private suspend fun select(location: String) {
-        val version = ++selectionVersion
+    private suspend fun select(location: String, remember: Boolean = false) {
+        if (remember) {
+            savedState[KEY_LOCATION] = location
+            mutableState.update { it.copy(outcome = null) }
+        }
         val place = resolver.place(location)
         if (place == null) {
-            if (version == selectionVersion) {
-                mutableState.update {
-                    it.copy(place = null, accessible = false, availableBytes = null, outcome = FillerOutcome.NOT_LOCAL)
-                }
+            mutableState.update {
+                it.copy(place = null, accessible = false, availableBytes = null, outcome = FillerOutcome.NOT_LOCAL)
             }
             return
         }
         val accessible = storage.validate(place.target)
+        if (remember && accessible) chosenFolder.save(location)
         val available = if (accessible) storage.availableBytes(place.target) else null
-        if (version != selectionVersion) return
         mutableState.update {
             it.copy(
                 place = place,
@@ -323,7 +363,7 @@ class FillerViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) as FillerApplication
-                FillerViewModel(app.engine, app.storage, app.storage, createSavedStateHandle())
+                FillerViewModel(app.engine, app.storage, app.storage, app.chosenFolder, createSavedStateHandle())
             }
         }
     }

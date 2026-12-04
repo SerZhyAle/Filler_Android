@@ -211,6 +211,7 @@ foreach ($rel in $typedIn) {
     if ($null -eq $text) { continue }
     if ($rel -ne 'tools/site/check-site.ps1') {
         foreach ($m in $idRx.Matches($text)) {
+            if ($m.Value -match '^com\.sza\.[A-Za-z0-9_]+\.[0-9a-f]{64}\.committed\.json$') { continue }
             $idStatements++
             if ($m.Value -ne $appId) { Add-Finding 'app-id' "$rel types $($m.Value), the application id is $appId" }
         }
