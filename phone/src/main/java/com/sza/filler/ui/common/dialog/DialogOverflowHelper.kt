@@ -26,8 +26,10 @@ object DialogOverflowHelper {
 
     fun enablePersistentScrollCue(view: View?, fadeLengthPx: Int) {
         if (view == null) return
-        view.isVerticalScrollBarEnabled = true
-        view.isScrollbarFadingEnabled = false
+        // Only a view inflated with scrollbars owns a scrollbar drawable. Asking any other view for a persistent
+        // bar makes the framework draw a null one and crash (FILLER-0145): such a view keeps the fading edge and
+        // the scroll indicators alone.
+        if (view.isVerticalScrollBarEnabled) view.isScrollbarFadingEnabled = false
         view.isVerticalFadingEdgeEnabled = true
         view.setFadingEdgeLength(fadeLengthPx)
         view.scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY

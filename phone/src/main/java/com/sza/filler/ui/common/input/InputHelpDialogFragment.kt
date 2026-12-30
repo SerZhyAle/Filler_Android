@@ -54,8 +54,6 @@ class InputHelpDialogFragment : DialogFragment() {
         val scroll = ScrollView(ctx).apply {
             isVerticalFadingEdgeEnabled = true
             setFadingEdgeLength((SCROLL_FADE_LENGTH_DP * density).toInt())
-            isScrollbarFadingEnabled = false
-            isVerticalScrollBarEnabled = true
             addView(root)
         }
 
