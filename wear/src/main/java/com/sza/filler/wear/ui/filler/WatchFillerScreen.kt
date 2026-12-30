@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -866,13 +867,9 @@ private fun ReservePresetPickerOverlay(
                 dialog()
                 isTraversalGroup = true
             }
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        awaitPointerEvent().changes.forEach { it.consume() }
-                    }
-                }
-            },
+            // Taps must not reach the screen underneath. Only taps are taken: consuming every event
+            // would also cancel the list's own drag before it starts.
+            .pointerInput(Unit) { detectTapGestures { } },
     ) {
         WearDialogListColumn(
             state = listState,
