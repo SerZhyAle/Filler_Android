@@ -60,3 +60,18 @@ carry no anchor of their own (`FILLER-0079`).
 
 The Play Console fields are copies of the listing sources, so the console follows the sources and has no row of its own. The
 privacy pages, the not-found pages and `docs/play/PLAY_DATA_SAFETY.md` list no pillar and are not surfaces of this file.
+
+## 5. Audience to name
+
+Owner decision of 2026-12-30, for every later listing text and advertisement (posts, directories, campaign drafts):
+
+- **Say that Filler is for people who travel and cross state borders**, with the border of the Russian Federation as the
+  example.
+- **Name the audience and stop there.** The text does not explain why a traveller needs it; the reader who needs it
+  understands.
+- **It is an audience, not a sixth pillar.** The five pillars and their order stay as they are.
+- **It adds no claim.** Beside this line, as everywhere, no text says or hints that deleted files cannot be restored, that
+  data is securely erased or that a device passes an inspection (`docs/play/PLAY_DATA_SAFETY.md`, "An earlier app of the
+  same name in the account").
+- **When it lands:** the surfaces of section 4 take it at the next release preparation, in every language; a new
+  advertisement takes it when it is written.

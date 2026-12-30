@@ -1,5 +1,6 @@
 {
   "releases": [
+    { "version": "2.61.2302.214", "date": "2026-12-30", "url": "https://github.com/SerZhyAle/Filler_Android/releases/tag/v2.61.2302.214" },
     { "version": "2.61.2032.158", "date": "2026-12-03", "url": "https://github.com/SerZhyAle/Filler_Android/releases/tag/v2.61.2032.158" },
     { "version": "2.61.1272.253", "date": "2026-11-27", "url": "https://github.com/SerZhyAle/Filler_Android/releases/tag/v2.61.1272.253" }
   ],
@@ -10,6 +11,15 @@
       "lead": "The changes in each published release of Filler for Android and Wear OS.",
       "link": "Release on GitHub",
       "items": {
+        "2.61.2302.214": [
+          "Runs on Android 7.0 and newer.",
+          "Clearer main screen, fill options, schedules and widget.",
+          "An interrupted fill is shown at the top with its size; clearing the run history asks first.",
+          "A resumed fill keeps your amount limit and reserve.",
+          "Cleanup finishes even when the chosen folder was deleted.",
+          "Better layouts with large fonts and right-to-left languages.",
+          "Watch: clearer screen and tile, recovery of an interrupted fill, stronger contrast in light themes."
+        ],
         "2.61.2032.158": [
           "Schedules have a start time, a repeat interval and their own reserve.",
           "A resizable home-screen widget lists the schedules and can run or pause all of them.",
@@ -32,6 +42,15 @@
       "lead": "Изменения в каждом опубликованном выпуске Filler для Android и Wear OS.",
       "link": "Выпуск на GitHub",
       "items": {
+        "2.61.2302.214": [
+          "Работает на Android 7.0 и новее.",
+          "Понятнее главный экран, параметры заполнения, расписания и виджет.",
+          "Прерванное заполнение показано сверху с его размером, очистка истории спрашивает подтверждение.",
+          "Продолженное заполнение сохраняет ваш лимит и запас.",
+          "Очистка завершается, даже если выбранную папку удалили.",
+          "Лучше вёрстка при крупном шрифте и письме справа налево.",
+          "Часы: понятнее экран и плитка, восстановление прерванного заполнения, контрастнее светлые темы."
+        ],
         "2.61.2032.158": [
           "У расписаний появились время начала, интервал повтора и собственный резерв.",
           "Виджет на главном экране с изменяемым размером показывает расписания и умеет запустить или приостановить все сразу.",
@@ -54,6 +73,15 @@
       "lead": "Зміни в кожному опублікованому випуску Filler для Android і Wear OS.",
       "link": "Випуск на GitHub",
       "items": {
+        "2.61.2302.214": [
+          "Працює на Android 7.0 і новіших.",
+          "Зрозуміліші головний екран, параметри заповнення, розклади та віджет.",
+          "Перерване заповнення показано вгорі з його розміром, очищення історії просить підтвердження.",
+          "Продовжене заповнення зберігає ваш ліміт і запас.",
+          "Очищення завершується, навіть якщо вибрану теку видалили.",
+          "Краща верстка з великим шрифтом і письмом справа наліво.",
+          "Годинник: зрозуміліші екран і плитка, відновлення перерваного заповнення, контрастніші світлі теми."
+        ],
         "2.61.2032.158": [
           "Розклади отримали час початку, інтервал повтору та власний резерв.",
           "Віджет на головному екрані зі змінним розміром показує розклади й уміє запустити або призупинити всі одразу.",
@@ -76,6 +104,15 @@
       "lead": "Die Änderungen jeder veröffentlichten Version von Filler für Android und Wear OS.",
       "link": "Version auf GitHub",
       "items": {
+        "2.61.2302.214": [
+          "Läuft ab Android 7.0.",
+          "Übersichtlichere Startansicht, Fülloptionen, Zeitpläne und Widget.",
+          "Ein unterbrochenes Füllen steht oben mit seiner Größe; das Löschen des Verlaufs fragt erst nach.",
+          "Ein fortgesetztes Füllen behält dein Mengenlimit und die Reserve.",
+          "Die Bereinigung endet auch, wenn der gewählte Ordner gelöscht wurde.",
+          "Bessere Layouts bei großer Schrift und Rechts-nach-links-Sprachen.",
+          "Uhr: klarere Ansicht und Kachel, Wiederaufnahme, mehr Kontrast im hellen Design."
+        ],
         "2.61.2032.158": [
           "Zeitpläne haben eine Startzeit, ein Wiederholungsintervall und eine eigene Reserve.",
           "Ein in der Größe änderbares Startbildschirm-Widget zeigt die Zeitpläne und kann alle starten oder pausieren.",
@@ -98,6 +135,15 @@
       "lead": "Le modifiche di ogni versione pubblicata di Filler per Android e Wear OS.",
       "link": "Versione su GitHub",
       "items": {
+        "2.61.2302.214": [
+          "Funziona da Android 7.0.",
+          "Schermata principale, opzioni di riempimento, pianificazioni e widget più chiari.",
+          "Un riempimento interrotto appare in alto con la sua dimensione; la cancellazione della cronologia chiede conferma.",
+          "La ripresa mantiene il limite di quantità e la riserva.",
+          "La pulizia termina anche se la cartella scelta è stata eliminata.",
+          "Layout migliori con caratteri grandi e lingue da destra a sinistra.",
+          "Orologio: schermo e riquadro più chiari, ripresa, più contrasto."
+        ],
         "2.61.2032.158": [
           "Le pianificazioni hanno un'ora di inizio, un intervallo di ripetizione e una propria riserva.",
           "Un widget ridimensionabile nella schermata Home elenca le pianificazioni e può avviarle o sospenderle tutte.",
@@ -120,6 +166,15 @@
       "lead": "Los cambios de cada versión publicada de Filler para Android y Wear OS.",
       "link": "Versión en GitHub",
       "items": {
+        "2.61.2302.214": [
+          "Funciona desde Android 7.0.",
+          "Pantalla principal, opciones de llenado, programaciones y widget más claros.",
+          "Un llenado interrumpido aparece arriba con su tamaño; borrar el historial pide confirmación.",
+          "Al reanudar se conservan el límite de cantidad y la reserva.",
+          "La limpieza termina aunque se haya borrado la carpeta elegida.",
+          "Mejor diseño con letra grande e idiomas de derecha a izquierda.",
+          "Reloj: pantalla y tarjeta más claras, recuperación y más contraste."
+        ],
         "2.61.2032.158": [
           "Las programaciones tienen hora de inicio, intervalo de repetición y su propia reserva.",
           "Un widget redimensionable en la pantalla de inicio muestra las programaciones y puede ejecutarlas o pausarlas todas.",
@@ -142,6 +197,15 @@
       "lead": "Les changements de chaque version publiée de Filler pour Android et Wear OS.",
       "link": "Version sur GitHub",
       "items": {
+        "2.61.2302.214": [
+          "Fonctionne dès Android 7.0.",
+          "Écran principal, options de remplissage, planifications et widget plus clairs.",
+          "Un remplissage interrompu s'affiche en haut avec sa taille ; effacer l'historique demande confirmation.",
+          "La reprise garde votre limite et la réserve.",
+          "Le nettoyage aboutit même si le dossier choisi a été supprimé.",
+          "Meilleure mise en page avec une grande police et de droite à gauche.",
+          "Montre : écran et tuile plus clairs, reprise, meilleur contraste."
+        ],
         "2.61.2032.158": [
           "Les planifications ont une heure de début, un intervalle de répétition et leur propre réserve.",
           "Un widget redimensionnable sur l'écran d'accueil liste les planifications et peut toutes les lancer ou les suspendre.",
@@ -164,6 +228,15 @@
       "lead": "As mudanças de cada versão publicada do Filler para Android e Wear OS.",
       "link": "Versão no GitHub",
       "items": {
+        "2.61.2302.214": [
+          "Funciona a partir do Android 7.0.",
+          "Tela principal, opções de preenchimento, agendamentos e widget mais claros.",
+          "Um preenchimento interrompido aparece no topo com o tamanho; limpar o histórico pede confirmação.",
+          "Ao retomar, o limite de quantidade e a reserva são mantidos.",
+          "A limpeza termina mesmo que a pasta escolhida tenha sido excluída.",
+          "Layouts melhores com fonte grande e idiomas da direita para a esquerda.",
+          "Relógio: tela e bloco mais claros, retomada e mais contraste."
+        ],
         "2.61.2032.158": [
           "Os agendamentos têm horário de início, intervalo de repetição e reserva própria.",
           "Um widget redimensionável na tela inicial lista os agendamentos e pode executar ou pausar todos.",
@@ -186,6 +259,15 @@
       "lead": "التغييرات في كل إصدار منشور من Filler لنظامي Android وWear OS.",
       "link": "الإصدار على GitHub",
       "items": {
+        "2.61.2302.214": [
+          "يعمل على Android 7.0 والأحدث.",
+          "أصبحت الشاشة الرئيسية وخيارات الملء والجداول والأداة أوضح.",
+          "يظهر الملء المتوقف في الأعلى مع حجمه، ويطلب مسح السجل تأكيدًا أولًا.",
+          "يحافظ استئناف الملء على حد الكمية والمساحة المحجوزة.",
+          "يكتمل التنظيف حتى لو حُذف المجلد المختار.",
+          "تخطيط أفضل مع الخطوط الكبيرة ولغات اليمين إلى اليسار.",
+          "الساعة: شاشة ولوحة أوضح، واستئناف الملء المتوقف، وتباين أقوى في السمات الفاتحة."
+        ],
         "2.61.2032.158": [
           "أصبح للجداول وقت بدء وفاصل تكرار واحتياطي خاص بها.",
           "أداة قابلة لتغيير الحجم على الشاشة الرئيسية تعرض الجداول ويمكنها تشغيلها كلها أو إيقافها مؤقتًا.",
@@ -208,6 +290,15 @@
       "lead": "Android और Wear OS के लिए Filler के हर प्रकाशित रिलीज़ के बदलाव।",
       "link": "GitHub पर रिलीज़",
       "items": {
+        "2.61.2302.214": [
+          "Android 7.0 और उससे नए पर चलता है।",
+          "मुख्य स्क्रीन, भरने के विकल्प, शेड्यूल और विजेट अधिक स्पष्ट हैं।",
+          "रुका हुआ भरना आकार के साथ सबसे ऊपर दिखता है; इतिहास मिटाने से पहले पुष्टि माँगी जाती है।",
+          "दोबारा शुरू करने पर मात्रा की सीमा और आरक्षित जगह बनी रहती है।",
+          "चुना गया फ़ोल्डर हट जाने पर भी सफ़ाई पूरी होती है।",
+          "बड़े फ़ॉन्ट और दाएँ-से-बाएँ भाषाओं में बेहतर लेआउट।",
+          "घड़ी: साफ़ स्क्रीन और टाइल, रुके भरने की बहाली, हल्की थीम में अधिक कंट्रास्ट।"
+        ],
         "2.61.2032.158": [
           "शेड्यूल में अब शुरू होने का समय, दोहराने का अंतराल और अपना रिज़र्व है।",
           "होम स्क्रीन का आकार बदलने योग्य विजेट शेड्यूल दिखाता है और सबको चला या रोक सकता है।",
@@ -230,6 +321,15 @@
       "lead": "Android ও Wear OS-এর জন্য Filler-এর প্রতিটি প্রকাশিত রিলিজের পরিবর্তন।",
       "link": "GitHub-এ রিলিজ",
       "items": {
+        "2.61.2302.214": [
+          "Android 7.0 ও নতুন সংস্করণে চলে।",
+          "মূল পর্দা, ভরাটের বিকল্প, সময়সূচি ও উইজেট আরও স্পষ্ট।",
+          "থেমে যাওয়া ভরাট আকারসহ উপরে দেখানো হয়; ইতিহাস মোছার আগে নিশ্চিতকরণ চাওয়া হয়।",
+          "আবার শুরু করলে পরিমাণের সীমা ও সংরক্ষিত জায়গা বজায় থাকে।",
+          "বেছে নেওয়া ফোল্ডার মুছে গেলেও পরিষ্কার শেষ হয়।",
+          "বড় ফন্ট ও ডান-থেকে-বাম ভাষায় উন্নত বিন্যাস।",
+          "ঘড়ি: স্পষ্ট পর্দা ও টাইল, থেমে যাওয়া ভরাট পুনরুদ্ধার, হালকা থিমে বেশি কনট্রাস্ট।"
+        ],
         "2.61.2032.158": [
           "শিডিউলে এখন শুরুর সময়, পুনরাবৃত্তির বিরতি ও নিজস্ব রিজার্ভ আছে।",
           "হোম স্ক্রিনের আকার বদলানো যায় এমন উইজেট শিডিউলগুলো দেখায় এবং সবগুলো চালাতে বা থামাতে পারে।",
@@ -252,6 +352,15 @@
       "lead": "Android اور Wear OS کے لیے Filler کی ہر شائع شدہ ریلیز کی تبدیلیاں۔",
       "link": "GitHub پر ریلیز",
       "items": {
+        "2.61.2302.214": [
+          "Android 7.0 اور نئے ورژن پر چلتا ہے۔",
+          "مرکزی اسکرین، بھرنے کے اختیارات، شیڈول اور ویجیٹ زیادہ واضح ہیں۔",
+          "رکا ہوا بھرنا اپنے سائز کے ساتھ سب سے اوپر دکھتا ہے؛ تاریخچہ صاف کرنے سے پہلے تصدیق مانگی جاتی ہے۔",
+          "دوبارہ شروع کرنے پر مقدار کی حد اور محفوظ جگہ برقرار رہتی ہے۔",
+          "منتخب فولڈر حذف ہو جانے پر بھی صفائی مکمل ہوتی ہے۔",
+          "بڑے فونٹ اور دائیں سے بائیں زبانوں میں بہتر ترتیب۔",
+          "گھڑی: واضح اسکرین اور ٹائل، رکے بھرنے کی بحالی، ہلکی تھیم میں زیادہ کنٹراسٹ۔"
+        ],
         "2.61.2032.158": [
           "شیڈولز میں اب آغاز کا وقت، دہرانے کا وقفہ اور اپنا ریزرو ہے۔",
           "ہوم اسکرین کا سائز بدلنے والا ویجیٹ شیڈولز دکھاتا ہے اور سب کو چلا یا روک سکتا ہے۔",
@@ -274,6 +383,15 @@
       "lead": "Android 和 Wear OS 版 Filler 每个已发布版本的变化。",
       "link": "GitHub 上的版本",
       "items": {
+        "2.61.2302.214": [
+          "支持 Android 7.0 及更高版本。",
+          "主界面、填充选项、计划和小部件更清晰。",
+          "中断的填充会连同大小显示在顶部；清除运行历史前会先询问。",
+          "继续填充时保留您设置的数量上限和预留空间。",
+          "即使所选文件夹已被删除，清理也能完成。",
+          "大字号和从右向左语言下的布局更好。",
+          "手表：界面和磁贴更清晰，可恢复中断的填充，浅色主题对比度更强。"
+        ],
         "2.61.2032.158": [
           "定时任务现在有开始时间、重复间隔和各自的预留空间。",
           "可调整大小的主屏幕小部件列出定时任务，并可全部运行或全部暂停。",
