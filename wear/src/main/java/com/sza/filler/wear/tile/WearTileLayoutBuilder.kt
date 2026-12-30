@@ -39,7 +39,8 @@ class WearTileLayoutBuilder(
     ): LayoutElementBuilders.Layout {
         val mode = FillerTileStateResolver.resolveMode(content)
         val header = buildHeaderRow()
-        val body = buildStatusColumn(content, mode)
+        val compact = isCompactScreen(deviceParameters)
+        val body = buildStatusColumn(content, mode, compact)
 
         val tileContent: LayoutElementBuilders.LayoutElement = if (mode == FillerTileMode.UNAVAILABLE) {
             PrimaryLayout.Builder(deviceParameters)
@@ -57,7 +58,7 @@ class WearTileLayoutBuilder(
                         .setHeight(DimensionBuilders.dp(ACTION_TOP_GAP_DP))
                         .build(),
                 )
-                .addContent(buildActionArea(mode, deviceParameters))
+                .addContent(buildActionArea(mode, deviceParameters, compact))
                 .build()
 
             val edgeBuilder = EdgeContentLayout.Builder(deviceParameters)
@@ -139,11 +140,16 @@ class WearTileLayoutBuilder(
             .build()
     }
 
+    /** A 192 dp round screen holds one status line pair above one action, not two of each (FILLER-0145). */
+    private fun isCompactScreen(deviceParameters: DeviceParametersBuilders.DeviceParameters): Boolean =
+        deviceParameters.screenWidthDp in 1 until COMPACT_SCREEN_BELOW_DP
+
     private fun buildStatusColumn(
         content: FillerTileContent,
         mode: FillerTileMode,
+        compact: Boolean,
     ): LayoutElementBuilders.LayoutElement {
-        val primaryText = when (mode) {
+        var primaryText = when (mode) {
             FillerTileMode.RUNNING -> context.getString(
                 R.string.wear_tile_running,
                 content.percentDone.coerceIn(0, 100),
@@ -161,6 +167,11 @@ class WearTileLayoutBuilder(
                 FillerTileStateResolver.statusLine(context, content)
         }
 
+        // Without room for both lines, the line that explains a refusal wins over the free space.
+        if (compact && mode == FillerTileMode.IDLE_INSUFFICIENT) {
+            primaryText = FillerTileStateResolver.statusLine(context, content)
+        }
+
         val column = LayoutElementBuilders.Column.Builder()
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             .addContent(
@@ -171,7 +182,7 @@ class WearTileLayoutBuilder(
                     .build(),
             )
 
-        if (!secondaryText.isNullOrBlank()) {
+        if (!compact && !secondaryText.isNullOrBlank()) {
             column
                 .addContent(
                     LayoutElementBuilders.Spacer.Builder()
@@ -193,8 +204,10 @@ class WearTileLayoutBuilder(
     private fun buildActionArea(
         mode: FillerTileMode,
         deviceParameters: DeviceParametersBuilders.DeviceParameters,
+        compact: Boolean,
     ): LayoutElementBuilders.LayoutElement = when (mode) {
-        FillerTileMode.IDLE_READY -> LayoutElementBuilders.Row.Builder()
+        // On a compact screen the two chips do not fit side by side; a tap on the tile still opens Filler.
+        FillerTileMode.IDLE_READY -> if (compact) buildFillChip(deviceParameters) else LayoutElementBuilders.Row.Builder()
             .setWidth(DimensionBuilders.wrap())
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
             .addContent(buildFillChip(deviceParameters))
@@ -308,6 +321,7 @@ class WearTileLayoutBuilder(
         const val LINE_GAP_DP = 4f
         const val ACTION_TOP_GAP_DP = 8f
         const val ACTION_GAP_DP = 6f
+        const val COMPACT_SCREEN_BELOW_DP = 225
         const val ARC_START_ANGLE = -150f
         const val ARC_END_ANGLE = 150f
 

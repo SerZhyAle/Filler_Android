@@ -20,12 +20,12 @@
     <string name="filler_confirm_message">В память часов будет записано около %1$s временных файлов, свободными останутся %2$s. Файлы удаляются, когда заполнение завершится или будет остановлено.</string>
     <string name="filler_confirm_reserve_lowered">Это меньше обычных %1$s, поэтому у системы и других приложений остаётся меньше места, пока идёт заполнение.</string>
     <string name="filler_confirm_positive">Заполнить</string>
-    <string name="filler_retry_cleanup">Удалить оставшиеся файлы</string>
+    <string name="filler_retry_cleanup">Удалить остатки</string>
     <string name="filler_pending_cleanup">Временные файлы прошлого запуска ещё на часах.</string>
     <string name="filler_result_done">Готово: записано и снова удалено %1$s.</string>
     <string name="filler_result_cancelled">Заполнение остановлено. Временные файлы удалены.</string>
     <string name="filler_result_failed">Запись остановлена: накопитель сообщил об ошибке. Временные файлы удалены.</string>
-    <string name="filler_result_cleanup_incomplete">Часть временных файлов пока не удалось удалить. Нажмите «Удалить оставшиеся файлы», чтобы попробовать снова.</string>
+    <string name="filler_result_cleanup_incomplete">Часть временных файлов пока не удалось удалить. Нажмите «Удалить остатки», чтобы попробовать снова.</string>
     <string name="filler_result_cleanup_done">Оставшиеся временные файлы удалены.</string>
     <string name="filler_result_no_place">Память часов сейчас недоступна. Перезапустите часы и снова откройте Filler.</string>
     <string name="filler_result_no_access">Запись в память часов сейчас недоступна. Перезапустите часы и снова откройте Filler.</string>

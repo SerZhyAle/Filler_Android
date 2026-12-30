@@ -155,6 +155,22 @@ class FillerTileServiceTest {
     }
 
     @Test
+    fun `a compact screen keeps only the Fill chip beside the tile's own open tap`() {
+        val compactParams = DeviceParametersBuilders.DeviceParameters.Builder()
+            .setScreenWidthDp(192)
+            .setScreenHeightDp(192)
+            .setScreenDensity(2.0f)
+            .setScreenShape(DeviceParametersBuilders.SCREEN_SHAPE_ROUND)
+            .build()
+        val layout = WearTileLayoutBuilder(context).build(idleContent(), compactParams)
+        val clickables = collectClickables(layout.root as LayoutElementBuilders.Box)
+
+        assertNotNull(clickables[FillerTileClickIds.FILL_CONFIRM])
+        assertNull(clickables[FillerTileClickIds.OPEN_FILLER])
+        assertNotNull(clickables[FillerTileClickIds.TILE_ROOT])
+    }
+
+    @Test
     fun `WearTileLayoutBuilder renders running tile with direct Stop LoadAction`() {
         val running = idleContent().copy(running = true, percentDone = 65)
         val layout = WearTileLayoutBuilder(context).build(running, deviceParams)
