@@ -44,7 +44,7 @@ jobs:
       - name: Check the site facts
         shell: pwsh
         run: |
-          pwsh -NoProfile -File tools/site/check-site-facts.ps1 -Scope public
+          pwsh -NoProfile -File tools/site/check-site-facts.ps1 -Scope public -Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # FILLER-0079: every language of tools/locale/locales.json has its pages and documents, and each rendered file is
       # in step with its English source and dictionary.

@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import android.view.LayoutInflater
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
@@ -13,6 +12,7 @@ import com.sza.filler.R
 import com.sza.filler.about.FillerProductLinks
 import com.sza.filler.core.logging.AppLog
 import com.sza.filler.databinding.DialogAboutBinding
+import com.sza.filler.ui.common.dialog.DialogOverflowHelper
 import com.sza.filler.ui.common.input.UiSurface
 import com.sza.filler.ui.help.HelpOpenManager
 import com.sza.filler.util.getPackageInfoCompat
@@ -28,8 +28,6 @@ object AboutDialogHelper {
     private const val TAG = "AboutDialogHelper"
 
     fun show(activity: FragmentActivity, helpSurfaceId: String, uiSurface: UiSurface = UiSurface.MAIN) {
-        Log.d("Probe", "FILLER-0075: phone About opened")
-        Log.d("Probe", "FILLER-0076: phone About with the watch app mention opened")
         // help-surface: FillerAboutDialog
         val builder = MaterialAlertDialogBuilder(activity)
         val about = DialogAboutBinding.inflate(LayoutInflater.from(builder.context))
@@ -50,11 +48,15 @@ object AboutDialogHelper {
             about.txtAboutSupport to FillerProductLinks.SUPPORT,
             about.txtAboutWatchApp to FillerProductLinks.companionPage(fromPlay, language),
         ).forEach { (row, address) -> row.setOnClickListener { openLink(activity, address) } }
+        DialogOverflowHelper.enablePersistentScrollCue(
+            about.scrollAbout,
+            activity.resources.getDimensionPixelSize(R.dimen.scroll_fade_length),
+        )
         builder
             .setTitle(R.string.filler_about)
             .setView(about.root)
             .setNeutralButton(R.string.help) { _, _ -> HelpOpenManager.open(activity, helpSurfaceId, uiSurface) }
-            .setPositiveButton(android.R.string.ok, null)
+            .setPositiveButton(R.string.ok, null)
             .showBoundTo(activity)
     }
 

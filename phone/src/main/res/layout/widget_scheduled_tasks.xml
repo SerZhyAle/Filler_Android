@@ -6,102 +6,155 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_background"
-    android:padding="@dimen/padding_small">
+    android:paddingStart="@dimen/widget_padding_horizontal"
+    android:paddingEnd="@dimen/widget_padding_horizontal"
+    android:paddingTop="@dimen/widget_padding_vertical"
+    android:paddingBottom="@dimen/widget_padding_vertical">
 
-    <!-- Status row: active count + last-run status/time -->
+    <!-- Header row: subtle Filler branding, active/paused count, and comfortable 44dp icon controls. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="@dimen/widget_header_height_comfortable"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/widget_scheduled_active_count"
+        <LinearLayout
+            android:id="@+id/widget_scheduled_header_info"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:minHeight="@dimen/widget_header_height_comfortable"
             android:layout_weight="1"
-            android:textSize="@dimen/item_subtitle_text_size"
-            android:textStyle="bold"
-            android:textColor="@color/white"
-            android:maxLines="1"
-            android:ellipsize="end"
-            tools:text="2 active" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/widget_scheduled_brand_icon"
+                android:layout_width="@dimen/widget_brand_icon_size"
+                android:layout_height="@dimen/widget_brand_icon_size"
+                android:layout_marginEnd="@dimen/widget_brand_icon_gap"
+                android:src="@drawable/ic_stat_filler"
+                android:alpha="0.85"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_scheduled_brand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textSize="@dimen/widget_brand_text_size"
+                    android:textColor="@color/widget_secondary_text"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/widget_scheduled_active_count"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/item_subtitle_text_size"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    tools:text="2 active" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/widget_scheduled_run_all"
+            android:layout_width="@dimen/widget_header_height_comfortable"
+            android:layout_height="@dimen/widget_header_height_comfortable"
+            android:layout_marginEnd="@dimen/widget_action_button_gap"
+            android:background="?android:attr/selectableItemBackground"
+            android:scaleType="center"
+            android:src="@drawable/widget_ic_run_all"
+            android:contentDescription="@string/widget_scheduled_run_all"
+            android:focusable="true"
+            android:clickable="true" />
+
+        <ImageButton
+            android:id="@+id/widget_scheduled_toggle_pause"
+            android:layout_width="@dimen/widget_header_height_comfortable"
+            android:layout_height="@dimen/widget_header_height_comfortable"
+            android:background="?android:attr/selectableItemBackground"
+            android:scaleType="center"
+            android:src="@drawable/widget_ic_pause"
+            android:contentDescription="@string/widget_scheduled_pause_all"
+            android:focusable="true"
+            android:clickable="true" />
+
+    </LinearLayout>
+
+    <!-- Last-run status row with distinct outcome icon and color accent (hidden on compact 2x1 layout). -->
+    <LinearLayout
+        android:id="@+id/widget_scheduled_last_status_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/widget_status_margin_top"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/widget_scheduled_last_status_icon"
+            android:layout_width="@dimen/widget_status_icon_size"
+            android:layout_height="@dimen/widget_status_icon_size"
+            android:layout_marginEnd="@dimen/widget_status_icon_gap"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            tools:src="@drawable/widget_ic_status_ok"
+            tools:visibility="visible" />
 
         <TextView
             android:id="@+id/widget_scheduled_last_status"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="@dimen/margin_small"
-            android:textSize="@dimen/item_subtitle_text_size"
-            android:textColor="@color/white"
-            android:alpha="0.85"
-            android:gravity="end"
+            android:textSize="@dimen/widget_status_text_size"
+            android:textColor="@color/widget_secondary_text"
             android:maxLines="1"
             android:ellipsize="end"
+            android:includeFontPadding="false"
             tools:text="Last: OK 14:05" />
 
     </LinearLayout>
 
-    <!-- Controls row: Run All + Pause/Resume toggle -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="@dimen/margin_small"
-        android:gravity="end|center_vertical">
-
-        <Button
-            android:id="@+id/widget_scheduled_run_all"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/widget_scheduled_run_all"
-            android:contentDescription="@string/widget_scheduled_run_all"
-            android:textColor="@color/white"
-            android:focusable="true"
-            android:clickable="true"
-            android:maxLines="1"
-            android:ellipsize="end" />
-
-        <Button
-            android:id="@+id/widget_scheduled_toggle_pause"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/margin_small"
-            android:text="@string/widget_scheduled_pause_all"
-            android:contentDescription="@string/widget_scheduled_pause_all"
-            android:textColor="@color/white"
-            android:focusable="true"
-            android:clickable="true"
-            android:maxLines="1"
-            android:ellipsize="end" />
-
-    </LinearLayout>
-
-    <!-- Upcoming list (visible when the widget is tall, 2x2). Degrades gracefully at 2x1. -->
+    <!-- Upcoming list (visible when the widget has vertical space for at least one full 2-line row). -->
     <ListView
         android:id="@+id/widget_scheduled_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="@dimen/margin_small"
+        android:layout_marginTop="@dimen/widget_list_margin_top"
         android:divider="@android:color/transparent"
-        android:dividerHeight="@dimen/margin_tiny"
+        android:dividerHeight="@dimen/widget_item_divider_height"
         tools:listitem="@layout/widget_scheduled_tasks_item"
-        tools:itemCount="3" />
+        tools:itemCount="2" />
 
-    <!-- Empty view shown via setEmptyView when no upcoming tasks exist. -->
+    <!-- Empty view toggled directly by ScheduledTasksWidgetProvider when no upcoming tasks exist. -->
     <TextView
         android:id="@+id/widget_scheduled_empty"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="@dimen/margin_small"
+        android:layout_marginTop="@dimen/widget_list_margin_top"
         android:gravity="center"
         android:text="@string/widget_scheduled_empty"
         android:textSize="@dimen/item_subtitle_text_size"
-        android:textColor="@color/white"
-        android:alpha="0.7"
+        android:textColor="@color/widget_secondary_text"
         android:visibility="gone" />
 
 </LinearLayout>

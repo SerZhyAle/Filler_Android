@@ -6,6 +6,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 // Ported from FastMediaSorter release 48 (domain/filler/FillerEngine.kt, S4521). Deliberate differences:
 // - no javax.inject annotation: this app has no dependency injection, so the surface constructs the engine;
@@ -19,16 +20,32 @@ import kotlinx.coroutines.withContext
 //   continues the write phase with the reserve of the call, then ends the session as a finished fill. The source
 //   has no continuation: its recovery is deletion only. The journal gains the index the continuation writes next
 //   and the storage gains the discarding of a prepared but never recorded create, both marked with this ticket.
+// - the optional limit of a run (owner approval of 2026-12-15, FILLER-0116): run() takes limitBytes, and the write
+//   phase stops once it has written that much even when more free space is left above the reserve. Null keeps the
+//   source's fill of every byte above the reserve.
+// - resumed sessions honor the interrupted run's persisted reserve and fill limit and count recorded on-disk bytes
+//   in progress and finished totals (FILLER-0225): FillerSession carries optional reserveBytes and limitBytes,
+//   FillerStorage.writtenBytes measures recorded session files on disk, and resume() accounts for both.
 
 /** A target must be validated as a writable directory on a mounted local volume by the adapter. */
 data class FillerTarget(val location: String, val volumeId: String)
 
-data class FillerSession(val id: String, val target: FillerTarget)
+data class FillerSession(
+    val id: String,
+    val target: FillerTarget,
+    val reserveBytes: Long? = null,
+    val limitBytes: Long? = null,
+)
 
 data class FillerFile(val id: String)
 
 /** A target with the names a person recognises it by. */
-data class FillerPlace(val target: FillerTarget, val volumeName: String, val folderName: String)
+data class FillerPlace(
+    val target: FillerTarget,
+    val volumeName: String,
+    val folderName: String,
+    val isAppFolder: Boolean = false,
+)
 
 /** Turns a picked folder address into a target; null means it is not on a local mounted volume. */
 interface FillerTargetResolver {
@@ -58,12 +75,18 @@ interface FillerStorage {
      * it died between the two steps - and clear the mark, so a resumed run may create files again (S0049).
      */
     suspend fun discardPendingCreate(session: FillerSession): Boolean
+
+    /** Bytes already written by [session]'s recorded files on storage; 0 when none are present or measurable (FILLER-0225). */
+    suspend fun writtenBytes(session: FillerSession): Long = 0L
 }
+
+internal class UnreadableJournalException(cause: Throwable) : IOException("Unreadable fill journal", cause)
 
 /** Implementations persist a pending creation before the storage adapter creates a file. */
 interface FillerJournal {
     suspend fun pendingSessions(): List<FillerSession>
     suspend fun begin(target: FillerTarget): FillerSession
+    suspend fun begin(target: FillerTarget, reserveBytes: Long?, limitBytes: Long?): FillerSession = begin(target)
     suspend fun prepareCreate(session: FillerSession, index: Int)
     suspend fun recordCreated(session: FillerSession, index: Int, file: FillerFile)
     suspend fun finish(session: FillerSession)
@@ -93,22 +116,33 @@ class FillerEngine(
     suspend fun run(
         target: FillerTarget,
         reserveBytes: Long,
+        limitBytes: Long? = null,
         onProgress: (Long) -> Unit = {},
     ): FillerResult {
         if (!operationLock.tryLock()) return FillerResult.Busy
         try {
             return if (journal.pendingSessions().isNotEmpty()) {
                 FillerResult.PendingCleanup
-            } else if (reserveBytes < FILLER_MIN_RESERVE_BYTES || !storage.validate(target)) {
+            } else if (reserveBytes < FILLER_MIN_RESERVE_BYTES || (limitBytes != null && limitBytes <= 0) ||
+                !storage.validate(target)
+            ) {
                 FillerResult.InvalidTarget
             } else {
                 val available = storage.availableBytes(target)
                 when {
                     available == null -> FillerResult.MeasurementUnavailable
                     available <= reserveBytes -> FillerResult.InsufficientSpace
-                    else -> execute(target, reserveBytes, onProgress)
+                    else -> continueSession(
+                        journal.begin(target, reserveBytes, limitBytes),
+                        reserveBytes,
+                        FIRST_INDEX,
+                        onProgress,
+                        limitBytes,
+                    )
                 }
             }
+        } catch (_: UnreadableJournalException) {
+            return FillerResult.PendingCleanup
         } finally {
             operationLock.unlock()
         }
@@ -116,10 +150,11 @@ class FillerEngine(
 
     /**
      * Continues the write phase of a session that a closed app left unfinished (owner decision of 2026-11-16,
-     * S0049), with the reserve of this call, then ends the session as a finished fill does: every file of the
-     * session, written before or now, is deleted and the journal closes. A volume already at the reserve has only
-     * its ending left, which writes nothing. The reserve this run uses is the caller's, because the journal
-     * records none.
+     * S0049; cap and prior-byte accounting in FILLER-0225), with the reserve of this call and the session's own
+     * optional fill limit, then ends the session as a finished fill does: every file of the session, written before
+     * or now, is deleted and the journal closes. Already-written bytes on storage count toward [session.limitBytes],
+     * [onProgress], and [FillerResult.Finished.writtenBytes]; a volume already at the reserve or a session already
+     * at its cap has only its ending left, which writes nothing.
      */
     suspend fun resume(
         session: FillerSession,
@@ -128,40 +163,59 @@ class FillerEngine(
     ): FillerResult {
         if (!operationLock.tryLock()) return FillerResult.Busy
         try {
-            return if (session !in journal.pendingSessions()) {
+            val stored = journal.pendingSessions().firstOrNull { it == session }
+            return if (stored == null) {
                 FillerResult.InvalidTarget
-            } else if (reserveBytes < FILLER_MIN_RESERVE_BYTES || !storage.validate(session.target)) {
+            } else if (reserveBytes < FILLER_MIN_RESERVE_BYTES ||
+                (stored.limitBytes != null && stored.limitBytes <= 0) ||
+                !storage.validate(stored.target)
+            ) {
                 FillerResult.InvalidTarget
             } else {
-                val available = storage.availableBytes(session.target)
+                val available = storage.availableBytes(stored.target)
                 when {
                     available == null -> FillerResult.MeasurementUnavailable
-                    !storage.discardPendingCreate(session) -> FillerResult.Failed(false)
-                    else -> continueSession(session, reserveBytes, journal.resumeIndex(session), onProgress)
+                    !storage.discardPendingCreate(stored) -> FillerResult.Failed(false)
+                    else -> {
+                        val alreadyWritten = storage.writtenBytes(stored).coerceAtLeast(0L)
+                        continueSession(
+                            stored,
+                            reserveBytes,
+                            journal.resumeIndex(stored),
+                            onProgress,
+                            stored.limitBytes,
+                            alreadyWritten,
+                        )
+                    }
                 }
             }
+        } catch (_: UnreadableJournalException) {
+            return FillerResult.PendingCleanup
         } finally {
             operationLock.unlock()
         }
     }
-
-    private suspend fun execute(
-        target: FillerTarget,
-        reserveBytes: Long,
-        onProgress: (Long) -> Unit,
-    ): FillerResult = continueSession(journal.begin(target), reserveBytes, FIRST_INDEX, onProgress)
 
     private suspend fun continueSession(
         session: FillerSession,
         reserveBytes: Long,
         startIndex: Int,
         onProgress: (Long) -> Unit,
+        limitBytes: Long? = null,
+        initialWritten: Long = 0L,
     ): FillerResult {
-        var written = 0L
+        var written = initialWritten
         var failed = false
         var cancelled: CancellationException? = null
         try {
-            written = writeFiles(session, reserveBytes, startIndex, onProgress)
+            written = writeFiles(
+                session,
+                reserveBytes,
+                startIndex,
+                onProgress,
+                limitBytes ?: Long.MAX_VALUE,
+                initialWritten,
+            )
         } catch (exception: CancellationException) {
             cancelled = exception
         } catch (_: Exception) {
@@ -172,12 +226,19 @@ class FillerEngine(
         return if (failed) FillerResult.Failed(cleaned) else FillerResult.Finished(written, cleaned)
     }
 
-    suspend fun pendingSessions(): List<FillerSession> = journal.pendingSessions()
+    suspend fun pendingSessions(): List<FillerSession> = try {
+        journal.pendingSessions()
+    } catch (_: UnreadableJournalException) {
+        emptyList()
+    }
+
+    /** Bytes already written by [session]'s recorded files on storage (FILLER-0225). */
+    suspend fun writtenBytes(session: FillerSession): Long = storage.writtenBytes(session).coerceAtLeast(0L)
 
     suspend fun retryCleanup(session: FillerSession): Boolean {
         if (!operationLock.tryLock()) return false
         try {
-            return if (session in journal.pendingSessions()) cleanup(session) else false
+            return if (session in pendingSessions()) cleanup(session) else false
         } finally {
             operationLock.unlock()
         }
@@ -200,14 +261,16 @@ class FillerEngine(
         reserveBytes: Long,
         startIndex: Int,
         onProgress: (Long) -> Unit,
+        limitBytes: Long,
+        initialWritten: Long = 0L,
     ): Long {
-        var total = 0L
+        var total = initialWritten
         var index = startIndex
         while (true) {
             currentCoroutineContext().ensureActive()
             val available = storage.availableBytes(session.target)
                 ?: error("Storage measurement unavailable")
-            if (available <= reserveBytes) return total
+            if (available <= reserveBytes || total >= limitBytes) return total
             journal.prepareCreate(session, index)
             val file = storage.create(session, index)
             journal.recordCreated(session, index, file)
@@ -216,7 +279,7 @@ class FillerEngine(
                 currentCoroutineContext().ensureActive()
                 val current = storage.availableBytes(session.target)
                     ?: error("Storage measurement unavailable")
-                val remaining = current - reserveBytes
+                val remaining = minOf(current - reserveBytes, limitBytes - total)
                 if (remaining <= 0) return total
                 val count = minOf(remaining, FILE_BYTES - fileBytes, BUFFER_BYTES.toLong()).toInt()
                 storage.append(file, count)

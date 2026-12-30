@@ -2,7 +2,6 @@ package com.sza.filler.wear.ui.settings
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,19 +14,22 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Text
 import com.sza.filler.wear.R
 import com.sza.filler.wear.core.util.WearLanguageCatalog
 import com.sza.filler.wear.core.util.WearLocaleManager
 import com.sza.filler.wear.data.preferences.WatchPreferencesRepository
-import com.sza.filler.wear.ui.common.StandardWearToggleChip
-import com.sza.filler.wear.ui.common.WEAR_LIST_NO_ANCHOR
-import com.sza.filler.wear.ui.common.WearListColumn
-import com.sza.filler.wear.ui.common.WearScreenScaffold
+import com.sza.filler.wear.ui.common.WEAR_SCREEN_TITLE_TOP_PADDING
+import com.sza.filler.wear.ui.common.WearHeadingBackdrop
+import com.sza.filler.wear.ui.common.WearLocalAppBackground
+import com.sza.filler.wear.ui.common.WearPositionIndicator
 import com.sza.filler.wear.ui.common.findActivity
-import com.sza.filler.wear.ui.common.rememberWearListState
 import com.sza.filler.wear.ui.navigation.WearRoutes
+import com.sza.ui.wear.StandardWearToggleChip
+import com.sza.ui.wear.WEAR_LIST_NO_ANCHOR
+import com.sza.ui.wear.WearListColumn
+import com.sza.ui.wear.WearScreenScaffold
+import com.sza.ui.wear.rememberWearListState
 
 /**
  * Watch interface language selector offering "Follow system" plus all 13 portfolio locales read dynamically
@@ -63,21 +65,27 @@ fun LanguageSettingsScreen(
     WearScreenScaffold(
         contentPadding = PaddingValues(0.dp),
         scrollState = listState,
-        positionIndicator = { PositionIndicator(listState) },
+        positionIndicator = { WearPositionIndicator(listState) },
+        backgroundContent = { WearLocalAppBackground() },
     ) {
         WearListColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
         ) {
             item {
-                Text(
-                    text = groupLabel,
-                    style = MaterialTheme.typography.title2,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    textAlign = TextAlign.Center,
-                )
+                WearHeadingBackdrop(
+                    modifier = Modifier.padding(
+                        top = WEAR_SCREEN_TITLE_TOP_PADDING,
+                        bottom = 8.dp,
+                    ),
+                ) {
+                    Text(
+                        text = groupLabel,
+                        style = MaterialTheme.typography.title2,
+                        color = MaterialTheme.colors.onBackground,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
             item {
                 StandardWearToggleChip(

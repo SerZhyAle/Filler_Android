@@ -2,4 +2,5 @@
 <resources>
     <string name="splash_slogan">दुश्मन नहीं ढूँढ़ पाएगा..</string>
     <string name="background_operation_bar_description">पृष्ठभूमि में कार्य प्रगति पर है</string>
+    <string name="toolbar_more_options">और विकल्प</string>
 </resources>

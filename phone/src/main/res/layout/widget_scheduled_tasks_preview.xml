@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ widget picker preview (FILLER-0234): realistic localized placeholder matching the placed 3x2 widget. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_background"
+    android:paddingStart="@dimen/widget_padding_horizontal"
+    android:paddingEnd="@dimen/widget_padding_horizontal"
+    android:paddingTop="@dimen/widget_padding_vertical"
+    android:paddingBottom="@dimen/widget_padding_vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/widget_header_height_comfortable"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:layout_width="@dimen/widget_brand_icon_size"
+            android:layout_height="@dimen/widget_brand_icon_size"
+            android:layout_marginEnd="@dimen/widget_brand_icon_gap"
+            android:src="@drawable/ic_stat_filler"
+            android:alpha="0.85"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textSize="@dimen/widget_brand_text_size"
+                android:textColor="@color/widget_secondary_text"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_scheduled_preview_active_count"
+                android:textSize="@dimen/item_subtitle_text_size"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false" />
+
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="@dimen/widget_header_height_comfortable"
+            android:layout_height="@dimen/widget_header_height_comfortable"
+            android:layout_marginEnd="@dimen/widget_action_button_gap"
+            android:scaleType="center"
+            android:src="@drawable/widget_ic_run_all"
+            android:importantForAccessibility="no" />
+
+        <ImageView
+            android:layout_width="@dimen/widget_header_height_comfortable"
+            android:layout_height="@dimen/widget_header_height_comfortable"
+            android:scaleType="center"
+            android:src="@drawable/widget_ic_pause"
+            android:importantForAccessibility="no" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/widget_status_margin_top"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:layout_width="@dimen/widget_status_icon_size"
+            android:layout_height="@dimen/widget_status_icon_size"
+            android:layout_marginEnd="@dimen/widget_status_icon_gap"
+            android:src="@drawable/widget_ic_status_ok"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/widget_scheduled_preview_last_status"
+            android:textSize="@dimen/widget_status_text_size"
+            android:textColor="@color/widget_status_ok"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/widget_list_margin_top"
+        android:orientation="vertical"
+        android:background="@drawable/widget_item_background"
+        android:paddingStart="@dimen/widget_item_padding_horizontal"
+        android:paddingEnd="@dimen/widget_item_padding_horizontal"
+        android:paddingTop="@dimen/widget_item_padding_vertical"
+        android:paddingBottom="@dimen/widget_item_padding_vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_scheduled_app_folder"
+            android:textColor="@color/white"
+            android:textSize="@dimen/item_subtitle_text_size"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_tiny"
+            android:text="@string/widget_scheduled_preview_next_run"
+            android:textColor="@color/widget_secondary_text"
+            android:textSize="@dimen/widget_status_text_size"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false" />
+
+    </LinearLayout>
+
+</LinearLayout>

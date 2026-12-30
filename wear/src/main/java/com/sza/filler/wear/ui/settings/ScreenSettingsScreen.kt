@@ -3,7 +3,6 @@ package com.sza.filler.wear.ui.settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import com.sza.filler.wear.ui.icons.Language
@@ -11,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,28 +18,33 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Text
 import com.sza.filler.wear.R
 import com.sza.filler.wear.core.util.WearLanguageCatalog
 import com.sza.filler.wear.data.preferences.WatchPreferencesRepository
 import com.sza.filler.wear.domain.model.WearBackgroundMode
-import com.sza.filler.wear.domain.model.WearColorScheme
-import com.sza.filler.wear.ui.common.StandardWearChip
-import com.sza.filler.wear.ui.common.StandardWearToggleChip
-import com.sza.filler.wear.ui.common.WearListColumn
-import com.sza.filler.wear.ui.common.WearScreenScaffold
+import com.sza.filler.wear.ui.common.WEAR_SCREEN_TITLE_TOP_PADDING
+import com.sza.filler.wear.ui.common.WearHeadingBackdrop
+import com.sza.filler.wear.ui.common.WearLocalAppBackground
+import com.sza.filler.wear.ui.common.WearPositionIndicator
 import com.sza.filler.wear.ui.common.WearSettingsItem
 import com.sza.filler.wear.ui.common.WearSettingsRow
 import com.sza.filler.wear.ui.common.packSettingsRows
-import com.sza.filler.wear.ui.common.rememberWearListState
 import com.sza.filler.wear.ui.navigation.WearRoutes
+import com.sza.ui.wear.StandardWearChip
+import com.sza.ui.wear.StandardWearToggleChip
+import com.sza.ui.wear.WearColorScheme
+import com.sza.ui.wear.WearListColumn
+import com.sza.ui.wear.WearScreenScaffold
+import com.sza.ui.wear.rememberWearListState
 
 // Ported from FastMediaSorter (wear/src/main/java/com/sza/fastmediasorter/wear/ui/settings/ScreenSettingsScreen.kt,
 // S1949, S2093, S2522, S3023, S3362). Deliberate differences:
 // - backed by WatchPreferencesRepository directly without Hilt ViewModel;
 // - omits FastMediaSorter-only media/file grid view modes and phone-photo wallpaper modes;
-// - adds a Language row navigating to LanguageSettingsScreen (Follow system + 13 portfolio locales, FILLER-0088).
+// - adds a Language row navigating to LanguageSettingsScreen (Follow system + 13 portfolio locales, FILLER-0088);
+// - FILLER-0248: adds top battery-bar clearance on screen title, translucent WearHeadingBackdrop behind title and
+//   section captions over branded waves, and contrast-aware WearPositionIndicator.
 
 private val TITLE_BOTTOM_PADDING = 8.dp
 private const val CHIPS_PER_ROW = 1
@@ -114,7 +119,8 @@ fun ScreenSettingsScreen(
     WearScreenScaffold(
         contentPadding = PaddingValues(0.dp),
         scrollState = listState,
-        positionIndicator = { PositionIndicator(listState) },
+        positionIndicator = { WearPositionIndicator(listState) },
+        backgroundContent = { WearLocalAppBackground() },
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             WearListColumn(
@@ -122,14 +128,19 @@ fun ScreenSettingsScreen(
                 state = listState,
             ) {
                 item {
-                    Text(
-                        text = stringResource(R.string.screen_settings_title),
-                        style = MaterialTheme.typography.title2,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = TITLE_BOTTOM_PADDING),
-                        textAlign = TextAlign.Center,
-                    )
+                    WearHeadingBackdrop(
+                        modifier = Modifier.padding(
+                            top = WEAR_SCREEN_TITLE_TOP_PADDING,
+                            bottom = TITLE_BOTTOM_PADDING,
+                        ),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.screen_settings_title),
+                            style = MaterialTheme.typography.title2,
+                            color = MaterialTheme.colors.onBackground,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
                 items(packSettingsRows(keepAwakeItems, CHIPS_PER_ROW)) { row -> WearSettingsRow(row) }
                 item {
@@ -157,14 +168,16 @@ fun ScreenSettingsScreen(
 
 @Composable
 private fun GroupCaption(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.caption1,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 6.dp, bottom = 2.dp),
-        textAlign = TextAlign.Center,
-    )
+    WearHeadingBackdrop(
+        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.caption1.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colors.onBackground,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 @Composable

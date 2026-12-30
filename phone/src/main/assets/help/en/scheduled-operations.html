@@ -23,11 +23,11 @@
 <p class="lead">Scheduled fills run Filler in the background at the times and intervals you configure, even when the app is closed and after a device restart. This screen toggles scheduling, opens the schedule editor, runs or pauses jobs, and inspects run history.</p>
 <h2>In this order</h2>
 <ol class="order">
-<li>Turn on Use scheduled fills <span class="nb"><a class="ref" href="#master">1</a>.</span> On Android 13 and later, tap Allow notifications <a class="ref" href="#notifications">2</a> if visible so background runs can show status notifications.</li>
-<li>Tap Add <a class="ref" href="#add">3</a> to open the modal Schedule editor <a class="ref" href="#editor">9</a> and pick the folder, start time, repeat interval, reserve, and silent mode.</li>
-<li>Check your saved card in the schedule list <span class="nb"><a class="ref" href="#schedules">8</a>.</span> Use its switch to enable or disable that single schedule, or tap Run now to test it immediately.</li>
-<li>Open the card History or the top History panel <a class="ref" href="#log">6</a> to review recorded outcomes and technical details <span class="nb"><a class="ref" href="#run-history">10</a>.</span></li>
-<li>Use Pause all <a class="ref" href="#pause-all">5</a> to temporarily hold all schedules, or Run all now <a class="ref" href="#run-all">4</a> to run every enabled schedule once right away.</li>
+<li>Turn on Use scheduled fills. On Android 13 and later, tap Allow notifications if visible so background runs can show status notifications.</li>
+<li>Tap Add to open the modal Schedule editor and pick the folder, start time, repeat interval, reserve, and silent mode.</li>
+<li>Check your saved card in the schedule list. Use its switch to enable or disable that single schedule, or tap Run now to test it immediately.</li>
+<li>Open the card History or the top History panel to review recorded outcomes and technical details.</li>
+<li>Use Pause all to temporarily hold all schedules, or Run all now to run every enabled schedule once right away.</li>
 </ol>
 <h2>The elements</h2>
 <div class="elements">
@@ -48,7 +48,7 @@
 <details class="el" id="add">
 <summary><span class="mk">3</span><span><span class="name"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add</span><span class="one">Opens the modal Schedule editor to create a new scheduled fill.</span></span></summary>
 <div class="full">
-<p>Creates a new background fill schedule for a known volume or a folder picked through SAF. See <a href="#editor">Schedule editor</a> below for every field in the modal form.</p>
+<p>Creates a new background fill schedule for a known folder or one chosen in Android's system folder picker. See <a href="#editor">Schedule editor</a> below for every field in the form.</p>
 </div>
 </details>
 <details class="el" id="run-all">
@@ -88,14 +88,14 @@
 <details class="el" id="editor">
 <summary><span class="mk">9</span><span><span class="name">Schedule editor</span><span class="one">Modal dialog for folder, HH:MM start time, interval, reserve, and silent mode.</span></span></summary>
 <div class="full">
-<p>Pick a known storage folder from the dropdown or choose Local Folder to grant a new folder via SAF. Set the starting time with HH:MM fields or the time picker, and set the repeat interval in hours and minutes (enforcing the 15-minute WorkManager floor) while watching the live Next run preview update automatically. Choose a per-schedule reserve on the 7-stop slider, optionally turn on Suppress notifications, and tap Save operation to verify writability and confirm.</p>
+<p>Pick a known storage folder from the list or tap Choose a folder.. to select a local folder in Android's system folder picker and grant write access. Set the starting time with HH:MM fields or the time picker, and set the repeat interval in hours and minutes (minimum 15 minutes) while watching the live Next run preview update automatically. Set the space kept free for the system on the reserve slider (from 10 MB up to the default of about 1.1 GB, separate from fill amounts), optionally turn on Suppress notifications, and tap Save to verify writability and confirm.</p>
 <p>A new schedule opens with the folder picked on the Filler screen already selected. When no folder is picked there, or it cannot be written now, the app folder is selected instead.</p>
 </div>
 </details>
 <details class="el" id="run-history">
 <summary><span class="mk">10</span><span><span class="name">Run history and details</span><span class="one">Per-card run log, Last run status dialog, and Details drill-down.</span></span></summary>
 <div class="full">
-<p>Tapping History on a card opens that schedule's recorded runs (OK, Skipped, or Failed). Tapping a warning or error badge on a card opens Last run explaining why the latest run was skipped or failed, with a shortcut to full history. Entries with delay notes or technical error text offer a Details button.</p>
+<p>Tapping History on a card opens that schedule's recorded runs (OK, Skipped, Stopped, or Failed). Tapping a warning or error badge on a card opens Last run explaining why the latest run was skipped or failed, with a shortcut to full history. Entries with delay notes or technical error text offer a Details button.</p>
 </div>
 </details>
 <details class="el" id="widget">

@@ -24,11 +24,11 @@
 <p class="lead">Preenchimentos programados executam o Filler em segundo plano nos horários e intervalos configurados, mesmo com o aplicativo fechado e após reiniciar o aparelho. Esta tela ativa os agendamentos, abre o editor, executa ou pausa tarefas e consulta o histórico.</p>
 <h2>Nesta ordem</h2>
 <ol class="order">
-<li>Ative Usar preenchimentos programados <span class="nb"><a class="ref" href="#master">1</a>.</span> No Android 13 ou mais recente, toque em Permitir notificações <a class="ref" href="#notifications">2</a> se estiver visível para que as execuções em segundo plano exibam notificações de status.</li>
-<li>Toque em Adicionar <a class="ref" href="#add">3</a> para abrir o Editor de agendamento modal <a class="ref" href="#editor">9</a> e escolher pasta, horário de início, intervalo de repetição, reserva e modo silencioso.</li>
-<li>Confira seu cartão salvo na lista de agendamentos <span class="nb"><a class="ref" href="#schedules">8</a>.</span> Use a chave do cartão para ativar ou desativar esse agendamento específico, ou toque em Executar agora para testá-lo imediatamente.</li>
-<li>Abra o Histórico do cartão ou o painel superior Histórico <a class="ref" href="#log">6</a> para revisar os resultados gravados e os detalhes técnicos <span class="nb"><a class="ref" href="#run-history">10</a>.</span></li>
-<li>Use Pausar tudo <a class="ref" href="#pause-all">5</a> para suspender temporariamente todos os agendamentos, ou Executar tudo agora <a class="ref" href="#run-all">4</a> para rodar uma vez cada agendamento ativado imediatamente.</li>
+<li>Ative Usar preenchimentos programados. No Android 13 ou mais recente, toque em Permitir notificações se estiver visível para que as execuções em segundo plano exibam notificações de status.</li>
+<li>Toque em Adicionar para abrir o Editor de agendamento modal e escolher pasta, horário de início, intervalo de repetição, reserva e modo silencioso.</li>
+<li>Confira seu cartão salvo na lista de agendamentos. Use a chave do cartão para ativar ou desativar esse agendamento específico, ou toque em Executar agora para testá-lo imediatamente.</li>
+<li>Abra o Histórico do cartão ou o painel superior Histórico para revisar os resultados gravados e os detalhes técnicos.</li>
+<li>Use Pausar tudo para suspender temporariamente todos os agendamentos, ou Executar tudo agora para rodar uma vez cada agendamento ativado imediatamente.</li>
 </ol>
 <h2>Os elementos</h2>
 <div class="elements">
@@ -49,7 +49,7 @@
 <details class="el" id="add">
 <summary><span class="mk">3</span><span><span class="name"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Adicionar</span><span class="one">Abre o editor modal de agendamento para criar um novo preenchimento programado.</span></span></summary>
 <div class="full">
-<p>Cria um novo agendamento de preenchimento em segundo plano para um volume conhecido ou pasta concedida via SAF. Veja <a href="#editor">Editor de agendamento</a> abaixo para cada campo do formulário modal.</p>
+<p>Cria um novo agendamento de preenchimento em segundo plano para uma pasta conhecida ou uma escolhida no seletor de pastas do sistema Android. Consulte <a href="#editor">Editor de agendamento</a> abaixo para ver cada campo do formulário.</p>
 </div>
 </details>
 <details class="el" id="run-all">
@@ -89,14 +89,14 @@
 <details class="el" id="editor">
 <summary><span class="mk">9</span><span><span class="name">Editor de agendamento</span><span class="one">Caixa modal para pasta, horário inicial HH:MM, intervalo, reserva e modo silencioso.</span></span></summary>
 <div class="full">
-<p>Escolha uma pasta conhecida no menu suspenso ou Pasta local para conceder uma nova pasta via SAF. Defina o horário inicial pelos campos HH:MM ou pelo seletor de horário, e ajuste o intervalo de repetição em horas e minutos (respeitando o mínimo de 15 minutos do WorkManager) enquanto acompanha a prévia ao vivo Próxima execução atualizar automaticamente. Escolha uma reserva por agendamento no controle de 7 paradas, ative se quiser Suprimir notificações e toque em Salvar operação para verificar a gravação e confirmar.</p>
+<p>Escolha uma pasta de armazenamento conhecida na lista ou toque em Escolher uma pasta.. para selecionar uma pasta local no seletor de pastas do sistema Android e conceder acesso de gravação. Defina a hora de início com os campos HH:MM ou o seletor de horário e defina o intervalo de repetição em horas e minutos (mínimo de 15 minutos) acompanhando a prévia Próxima execução. Defina o espaço mantido livre para o sistema no controle deslizante de reserva (de 10 MB até o padrão de cerca de 1,1 GB, separado dos valores de preenchimento), ative opcionalmente Suprimir notificações e toque em Salvar para verificar a gravação e confirmar.</p>
 <p>Um agendamento novo abre com a pasta escolhida na tela do Filler já selecionada. Se nenhuma pasta estiver escolhida lá, ou se não for possível gravar nela agora, a pasta do aplicativo é selecionada.</p>
 </div>
 </details>
 <details class="el" id="run-history">
 <summary><span class="mk">10</span><span><span class="name">Histórico de execuções e detalhes</span><span class="one">Registro de execuções por cartão, janela Última execução e detalhamento Detalhes.</span></span></summary>
 <div class="full">
-<p>Tocar em Histórico num cartão abre as execuções gravadas daquele agendamento (OK, Ignorado ou Falhou). Tocar num selo de aviso ou erro em um cartão abre Última execução explicando por que a última execução foi ignorada ou falhou, com atalho para o histórico completo. Entradas com notas de atraso ou texto técnico de erro oferecem um botão Detalhes.</p>
+<p>Tocar em Histórico num cartão abre as execuções gravadas daquele agendamento (OK, Ignorado, Parado ou Falhou). Tocar num selo de aviso ou erro em um cartão abre Última execução explicando por que a última execução foi ignorada ou falhou, com atalho para o histórico completo. Entradas com notas de atraso ou texto técnico de erro oferecem um botão Detalhes.</p>
 </div>
 </details>
 <details class="el" id="widget">

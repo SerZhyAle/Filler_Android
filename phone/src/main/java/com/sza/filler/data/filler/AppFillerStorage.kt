@@ -24,6 +24,8 @@ import kotlin.random.Random
 // - the location is "filler://app-downloads" and the session directory prefix ".filler-" instead of the
 //   source's "fms-filler://app-downloads" and ".fms-filler-": this product is not FastMediaSorter, and the
 //   directory name is what a user sees on the volume. Both are read only by this app.
+// - writtenBytes sums recorded session-owned file lengths on disk so resumed runs honor their original cap and
+//   report accurate progress and totals (FILLER-0225).
 
 /** Uses the app-owned Downloads directory without requiring a document-tree grant. */
 class AppFillerStorage(
@@ -41,7 +43,12 @@ class AppFillerStorage(
     suspend fun place(): FillerPlace? = withContext(Dispatchers.IO) {
         val directory = root() ?: return@withContext null
         val volume = volumes.listVolumes().firstOrNull { it.isPrimary && it.isMounted }
-        FillerPlace(target(), volume?.displayName?.ifEmpty { PRIMARY } ?: PRIMARY, directory.absolutePath)
+        FillerPlace(
+            target = target(),
+            volumeName = volume?.displayName?.ifEmpty { PRIMARY } ?: PRIMARY,
+            folderName = directory.absolutePath,
+            isAppFolder = true,
+        )
     }
 
     suspend fun validate(target: FillerTarget): Boolean = withContext(Dispatchers.IO) {
@@ -54,6 +61,16 @@ class AppFillerStorage(
         if (!validate(target)) return@withContext null
         try {
             root()?.let { StatFs(it.path).availableBytes }
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    /** Capacity of the volume that holds the app folder, for the storage bar of the main screen (FILLER-0114). */
+    suspend fun totalBytes(target: FillerTarget): Long? = withContext(Dispatchers.IO) {
+        if (!validate(target)) return@withContext null
+        try {
+            root()?.let { StatFs(it.path).totalBytes }
         } catch (_: IllegalArgumentException) {
             null
         }
@@ -120,6 +137,33 @@ class AppFillerStorage(
             false
         } catch (_: IllegalArgumentException) {
             false
+        }
+    }
+
+    /** Bytes already written by [session]'s recorded files on disk; 0 when none are present or measurable (FILLER-0225). */
+    suspend fun writtenBytes(session: FillerSession): Long = withContext(Dispatchers.IO) {
+        if (!validate(session.target)) return@withContext 0L
+        try {
+            val parent = root() ?: return@withContext 0L
+            val directory = sessionDirectory(parent, session)
+            val entry = journal.entryOrNull(session) ?: return@withContext 0L
+            if (entry.directory != null && entry.directory != directory.absolutePath) return@withContext 0L
+            if (directory.exists() && directory.canonicalFile != directory.absoluteFile) return@withContext 0L
+            var total = 0L
+            for (id in entry.files) {
+                val uri = Uri.parse(id)
+                val file = uri.path?.let(::File)
+                if (uri.scheme == "file" && file != null && isOwnedFile(file, directory) && file.isFile) {
+                    total += file.length().coerceAtLeast(0L)
+                }
+            }
+            total
+        } catch (_: IOException) {
+            0L
+        } catch (_: SecurityException) {
+            0L
+        } catch (_: IllegalArgumentException) {
+            0L
         }
     }
 

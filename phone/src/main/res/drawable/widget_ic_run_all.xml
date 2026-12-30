@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ICON-SET glyph feature.quick-launch (playlist_play) for the home-screen widget Run All action: distinct from
+     action.run (widget_ic_run, used for Resume All) with a fixed white fill and no theme attribute, because the
+     launcher inflates RemoteViews without the app theme (FILLER-0232). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M19,9H2v2h17V9zm0,-4H2v2h17V5zM2,15h13v-2H2v2zm15,-2v6l5,-3 -5,-3z" />
+</vector>

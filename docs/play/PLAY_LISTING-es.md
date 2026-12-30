@@ -33,6 +33,10 @@ Guarda una programación y Filler llenará una carpeta a la hora de inicio y con
 Cualquier dispositivo, y el reloj
 Filler funciona con pantalla táctil, teclado, mouse y D-pad, en orientación vertical y horizontal, en teléfonos, tablets y otros dispositivos Android, y en relojes Wear OS.
 
+En relojes Wear OS, el mosaico de Filler muestra el espacio libre, la reserva objetivo y el estado actual de ejecución o limpieza, y abre Filler con un toque.
+
+Una complicación de esfera para Wear OS muestra el espacio libre del reloj (como texto corto o arco) y abre Filler al tocarla.
+
 Privacidad
 Filler no tiene acceso a internet: sin cuenta, sin analíticas, sin publicidad, sin rastreo. Nada sale de tu dispositivo.
 
@@ -40,4 +44,4 @@ La interfaz de la app para Android está en 13 idiomas.
 
 ## What's new
 
-Las programaciones tienen ahora hora de inicio, intervalo de repetición y reserva propia; un widget redimensionable las muestra con «Ejecutar todo» y «Pausar todo». Nuevos Ajustes: idioma, tema de color, «Mantener pantalla encendida», registros de diagnóstico e Información. La ayuda se abre sin conexión con un resumen de atajos de teclado. La app del reloj está rehecha con temas de color, ajustes y mosaico de Filler, abre Filler en el teléfono y muestra su icono al iniciarse.
+Funciona desde Android 7.0. Pantalla principal, opciones de llenado, programaciones y widget más claros. Un llenado interrumpido aparece arriba con su tamaño; borrar el historial pide confirmación. Al reanudar se conservan el límite de cantidad y la reserva. La limpieza termina aunque se haya borrado la carpeta elegida. Mejor diseño con letra grande e idiomas de derecha a izquierda. Reloj: pantalla y tarjeta más claras, recuperación y más contraste.

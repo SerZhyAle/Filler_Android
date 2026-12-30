@@ -1,10 +1,12 @@
-import com.sza.filler.buildlogic.ReleaseSigning
-import com.sza.filler.buildlogic.VersionStamp
+import com.sza.build.conventions.CodeRule
+import com.sza.build.conventions.PackageFamilyRule
+import com.sza.build.conventions.SigningLookupSpec
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.sza.android.conventions)
 }
 
 // Frozen anchor (owner, 2026-11-13; S0013 answer B, S0007): the watch app installs under the SAME application
@@ -12,23 +14,34 @@ plugins {
 // stay identical to `:phone`'s `publishedApplicationId`. Never a suffix, never a rename once a package ships.
 val publishedApplicationId = "com.sza.filler"
 
-// PACKAGE-VERSIONING, Android profile. The same rules as `:phone`, in the watch family's band (6..9, a 15
-// minute slot, registered in the rule 3 table since 0.8): a pinned pair (both properties or neither) wins over
-// the clock (rule 5), and an invocation that pins nothing stamps itself from the one clock reading the root
-// build took (rule 6). The versionName is byte-identical to the phone's for one instant (rule 1).
-val pinnedStamp = VersionStamp.fromPin(
-    providers.gradleProperty("filler.versionName").orNull,
-    providers.gradleProperty("filler.versionCode").orNull,
-    VersionStamp.Family.WATCH,
-)
-val stamp = pinnedStamp
-    ?: VersionStamp.fromInstant(rootProject.extra["filler.buildInstant"] as String, VersionStamp.Family.WATCH)
+// PACKAGE-VERSIONING, Android profile, via com.sza.build:android-conventions (FILLER-0261).
+// Same configuration as `:phone` so combined debug builds share one clock reading (rule 6);
+// this module renders the instant in the watch band (6..9, 15-minute slot).
+androidConventions {
+    family("phone", CodeRule.TEN_MIN)
+    family("wear", CodeRule.FIFTEEN_MIN)
+    pinVersionNameProperty = "filler.versionName"
+    pinVersionCodeProperty = "filler.versionCode"
+    stableVersionProperty = "filler.stableVersion"
+    sentinelInstant = "2611090000"
+    clockExtraKey = "filler.buildClockReading"
+    signingLookup = SigningLookupSpec(
+        fileEnvVar = "FILLER_KEYSTORE_PROPERTIES",
+        rootFileName = "keystore.properties",
+        uploadPrefix = "",
+        allowRootFallback = true,
+    )
+    refuseUnsignedRelease = true
+    requirePinnedVersion = true
+}
 
-logger.lifecycle("[filler] :wear ${stamp.name} (${stamp.code})")
+val wearFamily = PackageFamilyRule("wear", CodeRule.FIFTEEN_MIN)
+val stamp = androidConventions.resolveVersion(project, wearFamily)
+logger.lifecycle("[filler] :wear ${stamp.name} (${stamp.code}) from ${stamp.source.name.lowercase()}")
 
-// S0023 G2: signed exactly as `:phone` is - the same upload key from the same properties file - because the two
-// apps share one application id and Play serves both under one app signing key (buildSrc ReleaseSigning).
-val uploadKey = ReleaseSigning.load(providers.environmentVariable(ReleaseSigning.ENV).orNull, rootDir)
+val releaseKeys = androidConventions.resolveReleaseSigning(project)
+androidConventions.signingResolvedOverride = { releaseKeys != null }
+val uploadKey = releaseKeys?.appSigning
 
 android {
     // The code namespace differs from the phone's: both modules generate an R class and must not collide.
@@ -62,8 +75,10 @@ android {
             versionNameSuffix = "-DEBUG"
         }
         getByName("release") {
-            // S0023 G7, the R8 decision: unminified, as `:phone`, until a pre-flight proves a minified release variant.
-            isMinifyEnabled = false
+            // FILLER-0131 (Play code-optimization requirement, supersedes S0023 G7): R8, as `:phone`.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (uploadKey != null) signingConfig = signingConfigs.getByName("upload")
         }
     }
@@ -97,6 +112,9 @@ dependencies {
     // and the estimator are consumed from here by `:phone` and `:wear` alike, never copied. The watch storage
     // adapter, the run host and the Compose for Wear OS screens over it are this module's own (S0019, FILLER-0088).
     implementation(project(":filler-core"))
+    implementation(libs.sza.core.diagnostics)
+    implementation(libs.sza.wear.kit.core)
+    implementation(libs.sza.wear.kit.backdrop)
 
     val wearComposeBom = platform(libs.androidx.compose.bom)
     implementation(wearComposeBom)
@@ -120,6 +138,7 @@ dependencies {
     implementation(libs.androidx.wear.input)
     implementation(libs.androidx.wear.ongoing)
     implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.watchface.complications.data.source.ktx)
     implementation(libs.androidx.protolayout)
     implementation(libs.androidx.protolayout.material)
     implementation(libs.androidx.protolayout.expression)
@@ -133,24 +152,4 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
-}
-
-gradle.taskGraph.whenReady {
-    val releaseTasks = allTasks.filter {
-        it.path.startsWith(":wear:") && it.name in setOf("assembleRelease", "bundleRelease", "packageRelease")
-    }
-    // A release package carries the version of the release it ships (PACKAGE-VERSIONING rule 5; the release
-    // is pinned to its tag), never a clock reading of whoever ran Gradle.
-    if (releaseTasks.isNotEmpty() && pinnedStamp == null) {
-        throw GradleException(
-            "Release packaging is refused: no version is pinned. Pass both '-Pfiller.versionName=..' and " +
-                "'-Pfiller.versionCode=..' (the release orchestrator does); :wear:assembleDebug needs no pin.",
-        )
-    }
-    if (releaseTasks.isNotEmpty() && uploadKey == null) {
-        logger.warn(
-            "[filler] :wear release package is UNSIGNED: no upload key (set ${ReleaseSigning.ENV} to the " +
-                "keystore.properties written by tools/release/new-release-keys.ps1).",
-        )
-    }
 }

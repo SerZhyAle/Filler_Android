@@ -9,7 +9,7 @@
     <string name="settings_keep_awake">إبقاء الشاشة قيد التشغيل</string>
     <string name="settings_keep_awake_subtitle">يبقي الشاشة قيد التشغيل أثناء فتح التطبيق، ما لم يكن موفر البطارية نشطاً.</string>
     <string name="settings_notifications">الإشعارات</string>
-    <string name="settings_notifications_subtitle">تُستخدم لإظهار التقدم أثناء تشغيل التعبئة المجدولة في الخلفية.</string>
+    <string name="settings_notifications_subtitle">تُستخدم لإظهار التقدم أثناء تشغيل الملء المجدول في الخلفية.</string>
     <string name="settings_notifications_allowed">مسموح بها</string>
     <string name="settings_notifications_off">متوقفة</string>
     <string name="settings_logs">سجلات التشخيص</string>

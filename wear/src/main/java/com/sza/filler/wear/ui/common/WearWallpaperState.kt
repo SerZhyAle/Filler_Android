@@ -1,7 +1,7 @@
 package com.sza.filler.wear.ui.common
 
 import androidx.compose.runtime.compositionLocalOf
-import com.sza.filler.wear.domain.model.WearAnimationPalette
+import com.sza.ui.wear.backdrop.WearAnimationPalette
 import com.sza.filler.wear.domain.model.WearBackground
 
 // Ported from FastMediaSorter (wear/src/main/java/com/sza/fastmediasorter/wear/ui/common/WearWallpaperState.kt,

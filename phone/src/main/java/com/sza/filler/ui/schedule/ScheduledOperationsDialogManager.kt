@@ -13,6 +13,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sza.filler.R
 import com.sza.filler.data.schedule.FillSchedule
 import com.sza.filler.domain.filler.FILLER_RESERVE_BYTES
+import com.sza.filler.ui.common.scheduleConfirmMessage
+import com.sza.filler.ui.common.scheduleConfirmSummary
 import com.sza.filler.util.showBoundToHost
 import kotlinx.coroutines.launch
 
@@ -90,7 +92,8 @@ class ScheduledOperationsDialogManager(
 
     /**
      * S4522: a fill schedule is saved only for storage the filler can write now, and only after confirmation
-     * naming the folder, volume, and kept-free reserve (with lowered-reserve warning when below 1 GiB).
+     * naming the folder, volume, kept-free reserve, start time, repeat interval, and active charging/battery
+     * guards (with lowered-reserve warning when below 1 GiB; FILLER-0267).
      */
     private fun confirmFill(draft: FillScheduleDraft) {
         host.lifecycleScope.launch {
@@ -100,11 +103,18 @@ class ScheduledOperationsDialogManager(
                 return@launch
             }
             val reserveText = Formatter.formatShortFileSize(host, draft.reserveBytes)
-            val baseMessage = host.getString(
-                R.string.scheduled_ops_fill_confirm_message,
+            val baseMessage = host.scheduleConfirmMessage(
                 place.folderName,
                 place.volumeName,
                 reserveText,
+            )
+            val scheduleSummary = host.scheduleConfirmSummary(
+                draft.startTimeHour,
+                draft.startTimeMinute,
+                draft.intervalHours,
+                draft.intervalMinutes,
+                draft.onlyWhileCharging,
+                draft.skipOnLowBattery,
             )
             val loweredNote = if (draft.reserveBytes < FILLER_RESERVE_BYTES) {
                 host.getString(
@@ -117,13 +127,13 @@ class ScheduledOperationsDialogManager(
             // help-surface: ScheduleConfirmDialog
             MaterialAlertDialogBuilder(host)
                 .setTitle(R.string.scheduled_ops_fill_confirm_title)
-                .setMessage(listOfNotNull(baseMessage, loweredNote).joinToString("\n\n"))
-                .setPositiveButton(R.string.scheduled_ops_save) { _, _ ->
+                .setMessage(listOfNotNull(baseMessage, scheduleSummary, loweredNote).joinToString("\n\n"))
+                .setPositiveButton(R.string.save) { _, _ ->
                     viewModel.saveSchedule(draft, place)
                     currentDialog?.dismiss()
                     onSaved()
                 }
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(R.string.cancel, null)
                 .showBoundToHost(host)
         }
     }

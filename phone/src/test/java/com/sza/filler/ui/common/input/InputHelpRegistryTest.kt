@@ -39,6 +39,15 @@ class InputHelpRegistryTest {
         }
     }
 
+    @Test
+    fun `mouse section uses plain Side Back label instead of technical XButton1`() {
+        for (surface in UiSurface.entries) {
+            val keys = InputHelpRegistry.get(surface).flatMap { section -> section.entries.map { it.keys } }
+            assertFalse("Technical label XButton1 must not appear in $surface", keys.contains("XButton1"))
+            assertTrue("Expected plain Side Back label in $surface", keys.contains("Side Back"))
+        }
+    }
+
     private fun assertEqualsOrUnique(surface: UiSurface, titleRes: Int, keys: List<String>) {
         assertTrue(
             "Duplicate key label in section $titleRes of $surface: $keys",

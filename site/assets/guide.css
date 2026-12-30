@@ -1,0 +1,77 @@
+/* Page layer of the on-site guide/help pages (FILLER-0213, derived from phone/src/main/assets/help/help.css).
+   Linked after the byte-identical family kit (sza-kit.css) and common.css; never @import sza-kit.css here.
+   The page spans the viewport less the kit's gutter (PAGE-STYLE section 1, section 5 "Width"); only running prose
+   inside disclosure bodies is capped at 78ch (matching landing.css and policy.css). */
+.guide { padding-block: .6rem 2rem; overflow-wrap: anywhere; }
+
+/* ---------- breadcrumb row ---------- */
+.help-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin-block: .4rem .6rem;
+  font-size: .85rem; color: var(--muted); }
+.help-crumbs a { color: var(--muted); display: inline-flex; align-items: center; min-height: var(--ui-target); }
+.help-crumbs a:hover { color: var(--text); }
+.help-crumbs .sep { opacity: .5; }
+
+/* ---------- heading block ---------- */
+.guide h2 { font-size: 1.25rem; margin-block: 1.8rem .8rem; }
+.guide .hero { padding-block: .4rem 0; text-align: start; }
+.guide .hero h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0; }
+.guide .title-line { display: flex; align-items: center; gap: .7rem; }
+.guide .product-mark { flex: none; }
+.guide .hero + h2 { margin-block-start: .9rem; }
+.guide .lead { color: var(--text-2); font-size: 1rem; margin-block: 0 .6rem; }
+.guide .subjects { padding-inline-start: 1.3rem; color: var(--text-2); }
+.guide .subjects li { margin: .4rem 0; }
+
+/* No page shows a labeled screenshot, so reference numbers point at nothing on screen: entries are found by name,
+   and only the step numbers of "In this order" are numbered (matching phone/src/main/assets/help/help.css). */
+.guide .order .ref, .guide .elements .mk { display: none; }
+
+/* ---------- "In this order" ---------- */
+.order { counter-reset: step; display: grid; gap: .55rem; list-style: none; }
+.order li { counter-increment: step; position: relative; padding-inline-start: 2.3rem; color: var(--text-2); }
+.order li::before { content: counter(step); position: absolute; inset-inline-start: 0; top: .05rem;
+  width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--acc);
+  font-family: var(--font-heading); font-weight: 800; font-size: .78rem; }
+:where(html[data-theme="light"]) .order li::before { color: var(--acc-strong); }
+.nb { white-space: nowrap; }
+
+/* ---------- element disclosures ---------- */
+.elements { display: grid; gap: .6rem; }
+.elements h3 { font-size: 1.02rem; margin-block: 1rem .2rem; color: var(--text); }
+details.el { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  border-inline-start: 3px solid var(--gold); padding: 0 1.1rem; scroll-margin-top: 80px;
+  transition: border-color .2s, background .2s; }
+details.el:hover, details.el.on { border-color: var(--border-hover); background: var(--card-hover); border-inline-start-color: var(--acc); }
+details.el:target { border-color: var(--gold); border-inline-start-color: var(--gold); }
+details.el > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .8rem;
+  padding: .8rem 0; min-height: var(--ui-target); color: var(--text); }
+details.el > summary::-webkit-details-marker { display: none; }
+details.el > summary::after { content: ""; width: 18px; height: 18px; margin-inline-start: auto; flex: none; background: var(--muted);
+  transition: transform .2s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z'/%3E%3C/svg%3E") center/contain no-repeat; }
+details.el[open] > summary::after { transform: rotate(180deg); }
+details.el .name { font-family: var(--font-heading); font-weight: 700; display: inline-flex; align-items: center; gap: .4rem; }
+details.el .glyph { width: 1.05em; height: 1.05em; fill: currentColor; flex: none; }
+details.el .one { display: block; color: var(--muted); font-size: .88rem; }
+details.el .full { padding-block: .2rem 1rem; color: var(--text-2); }
+details.el .full > * + * { margin-block-start: .7rem; }
+details.el .full p, details.el .full li { max-width: 78ch; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; font-size: .9rem; }
+.facts dt { color: var(--muted); font-family: var(--font-heading); font-weight: 700; font-size: .72rem;
+  text-transform: uppercase; letter-spacing: .1em; padding-block-start: .2rem; }
+.facts dd { color: var(--text-2); }
+@media (max-width: 520px) { .facts { grid-template-columns: 1fr; } .facts dd { margin-block-end: .4rem; } }
+
+/* ---------- related cards ---------- */
+.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .6rem; list-style: none; }
+.related a { display: block; padding: .75rem .95rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--card); color: var(--text); min-height: var(--ui-target); }
+.related a:hover { border-color: var(--border-hover); background: var(--card-hover); }
+.related b { font-family: var(--font-heading); display: block; }
+.related span { display: block; color: var(--muted); font-size: .84rem; margin-block-start: .2rem; }
+
+@media print {
+  details.el > summary::after { display: none; }
+}

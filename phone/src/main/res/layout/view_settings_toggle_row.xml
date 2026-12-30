@@ -5,7 +5,7 @@
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/str_switch"
-        android:layout_width="wrap_content"
+        android:layout_width="@dimen/settings_leading_slot_width"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:layout_marginEnd="@dimen/settings_switch_margin_end"

@@ -13,3 +13,6 @@ a.brand:hover{color:var(--text)}
 .locale-row a{display:inline-flex;align-items:center;justify-content:center;min-width:var(--ui-target);min-height:var(--ui-target);color:var(--muted)}
 .locale-row a:hover{color:var(--text)}
 .locale-row a[aria-current="page"]{color:var(--text);text-decoration:underline}
+/* Phone width (FILLER-0211): one swipeable row instead of two wrapped ones, so the content starts higher; the links keep
+   the full target size. */
+@media(max-width:480px){.locale-row{flex-wrap:nowrap;overflow-x:auto;margin:0}.locale-row a{flex:none}}

@@ -24,11 +24,11 @@
 <p class="lead">Filler remplit l'espace libre d'un support de stockage local avec des fichiers temporaires puis supprime chacun des fichiers écrits, en laissant vos propres fichiers intacts. Cet écran lance des remplissages manuels à la demande, reprend les exécutions interrompues et ouvre Planifications et Paramètres.</p>
 <h2>Dans cet ordre</h2>
 <ol class="order">
-<li>Vérifiez la destination choisie <a class="ref" href="#place">1</a> ou touchez Choisir un dossier <a class="ref" href="#choose-folder">2</a> pour accorder l'accès au stockage interne ou à une carte mémoire via le sélecteur de dossiers Android.</li>
-<li>Lisez l'espace libre mesuré <a class="ref" href="#free-space">3</a> et ajustez le curseur de réserve à 7 crans <a class="ref" href="#reserve">4</a> si vous voulez laisser moins de 1 GiB libre (jusqu'au minimum de 10 MiB).</li>
-<li>Touchez Démarrer le remplissage <a class="ref" href="#start">5</a> et confirmez la boîte de résumé <span class="nb"><a class="ref" href="#confirmation">6</a>.</span></li>
-<li>Gardez l'application ouverte <a class="ref" href="#keep-open">8</a> pendant l'écriture des octets <a class="ref" href="#progress">7</a>, ou touchez Arrêter et supprimer les fichiers <a class="ref" href="#stop">9</a> pour interrompre et nettoyer immédiatement.</li>
-<li>Si un précédent remplissage s'est arrêté avant la fin, utilisez Remplir le reste <a class="ref" href="#resume">10</a> ou Supprimer les fichiers restants <span class="nb"><a class="ref" href="#cleanup">11</a>.</span></li>
+<li>Vérifiez la destination choisie ou touchez Choisir un dossier pour accorder l'accès au stockage interne ou à une carte mémoire via le sélecteur de dossiers Android.</li>
+<li>Consultez l'espace libre mesuré et ajustez le curseur de réserve si vous souhaitez laisser moins de 1 Go par défaut (environ 1,1 Go) libre, jusqu'à 10 Mo.</li>
+<li>Touchez Démarrer le remplissage et confirmez la boîte de résumé.</li>
+<li>Gardez l'application ouverte pendant l'écriture des octets, ou touchez Arrêter et supprimer les fichiers pour interrompre et nettoyer immédiatement.</li>
+<li>Si un précédent remplissage s'est arrêté avant la fin, utilisez Remplir le reste ou Supprimer les fichiers restants.</li>
 </ol>
 <h2>Les éléments</h2>
 <div class="elements">
@@ -41,9 +41,9 @@
 </div>
 </details>
 <details class="el" id="choose-folder">
-<summary><span class="mk">2</span><span><span class="name">Choisir un dossier</span><span class="one">Accorde un accès SAF à un dossier sur le stockage interne ou une carte mémoire.</span></span></summary>
+<summary><span class="mk">2</span><span><span class="name">Choisir un dossier</span><span class="one">Ouvre le sélecteur de dossiers système d'Android pour le stockage interne ou une carte mémoire.</span></span></summary>
 <div class="full">
-<p>Ouvre le sélecteur de dossiers Android pour accorder un droit d'écriture sur un dossier local précis via Storage Access Framework (SAF). Les fournisseurs distants ou cloud sont refusés car Filler écrit uniquement sur le stockage local de l'appareil. Désactivé pendant un remplissage.</p>
+<p>Ouvre le sélecteur de dossiers système d'Android afin de choisir un dossier local et d'autoriser Filler à y écrire. Les fournisseurs distants ou cloud sont rejetés car Filler écrit uniquement sur le stockage local de l'appareil. Désactivé pendant un remplissage.</p>
 </div>
 </details>
 <details class="el" id="use-app-folder">
@@ -56,12 +56,19 @@
 <summary><span class="mk">3</span><span><span class="name">Espace libre</span><span class="one">Affiche l'espace libre actuellement mesuré sur le stockage cible.</span></span></summary>
 <div class="full">
 <p>Filler mesure l'espace disponible sur le volume sélectionné avant de démarrer. Les fichiers temporaires sont écrits dans cet espace libre moins la réserve conservée pour le système.</p>
+<p>Sous cette ligne, une barre fine montre la capacité du stockage : la part déjà utilisée, la part que l'exécution va écrire et la part laissée libre pour le système, suivies des tailles totale, utilisée, à remplir et laissée libre. La barre suit le curseur de réserve et reste masquée tant que l'espace libre ne peut pas être mesuré.</p>
 </div>
 </details>
 <details class="el" id="reserve">
-<summary><span class="mk">4</span><span><span class="name">Espace réservé au système</span><span class="one">Curseur à 7 crans de 10 MiB jusqu'à la réserve par défaut de 1 GiB.</span></span></summary>
+<summary><span class="mk">4</span><span><span class="name">Espace réservé au système</span><span class="one">Curseur de 10 Mo jusqu'à la réserve par défaut de 1 Go (environ 1,1 Go).</span></span></summary>
 <div class="full">
-<p>Le curseur propose 7 paliers fixes (10 MiB, 50 MiB, 100 MiB, 250 MiB, 500 MiB, 750 MiB et 1 GiB). Le dernier cran (1 GiB) est la réserve sûre habituelle pour le prochain lancement. Le baisser remplit plus près de la capacité mais laisse moins de marge au système pendant l'écriture ; le choix s'applique uniquement au prochain lancement manuel. Masqué pendant une exécution active.</p>
+<p>Déplacez le curseur entre les réserves prédéfinies de 10 Mo jusqu'à 1 Go par défaut (10 Mo, 25 Mo, 50 Mo, 100 Mo, 250 Mo, 500 Mo et 1 Go ; le format décimal d'Android peut l'afficher comme environ 1,1 Go). Il s'agit de l'espace laissé libre pour le système, distinct des quantités de remplissage dans Options de remplissage. Le réduire remplit davantage mais laisse moins de marge au système et aux autres applis pendant l'opération ; ce choix s'applique uniquement au prochain remplissage manuel. Masqué pendant une exécution active.</p>
+</div>
+</details>
+<details class="el" id="fill-options">
+<summary><span class="mk">4.1</span><span><span class="name">Options de remplissage</span><span class="one">Nombre facultatif de passes (1 à 3) et quantité par passe.</span></span></summary>
+<div class="full">
+<p>Touchez Options de remplissage pour ouvrir deux réglages facultatifs. Passes lance 1, 2 ou 3 remplissages à la suite ; les fichiers de chaque passe sont supprimés avant la suivante et l'écran affiche Passe 2 sur 3. Quantité écrit tout l'espace libre au-dessus de la part réservée, ou 1 Go, 5 Go, 10 Go, 25 Go ou une valeur en Go par passe ; si elle ne tient pas, elle est réduite à ce qui tient. La confirmation indique les passes et la quantité et avertit que les passes supplémentaires usent la mémoire flash. Arrêter supprime les fichiers de la passe en cours et aucune autre ne démarre. Les remplissages planifiés et la montre font toujours une seule passe.</p>
 </div>
 </details>
 <h3>Exécution manuelle et reprise</h3>
@@ -71,16 +78,23 @@
 <p>Activé lorsqu'un dossier local est sélectionné, que son espace libre dépasse la réserve choisie et qu'aucun fichier résiduel d'un lancement précédent n'attend d'être nettoyé.</p>
 </div>
 </details>
+<details class="el" id="history">
+<summary><span class="mk">5.1</span><span><span class="name">Historique des exécutions</span><span class="one">Ouvre la liste des dernières exécutions manuelles conservées sur ce téléphone.</span></span></summary>
+<div class="full">
+<p>Affiche jusqu'à 50 exécutions manuelles, les plus récentes d'abord : date et heure, dossier et stockage, quantité écrite, durée, vitesse moyenne et issue de chaque exécution, y compris si ses fichiers temporaires ont été supprimés. Effacer vide la liste. La liste reste sur ce téléphone, et les exécutions planifiées ont leur propre historique dans Planifications.</p>
+</div>
+</details>
 <details class="el" id="confirmation">
 <summary><span class="mk">6</span><span><span class="name">Confirmation</span><span class="one">Affiche les octets prévus, le dossier cible et la réserve conservée avant d'écrire.</span></span></summary>
 <div class="full">
-<p>Avant toute écriture, une invite de confirmation indique le volume de données à écrire, le dossier et le stockage, ainsi que l'espace qui restera libre. Si vous avez abaissé la réserve sous 1 GiB, un avertissement supplémentaire vous le rappelle. Confirmer démarre l'écriture ; Annuler ne modifie rien.</p>
+<p>Avant toute écriture, une confirmation indique le volume de données à écrire, le dossier et le volume, ainsi que l'espace qui reste libre. Si vous avez abaissé la réserve sous le défaut de 1 Go (environ 1,1 Go), un avertissement supplémentaire rappelle que le système et les autres applis ont moins d'espace. Confirmer lance l'écriture ; Annuler ne change rien.</p>
 </div>
 </details>
 <details class="el" id="progress">
 <summary><span class="mk">7</span><span><span class="name">Progression</span><span class="one">Affiche les octets écrits, le pourcentage effectué et le temps restant estimé.</span></span></summary>
 <div class="full">
 <p>Visible pendant l'écriture ou la suppression des fichiers temporaires. Affiche la barre de progression, le volume écrit par rapport au prévu, le pourcentage et une estimation en direct du temps restant.</p>
+<p>Sous le pourcentage et le temps restant s'affiche la vitesse d'écriture. Pendant les premières secondes, elle indique qu'elle est en cours de calcul, puis elle suit la vitesse du stockage.</p>
 </div>
 </details>
 <details class="el" id="keep-open">
@@ -114,6 +128,7 @@
 <summary><span class="mk">12</span><span><span class="name">Résultat</span><span class="one">Indique comment s'est terminé le dernier remplissage ou nettoyage et la suite éventuelle.</span></span></summary>
 <div class="full">
 <p>Affiche le total d'octets écrits et supprimés, la confirmation d'annulation ou des conseils d'accès au stockage en cas d'erreur.</p>
+<p>Après une exécution, il indique aussi le temps écoulé et la vitesse d'écriture moyenne et, pour une exécution arrêtée ou en erreur, la quantité écrite.</p>
 </div>
 </details>
 <h3>Barre d'outils et application montre</h3>

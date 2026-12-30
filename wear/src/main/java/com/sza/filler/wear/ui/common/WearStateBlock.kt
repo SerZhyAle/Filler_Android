@@ -24,6 +24,8 @@ import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.sza.filler.wear.R
+import com.sza.ui.wear.rotaryActionScroll
+import com.sza.ui.wear.wearMaxSquareSide
 
 // Ported verbatim from FastMediaSorter
 // (wear/src/main/java/com/sza/fastmediasorter/wear/ui/common/WearStateBlock.kt, S2568, S2754, S2755).

@@ -33,6 +33,10 @@ Salva una pianificazione e Filler riempie una cartella all'ora di avvio e all'in
 Qualsiasi dispositivo, anche l'orologio
 Filler funziona con il tocco, la tastiera, il mouse e il D-pad, in verticale e in orizzontale, su telefoni, tablet e altri dispositivi Android e su orologi Wear OS.
 
+Sugli orologi Wear OS, il riquadro Filler mostra lo spazio libero, la riserva prevista e lo stato attuale di esecuzione o pulizia, e apre Filler con un tocco.
+
+Una complicazione del quadrante Wear OS mostra lo spazio libero sull'orologio (testo breve o arco) e apre Filler con un tocco.
+
 Privacy
 Filler non ha accesso a Internet: nessun account, nessuna analisi, nessuna pubblicità, nessun tracciamento. Nulla lascia il tuo dispositivo.
 
@@ -40,4 +44,4 @@ L'interfaccia dell'app Android è in 13 lingue.
 
 ## What's new
 
-Le pianificazioni hanno ora orario di inizio, intervallo di ripetizione e riserva propria; un widget ridimensionabile le mostra con «Esegui tutto» e «Metti tutto in pausa». Nuove Impostazioni: lingua, tema colori, «Mantieni schermo attivo», log diagnostici e Informazioni. La guida si apre offline con un riepilogo delle scorciatoie da tastiera. L'app per l'orologio è ricostruita con temi colore, impostazioni e riquadro Filler, apre Filler sul telefono e mostra l'icona all'avvio.
+Funziona da Android 7.0. Schermata principale, opzioni di riempimento, pianificazioni e widget più chiari. Un riempimento interrotto appare in alto con la sua dimensione; la cancellazione della cronologia chiede conferma. La ripresa mantiene il limite di quantità e la riserva. La pulizia termina anche se la cartella scelta è stata eliminata. Layout migliori con caratteri grandi e lingue da destra a sinistra. Orologio: schermo e riquadro più chiari, ripresa, più contrasto.

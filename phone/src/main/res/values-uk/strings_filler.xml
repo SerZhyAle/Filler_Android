@@ -5,6 +5,7 @@
     <string name="filler_use_app_folder">Використати теку застосунку</string>
     <string name="filler_no_folder">Теку не вибрано. Виберіть теку у вбудованій пам\'яті або на картці пам\'яті.</string>
     <string name="filler_location">Тека %1$s на носії %2$s</string>
+    <string name="filler_location_app_folder">Тека застосунку (%1$s)</string>
     <string name="filler_volume_internal">Внутрішнє спільне сховище</string>
     <string name="filler_free_space">Вільно: %1$s</string>
     <string name="filler_free_space_unknown">Вільно: не виміряно</string>
@@ -17,11 +18,16 @@
     <string name="filler_keep_open">Тримайте застосунок відкритим, поки йде заповнення. Якщо закрити застосунок, заповнення зупиниться, а файли залишаться, доки застосунок не відкриють знову.</string>
     <string name="filler_confirm_title">Заповнити вільне місце?</string>
     <string name="filler_confirm_message">У теку %2$s на носії %3$s буде записано близько %1$s тимчасових файлів, вільними залишаться %4$s. Файли видаляються, коли заповнення завершиться або буде зупинено.</string>
+    <string name="filler_confirm_message_app_folder">У теку застосунку (%2$s) буде записано близько %1$s тимчасових файлів, вільними залишаться %3$s. Файли видаляються, коли заповнення завершиться або буде зупинено.</string>
     <string name="filler_confirm_positive">Заповнити</string>
+    <string name="cancel">Скасувати</string>
+    <string name="ok">ОК</string>
     <string name="filler_resume">Заповнити решту</string>
     <string name="filler_retry_cleanup">Видалити залишені файли</string>
-    <string name="filler_pending_cleanup">Тимчасові файли минулого запуску ще лежать на носії %1$s. Під\'єднайте його й натисніть «Видалити залишені файли», перш ніж заповнювати знову.</string>
-    <string name="filler_pending_resume">Минуще заповнення на носії %1$s не завершилося, його тимчасові файли ще там. Заповніть решту або натисніть «Видалити залишені файли».</string>
+    <string name="filler_pending_title">Після незавершеного заповнення залишилися тимчасові файли</string>
+    <string name="filler_pending_cleanup">Тимчасові файли минулого запуску ще залишилися (%1$s). Під\'єднайте цей накопичувач і натисніть «Видалити залишені файли», перш ніж заповнювати знову.</string>
+    <string name="filler_pending_resume">Минуле заповнення не завершилося (%1$s), його тимчасові файли ще там. Видаліть залишені файли або заповніть решту.</string>
+    <string name="filler_pending_resume_sized">Після незавершеного заповнення залишилося близько %1$s тимчасових файлів (%2$s). Видаліть залишені файли, щоб звільнити місце, або заповніть решту.</string>
     <string name="filler_result_done">Готово: записано й знову видалено %1$s.</string>
     <string name="filler_result_cancelled">Заповнення зупинено. Тимчасові файли видалено.</string>
     <string name="filler_result_failed">Запис зупинено: накопичувач повідомив про помилку. Тимчасові файли видалено.</string>
@@ -34,12 +40,32 @@
     <string name="filler_result_busy">Заповнення вже триває.</string>
     <string name="filler_reserve_slider_description">Місце, що залишається вільним для системи</string>
     <string name="filler_confirm_reserve_lowered">Це менше за звичні %1$s, тому в системи й інших застосунків залишається менше місця, поки триває заповнення.</string>
+    <string name="filler_gauge_total">Усього %1$s</string>
+    <string name="filler_gauge_used">зайнято %1$s</string>
+    <string name="filler_gauge_fill">буде заповнено %1$s</string>
+    <string name="filler_gauge_kept">лишається вільним %1$s</string>
+    <string name="filler_speed_line">Швидкість запису: %1$s</string>
+    <string name="filler_speed_calculating">Швидкість запису: рахується..</string>
+    <string name="filler_speed_value">%1$s/с</string>
+    <string name="filler_speed_none">не виміряно</string>
+    <string name="filler_run_stats_time">Час: %1$s, середня швидкість: %2$s.</string>
+    <string name="filler_run_stats">Записано %1$s за %2$s, середня швидкість: %3$s.</string>
+    <string name="filler_history">Історія запусків</string>
+    <string name="filler_history_empty">Ручних запусків ще немає</string>
+    <string name="filler_history_clear">Очистити</string>
+    <string name="filler_history_clear_title">Очистити історію запусків?</string>
+    <string name="filler_history_clear_message">Видалить усі записані ручні запуски з історії. Ваші файли на накопичувачі залишаться як є.</string>
+    <string name="filler_history_head">%1$s - %2$s</string>
+    <string name="filler_history_outcome_done">Завершено, тимчасові файли видалено</string>
+    <string name="filler_history_outcome_stopped">Зупинено, тимчасові файли видалено</string>
+    <string name="filler_history_outcome_failed">Помилка запису, тимчасові файли видалено</string>
+    <string name="filler_history_outcome_cleanup">Частину тимчасових файлів ще не видалено</string>
     <string name="help">Довідка</string>
     <string name="help_with_key">Довідка (F1)</string>
     <!-- Color theme picker (FILLER-0067). -->
     <string name="filler_theme">Колірна тема</string>
     <string-array name="color_theme_options">
-        <item>Авто (за пристроєм)</item>
+        <item>Авто (як у системі)</item>
         <item>Світла</item>
         <item>Темна</item>
         <item>Темно-зелена</item>
@@ -51,14 +77,32 @@
     </string-array>
     <!-- The About window (ABOUT-PAGE 1.0, FILLER-0075): the label, the version line and the author label;
          the name and the site address are translatable="false" in the base file. -->
-    <string name="filler_about">Про програму</string>
+    <string name="filler_about">Про застосунок</string>
     <string name="filler_about_version">Версія: %1$s</string>
     <string name="filler_about_author">Автор: %1$s</string>
     <string name="filler_about_watch_app">Є також застосунок Filler для годинників Wear OS. Він заповнює вільне місце в пам\'яті годинника.</string>
-    <string name="filler_about_product_page">Сайт програми</string>
+    <string name="filler_about_product_page">Сайт застосунку</string>
     <string name="filler_about_documentation">Документація</string>
     <string name="filler_about_privacy">Політика конфіденційності</string>
     <string name="filler_about_license">Ліцензія (MIT)</string>
     <string name="filler_about_source">Вихідний код</string>
     <string name="filler_about_support">Підтримка</string>
+    <string name="filler_options">Параметри заповнення</string>
+    <string name="filler_passes">Проходів: %1$d</string>
+    <string name="filler_passes_slider_description">Кількість проходів заповнення</string>
+    <string name="filler_amount_all">Обсяг: усе вільне місце</string>
+    <string name="filler_amount_value">Обсяг: %1$s за прохід</string>
+    <string name="filler_amount_custom">Обсяг: власний</string>
+    <string name="filler_amount_slider_description">Обсяг заповнення</string>
+    <string name="filler_amount_label_all">Усе</string>
+    <string name="filler_amount_label_custom">Власний</string>
+    <string name="filler_amount_custom_hint">Обсяг у ГБ</string>
+    <string name="filler_amount_capped">Понад залишене місце вміщується лише %1$s, тож кожен прохід запише близько %1$s.</string>
+    <string name="filler_amount_invalid">Введіть обсяг більший за нуль.</string>
+    <string name="filler_pass_progress">Прохід %1$d з %2$d</string>
+    <string name="filler_confirm_message_multipass">У теку %4$s на носії %5$s буде записано тимчасові файли (проходів: %1$d, приблизно по %2$s, усього близько %3$s), вільними залишаться %6$s. Файли видаляються після кожного проходу й після зупинки.</string>
+    <string name="filler_confirm_message_app_folder_multipass">У теку застосунку (%4$s) буде записано тимчасові файли (проходів: %1$d, приблизно по %2$s, усього близько %3$s), вільними залишаться %5$s. Файли видаляються після кожного проходу й після зупинки.</string>
+    <string name="filler_size_bytes">%1$d Б</string>
+    <string name="filler_result_done_passes">Готово: записано %1$s (проходів: %2$d) й знову видалено.</string>
+    <string name="filler_confirm_wear">Кожен додатковий прохід знову записує флеш-пам’ять і додає їй зносу.</string>
 </resources>

@@ -11,6 +11,7 @@ import com.sza.filler.domain.filler.FillerSession
 import com.sza.filler.domain.filler.FillerStorage
 import com.sza.filler.domain.filler.FillerTarget
 import com.sza.filler.domain.filler.FillerTargetResolver
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -57,7 +58,8 @@ class FillerViewModelStartFlowTest {
     private fun viewModel(
         journal: FakeJournal = FakeJournal(),
         savedState: SavedStateHandle = SavedStateHandle(),
-    ) = FillerViewModel(FillerEngine(storage, journal), storage, storage, chosenFolder, savedState)
+        recordRun: suspend (com.sza.filler.data.filler.ManualRunRecord) -> Unit = {},
+    ) = FillerViewModel(FillerEngine(storage, journal), storage, storage, chosenFolder, savedState, recordRun = recordRun)
 
     @Test
     fun freshLaunchSelectsTheDefaultFolderAndOffersStart() = runTest {
@@ -71,6 +73,8 @@ class FillerViewModelStartFlowTest {
         assertNull(state.outcome)
         assertFalse(state.running)
         assertTrue(state.canStart)
+        assertTrue(state.usingAppFolder)
+        assertFalse(state.canUseAppFolder)
         assertTrue(storage.granted.isEmpty())
     }
 
@@ -127,6 +131,8 @@ class FillerViewModelStartFlowTest {
         assertEquals("Memory card", model.state.value.place?.volumeName)
         assertNull(model.state.value.outcome)
         assertTrue(model.state.value.canStart)
+        assertFalse(model.state.value.usingAppFolder)
+        assertTrue(model.state.value.canUseAppFolder)
     }
 
     @Test
@@ -138,6 +144,8 @@ class FillerViewModelStartFlowTest {
         assertNull(model.state.value.place)
         assertEquals(FillerOutcome.NOT_LOCAL, model.state.value.outcome)
         assertFalse(model.state.value.canStart)
+        assertFalse(model.state.value.usingAppFolder)
+        assertTrue(model.state.value.canUseAppFolder)
     }
 
     @Test
@@ -197,6 +205,8 @@ class FillerViewModelStartFlowTest {
         assertEquals(storage.available, model.state.value.availableBytes)
         assertEquals(DEFAULT, savedState.get<String>("filler_location"))
         assertEquals(DEFAULT, viewModel().state.value.place?.target?.location)
+        assertTrue(model.state.value.usingAppFolder)
+        assertFalse(model.state.value.canUseAppFolder)
         assertEquals(listOf(PICKED), storage.granted)
     }
 
@@ -300,14 +310,131 @@ class FillerViewModelStartFlowTest {
         assertFalse(state.canResume)
     }
 
+    // FILLER-0225: resuming a capped fill honors its persisted cap and reserve and counts prior written bytes.
+
+    @Test
+    fun resumeHonorsPersistedCustomLimitReserveAndPriorWrittenBytes() = runTest {
+        val limit = 150_000_000L
+        val prior = 25_165_824L
+        val customReserve = 250L shl 20
+        val session = FillerSession(
+            UUID.randomUUID().toString(),
+            DEFAULT_TARGET,
+            reserveBytes = customReserve,
+            limitBytes = limit,
+        )
+        storage.available = 3_200_000_000L
+        storage.existingSessionBytes = prior
+        val recorded = mutableListOf<com.sza.filler.data.filler.ManualRunRecord>()
+        val model = viewModel(FakeJournal(listOf(session)), recordRun = { recorded += it })
+
+        val before = model.state.value
+        assertTrue(before.canResume)
+        assertEquals(customReserve, before.resumeReserveBytes)
+        assertEquals(limit - prior, before.resumeRemainingBytes)
+        assertEquals(prior, before.pendingWrittenBytes)
+
+        model.resume()
+
+        val after = model.state.value
+        assertEquals(FillerOutcome.DONE, after.outcome)
+        assertEquals(limit - prior, storage.appendedBytes)
+        assertEquals(limit, after.writtenBytes)
+        assertEquals(limit, after.plannedBytes)
+        assertEquals(limit, after.lastRun?.writtenBytes)
+        assertEquals(1, after.lastRun?.completedPasses)
+        assertEquals(limit, recorded.single().writtenBytes)
+    }
+
+    // FILLER-0265: RunSummary tracks completed pass count across single-pass, multi-pass, and cancelled runs.
+
+    @Test
+    fun multiPassRunRecordsCompletedPassCountAndCombinedBytes() = runTest {
+        val limit = 8L shl 20
+        storage.available = FILLER_RESERVE_BYTES + (20L shl 20)
+        storage.restoreSpaceOnCleanup = true
+        val model = viewModel()
+        model.choosePasses(2)
+        model.chooseFillLimit(limit)
+
+        model.start()
+
+        val after = model.state.value
+        assertEquals(FillerOutcome.DONE, after.outcome)
+        assertEquals(limit * 2, after.writtenBytes)
+        assertEquals(limit * 2, after.lastRun?.writtenBytes)
+        assertEquals(2, after.lastRun?.completedPasses)
+    }
+
+    @Test
+    fun multiPassRunCancelledOnSecondPassRecordsOnlyCompletedPassCount() = runTest {
+        val limit = 8L shl 20
+        storage.available = FILLER_RESERVE_BYTES + (20L shl 20)
+        storage.restoreSpaceOnCleanup = true
+        storage.cancelOnCreate = 2
+        val model = viewModel()
+        model.choosePasses(2)
+        model.chooseFillLimit(limit)
+
+        model.start()
+
+        val after = model.state.value
+        assertEquals(FillerOutcome.CANCELLED, after.outcome)
+        assertEquals(limit, after.writtenBytes)
+        assertEquals(limit, after.lastRun?.writtenBytes)
+        assertEquals(1, after.lastRun?.completedPasses)
+    }
+
+    @Test
+    fun singlePassRunRecordsOneCompletedPass() = runTest {
+        val limit = 8L shl 20
+        storage.available = FILLER_RESERVE_BYTES + (20L shl 20)
+        val model = viewModel()
+        model.chooseFillLimit(limit)
+
+        model.start()
+
+        val after = model.state.value
+        assertEquals(FillerOutcome.DONE, after.outcome)
+        assertEquals(limit, after.lastRun?.writtenBytes)
+        assertEquals(1, after.lastRun?.completedPasses)
+    }
+
+    @Test
+    fun resumeOfLegacySessionWithoutPersistedCapUsesScreenReserveAndCountsPriorBytes() = runTest {
+        val prior = 20L shl 20
+        val session = FillerSession(UUID.randomUUID().toString(), DEFAULT_TARGET)
+        storage.available = FILLER_RESERVE_BYTES + (30L shl 20)
+        storage.existingSessionBytes = prior
+        val model = viewModel(FakeJournal(listOf(session)))
+
+        val before = model.state.value
+        assertEquals(FILLER_RESERVE_BYTES, before.resumeReserveBytes)
+        assertEquals(30L shl 20, before.resumeRemainingBytes)
+
+        model.resume()
+
+        val after = model.state.value
+        assertEquals(FillerOutcome.DONE, after.outcome)
+        assertEquals(30L shl 20, storage.appendedBytes)
+        assertEquals(prior + (30L shl 20), after.writtenBytes)
+        assertEquals(prior + (30L shl 20), after.plannedBytes)
+    }
+
     /** Two local places, a default and a picked one; anything else is not on a local volume. */
     private class FakeStorage : FillerStorage, FillerTargetResolver {
         var defaultAddress: String? = DEFAULT
         var accessible = true
         var available: Long? = 5L shl 30
+        var existingSessionBytes = 0L
         var cleanupSucceeds = true
+        var restoreSpaceOnCleanup = false
+        var cancelOnCreate: Int? = null
         var created = 0
             private set
+        var appendedBytes = 0L
+            private set
+        private var sessionAppendedBytes = 0L
         val granted = mutableListOf<String>()
         /** Folders whose write grant is gone while their storage is still mounted. */
         val revoked = mutableSetOf<String>()
@@ -327,11 +454,23 @@ class FillerViewModelStartFlowTest {
         override suspend fun availableBytes(target: FillerTarget): Long? = available
         override suspend fun create(session: FillerSession, index: Int): FillerFile {
             created++
+            if (created == cancelOnCreate) throw CancellationException("cancelled pass")
             return FillerFile("$index")
         }
-        override suspend fun append(file: FillerFile, count: Int) = Unit
-        override suspend fun cleanup(session: FillerSession): Boolean = cleanupSucceeds
+        override suspend fun append(file: FillerFile, count: Int) {
+            available = available?.minus(count)
+            appendedBytes += count
+            sessionAppendedBytes += count
+        }
+        override suspend fun cleanup(session: FillerSession): Boolean {
+            if (cleanupSucceeds && restoreSpaceOnCleanup) {
+                available = available?.plus(sessionAppendedBytes)
+                sessionAppendedBytes = 0L
+            }
+            return cleanupSucceeds
+        }
         override suspend fun discardPendingCreate(session: FillerSession) = true
+        override suspend fun writtenBytes(session: FillerSession): Long = existingSessionBytes
     }
 
     private class FakeChosenFolder : ChosenFolderStore {
@@ -346,8 +485,9 @@ class FillerViewModelStartFlowTest {
     private class FakeJournal(initial: List<FillerSession> = emptyList()) : FillerJournal {
         private val sessions = initial.toMutableList()
         override suspend fun pendingSessions(): List<FillerSession> = sessions.toList()
-        override suspend fun begin(target: FillerTarget) =
-            FillerSession(UUID.randomUUID().toString(), target).also { sessions += it }
+        override suspend fun begin(target: FillerTarget) = begin(target, null, null)
+        override suspend fun begin(target: FillerTarget, reserveBytes: Long?, limitBytes: Long?) =
+            FillerSession(UUID.randomUUID().toString(), target, reserveBytes, limitBytes).also { sessions += it }
         override suspend fun prepareCreate(session: FillerSession, index: Int) = Unit
         override suspend fun recordCreated(session: FillerSession, index: Int, file: FillerFile) = Unit
         override suspend fun finish(session: FillerSession) {

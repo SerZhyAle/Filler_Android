@@ -2,10 +2,11 @@ package com.sza.filler.ui.common.input
 
 import com.sza.filler.R
 
-// Ported from FastMediaSorter (ui/common/input/InputHelpRegistry.kt, S0230, S0508, S0289; FILLER-0087).
+// Ported from FastMediaSorter (ui/common/input/InputHelpRegistry.kt, S0230, S0508, S0289; FILLER-0087, FILLER-0238).
 // Deliberate differences:
 // - scoped to Filler's four UiSurface values (MAIN, SCHEDULED_OPS, SETTINGS, DIALOG);
-// - includes explicit keyboard, D-pad/TV, gamepad, and mouse rows matching BaseActivity dispatch.
+// - includes explicit keyboard, D-pad/TV, gamepad, and mouse rows matching BaseActivity dispatch;
+// - uses plain novice-friendly label "Side Back" instead of technical "XButton1".
 
 /**
  * Central registry of shortcut and input-control help entries per [UiSurface].
@@ -74,7 +75,7 @@ object InputHelpRegistry {
             titleRes = R.string.kbm_help_section_mouse,
             entries = listOf(
                 entry("Wheel", R.string.kbm_help_mouse_wheel),
-                entry("XButton1", R.string.kbm_help_mouse_back),
+                entry("Side Back", R.string.kbm_help_mouse_back),
                 entry("RightClick", R.string.kbm_help_mouse_context),
             ),
         ),

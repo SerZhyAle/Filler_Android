@@ -4,32 +4,35 @@
     android:id="@+id/widget_scheduled_item_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:background="@drawable/widget_item_background"
-    android:padding="@dimen/padding_small"
-    android:gravity="center_vertical">
+    android:paddingStart="@dimen/widget_item_padding_horizontal"
+    android:paddingEnd="@dimen/widget_item_padding_horizontal"
+    android:paddingTop="@dimen/widget_item_padding_vertical"
+    android:paddingBottom="@dimen/widget_item_padding_vertical">
 
     <TextView
         android:id="@+id/widget_scheduled_item_type"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:textColor="@color/white"
         android:textSize="@dimen/item_subtitle_text_size"
         android:textStyle="bold"
         android:maxLines="1"
         android:ellipsize="end"
-        tools:text="Downloads" />
+        android:includeFontPadding="false"
+        tools:text="App folder" />
 
     <TextView
         android:id="@+id/widget_scheduled_item_next"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/padding_normal"
-        android:textColor="@color/white"
-        android:textSize="@dimen/item_subtitle_text_size"
-        android:maxLines="1"
+        android:layout_marginTop="@dimen/margin_tiny"
+        android:textColor="@color/widget_secondary_text"
+        android:textSize="@dimen/widget_status_text_size"
+        android:maxLines="2"
         android:ellipsize="end"
+        android:includeFontPadding="false"
         tools:text="Next: 14:30" />
 
 </LinearLayout>

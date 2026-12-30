@@ -24,17 +24,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.Locale
 
-// Ported from FastMediaSorter (core/util/LocaleHelper.kt, S1190, S2571, S2936, S3092, S4512, S4603; FILLER-0084).
+// Ported from FastMediaSorter (core/util/LocaleHelper.kt, S1190, S2571, S2936, S3092, S4512, S4603, S5486; FILLER-0084, FILLER-0119).
 // Deliberate differences:
 // - uses AppLog instead of Timber and com.sza.filler.BuildConfig.DEBUG;
 // - getLanguage() API 33+ branch passes `locales[0].toLanguageTag()` into resolveSupportedLanguageCode()
-//   so script-subtagged locales such as `zh-Hans` resolve identically across API 26-37;
+//   so script-subtagged locales such as `zh-Hans` resolve identically across API 24-37;
 // - adds clearCacheForTesting() for unit test isolation.
 
 /**
- * Manages live in-app interface language across API 26-37 without process restart.
+ * Manages live in-app interface language across API 24-37 without process restart.
  *
- * Android 13+ (API 33) uses system [LocaleManager]; API 26-32 uses [AppCompatDelegate.setApplicationLocales]
+ * Android 13+ (API 33) uses system [LocaleManager]; API 24-32 uses [AppCompatDelegate.setApplicationLocales]
  * alongside SharedPreferences and `attachBaseContext`.
  */
 object LocaleHelper {
@@ -66,11 +66,8 @@ object LocaleHelper {
     @Volatile
     private var lastLoggedReadLanguage: String? = null
 
-    private val snapshotMemoLock = Any()
-    private var memoSnapshot: Any? = null
-    private var memoRevision = 0
-    private var memoReadAtMs = 0L
-    private var memoLanguage: String? = null
+    @Volatile
+    private var snapshotLanguageMemo = SnapshotLanguageMemo(SNAPSHOT_MEMO_TTL_MS, SystemClock::elapsedRealtime)
 
     private val languageRevisionState = MutableStateFlow(0)
 
@@ -201,24 +198,9 @@ object LocaleHelper {
         return@allowDiskReads systemLanguage
     }
 
-    /** Memoized read per emission snapshot (S4512). */
-    fun getLanguageForSnapshot(snapshot: Any, context: Context): String {
-        val revision = languageRevisionState.value
-        synchronized(snapshotMemoLock) {
-            val now = SystemClock.elapsedRealtime()
-            memoizedLanguageOrNull(snapshot, revision, now)?.let { return it }
-            val language = getLanguage(context)
-            memoSnapshot = snapshot
-            memoRevision = revision
-            memoReadAtMs = now
-            memoLanguage = language
-            return language
-        }
-    }
-
-    private fun memoizedLanguageOrNull(snapshot: Any, revision: Int, now: Long): String? = memoLanguage.takeIf {
-        memoSnapshot === snapshot && memoRevision == revision && now - memoReadAtMs < SNAPSHOT_MEMO_TTL_MS
-    }
+    /** Memoized read per emission snapshot (S4512, S5486). */
+    suspend fun getLanguageForSnapshot(snapshot: Any, context: Context): String =
+        snapshotLanguageMemo.getOrRead(snapshot, languageRevisionState.value) { getLanguage(context) }
 
     private fun logLanguageRead(source: String, languageCode: String) {
         if (source == lastLoggedReadSource && languageCode == lastLoggedReadLanguage) return
@@ -337,7 +319,7 @@ object LocaleHelper {
 
     /**
      * Switches the interface language live without a process restart (S4603).
-     * API 33+ uses LocaleManager; API 26-32 uses AppCompatDelegate to recreate open activities.
+     * API 33+ uses LocaleManager; API 24-32 uses AppCompatDelegate to recreate open activities.
      */
     fun applyLanguageLive(context: Context, languageCode: String) {
         saveLanguage(context, languageCode)
@@ -352,7 +334,7 @@ object LocaleHelper {
     }
 
     /**
-     * Restores the saved locale into [AppCompatDelegate] on API 26-32 at process start (S4603).
+     * Restores the saved locale into [AppCompatDelegate] on API 24-32 at process start (S4603).
      */
     fun restoreForAppCompat(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
@@ -412,12 +394,7 @@ object LocaleHelper {
         lastLoggedAppliedLanguage = null
         lastLoggedReadSource = null
         lastLoggedReadLanguage = null
-        synchronized(snapshotMemoLock) {
-            memoSnapshot = null
-            memoRevision = 0
-            memoReadAtMs = 0L
-            memoLanguage = null
-        }
+        snapshotLanguageMemo = SnapshotLanguageMemo(SNAPSHOT_MEMO_TTL_MS, SystemClock::elapsedRealtime)
     }
 
     private fun systemConfigLocale(): Locale? = ConfigurationCompat.getLocales(Resources.getSystem().configuration)[0]

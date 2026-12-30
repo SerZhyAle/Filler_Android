@@ -17,6 +17,7 @@ object ScheduledRunReasonText {
     fun of(reason: ScheduledFillReason?, outcome: ScheduledFillOutcome): Int = when {
         reason != null -> textOf(reason)
         outcome == ScheduledFillOutcome.SKIPPED -> R.string.scheduled_op_reason_skipped_other
+        outcome == ScheduledFillOutcome.STOPPED -> R.string.scheduled_op_reason_fill_stopped
         else -> R.string.scheduled_op_reason_error_other
     }
 
@@ -31,5 +32,6 @@ object ScheduledRunReasonText {
         ScheduledFillReason.FILL_CLEANUP_PENDING -> R.string.scheduled_op_reason_fill_cleanup_pending
         ScheduledFillReason.FILL_DAILY_CAP -> R.string.scheduled_op_reason_fill_daily_cap
         ScheduledFillReason.FILL_STOPPED -> R.string.scheduled_op_reason_fill_stopped
+        ScheduledFillReason.FILL_BATTERY_LOW -> R.string.scheduled_op_reason_fill_battery_low
     }
 }

@@ -26,7 +26,7 @@ class ScheduledRunReasonTextTest {
         )
         assertEquals(
             R.string.scheduled_op_reason_fill_stopped,
-            ScheduledRunReasonText.of(ScheduledFillReason.FILL_STOPPED, ScheduledFillOutcome.ERROR),
+            ScheduledRunReasonText.of(ScheduledFillReason.FILL_STOPPED, ScheduledFillOutcome.STOPPED),
         )
     }
 
@@ -35,6 +35,10 @@ class ScheduledRunReasonTextTest {
         assertEquals(
             R.string.scheduled_op_reason_skipped_other,
             ScheduledRunReasonText.of(null, ScheduledFillOutcome.SKIPPED),
+        )
+        assertEquals(
+            R.string.scheduled_op_reason_fill_stopped,
+            ScheduledRunReasonText.of(null, ScheduledFillOutcome.STOPPED),
         )
         assertEquals(
             R.string.scheduled_op_reason_error_other,

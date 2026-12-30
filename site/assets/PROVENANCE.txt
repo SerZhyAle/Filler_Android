@@ -1,1 +1,1 @@
-sza-kit.css sha256 b784a1b0237a86aa554757abd249b12dba62773704f4e14e061864e281c550da (PAGE-STYLE 3.14 reference kit, copied 2026-12-02)
+sza-kit.css sha256 928a87116d52188c22d516c434f2b462d986698287d36c42f7859bca5dfcd710 (PAGE-STYLE 3.19 reference kit, copied 2026-12-27)

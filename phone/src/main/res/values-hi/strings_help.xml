@@ -4,6 +4,7 @@
     <string name="help_back">वापस</string>
     <string name="help_keyboard_shortcuts">सभी शॉर्टकट</string>
     <string name="help_open_on_site">ब्राउज़र में वेबसाइट पर खोलें</string>
+    <string name="help_webview_unavailable">रीडिंग व्यू तक पहुंच नहीं हो पा रही है। कृपया पुनः प्रयास करें।</string>
     <string name="help_external_link_title">ब्राउज़र में खोलें?</string>
     <string name="help_external_link_message">यह लिंक ऐप से बाहर जाता है और आपके ब्राउज़र में खुलेगा.</string>
     <string name="help_action_open">खोलें</string>
@@ -26,7 +27,7 @@
     <string name="kbm_help_gamepad_right_stick">स्क्रीन स्क्रॉल करें</string>
     <string name="kbm_help_gamepad_shoulders">एक पृष्ठ ऊपर / नीचे स्क्रॉल करें</string>
     <string name="kbm_help_mouse_wheel">स्क्रीन या सूची स्क्रॉल करें</string>
-    <string name="kbm_help_mouse_back">पिछली स्क्रीन पर लौटें</string>
+    <string name="kbm_help_mouse_back">पिछली स्क्रीन पर लौटें (साइड बैक बटन)</string>
     <string name="kbm_help_mouse_context">फ़ोकस किए गए नियंत्रण पर संदर्भ क्रिया खोलें</string>
 
     <string name="kbm_help_main_reserve">स्लाइडर पर आरक्षित खाली स्थान समायोजित करें</string>

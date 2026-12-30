@@ -31,8 +31,8 @@ import kotlin.random.Random
 // - the adapter implements FillerStorage and FillerTargetResolver itself; on the phone LocalFillerStorage does and
 //   delegates the app-owned location to AppFillerStorage.
 // The location "filler://app-downloads", the session directory ".filler-<uuid>", the file names, the
-// session-owned-only cleanup and the discarding of a precommitted create (S0049) are the phone's, unchanged:
-// a fix to one is made to both (docs/SPECIFICATION_SYNC_MODEL.md).
+// session-owned-only cleanup, the discarding of a precommitted create (S0049) and writtenBytes (FILLER-0225) are
+// the phone's, unchanged: a fix to one is made to both (docs/SPECIFICATION_SYNC_MODEL.md).
 
 /** Fills the app-owned Downloads directory of the watch; needs no permission and no grant. */
 class WatchFillerStorage(
@@ -50,7 +50,12 @@ class WatchFillerStorage(
     override suspend fun place(location: String): FillerPlace? = withContext(Dispatchers.IO) {
         if (location != LOCATION) return@withContext null
         val directory = root() ?: return@withContext null
-        FillerPlace(target(), context.getString(R.string.filler_watch_storage), directory.absolutePath)
+        FillerPlace(
+            target = target(),
+            volumeName = context.getString(R.string.filler_watch_storage),
+            folderName = directory.absolutePath,
+            isAppFolder = true,
+        )
     }
 
     override suspend fun validate(target: FillerTarget): Boolean = withContext(Dispatchers.IO) {
@@ -139,6 +144,33 @@ class WatchFillerStorage(
             false
         } catch (_: IllegalArgumentException) {
             false
+        }
+    }
+
+    /** Bytes already written by [session]'s recorded files on disk; 0 when none are present or measurable (FILLER-0225). */
+    override suspend fun writtenBytes(session: FillerSession): Long = withContext(Dispatchers.IO) {
+        if (!validate(session.target)) return@withContext 0L
+        try {
+            val parent = root() ?: return@withContext 0L
+            val directory = sessionDirectory(parent, session)
+            val entry = journal.entryOrNull(session) ?: return@withContext 0L
+            if (entry.directory != null && entry.directory != directory.absolutePath) return@withContext 0L
+            if (directory.exists() && directory.canonicalFile != directory.absoluteFile) return@withContext 0L
+            var total = 0L
+            for (id in entry.files) {
+                val uri = Uri.parse(id)
+                val file = uri.path?.let(::File)
+                if (uri.scheme == "file" && file != null && isOwnedFile(file, directory) && file.isFile) {
+                    total += file.length().coerceAtLeast(0L)
+                }
+            }
+            total
+        } catch (_: IOException) {
+            0L
+        } catch (_: SecurityException) {
+            0L
+        } catch (_: IllegalArgumentException) {
+            0L
         }
     }
 

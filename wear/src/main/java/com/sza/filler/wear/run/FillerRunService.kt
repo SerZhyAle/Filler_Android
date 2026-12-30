@@ -18,6 +18,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.wear.ongoing.OngoingActivity
+import androidx.wear.ongoing.Status
 import com.sza.filler.wear.FillerWearApplication
 import com.sza.filler.wear.MainActivity
 import com.sza.filler.wear.R
@@ -43,6 +44,7 @@ class FillerRunService : Service() {
     private var run: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var notification: NotificationCompat.Builder? = null
+    private var ongoingActivity: OngoingActivity? = null
     private var lastPostedMillis = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -58,6 +60,7 @@ class FillerRunService : Service() {
         createChannel()
         val builder = buildNotification(controller.state.value)
         notification = builder
+        lastPostedMillis = SystemClock.elapsedRealtime()
         // The platform demands the foreground promotion for every start of this kind, even one with nothing to run.
         ServiceCompat.startForeground(
             this,
@@ -89,11 +92,16 @@ class FillerRunService : Service() {
     override fun onDestroy() {
         scope.cancel()
         releaseWakeLock()
+        ongoingActivity = null
+        notification = null
         super.onDestroy()
     }
 
     private fun stopRun() {
         releaseWakeLock()
+        ongoingActivity = null
+        notification = null
+        lastPostedMillis = 0L
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -122,7 +130,7 @@ class FillerRunService : Service() {
         val open = PendingIntent.getActivity(
             this,
             REQUEST_OPEN,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            openActiveRunIntent(this),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val cancel = PendingIntent.getService(
@@ -131,10 +139,11 @@ class FillerRunService : Service() {
             Intent(this, FillerRunService::class.java).setAction(ACTION_CANCEL),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val statusText = progressText(state)
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_filler)
             .setContentTitle(getString(R.string.filler_notification_title))
-            .setContentText(progressText(state))
+            .setContentText(statusText)
             .setProgress(PROGRESS_SCALE, scaledProgress(state), false)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setOngoing(true)
@@ -144,11 +153,13 @@ class FillerRunService : Service() {
             .setContentIntent(open)
             .addAction(0, getString(R.string.filler_notification_stop), cancel)
         // The watch face shows this icon while a run is on: the inherited Filler block on its own grid (FILLER-0059).
-        OngoingActivity.Builder(applicationContext, NOTIFICATION_ID, builder)
+        val ongoing = OngoingActivity.Builder(applicationContext, NOTIFICATION_ID, builder)
             .setStaticIcon(R.drawable.ic_stat_filler)
             .setTouchIntent(open)
+            .setStatus(ongoingStatus(statusText))
             .build()
-            .apply(applicationContext)
+        ongoing.apply(applicationContext)
+        ongoingActivity = ongoing
         return builder
     }
 
@@ -159,15 +170,24 @@ class FillerRunService : Service() {
         val now = SystemClock.elapsedRealtime()
         if (now - lastPostedMillis < POST_INTERVAL_MILLIS) return
         lastPostedMillis = now
-        builder.setContentText(progressText(state)).setProgress(PROGRESS_SCALE, scaledProgress(state), false)
+        val statusText = progressText(state)
+        builder.setContentText(statusText).setProgress(PROGRESS_SCALE, scaledProgress(state), false)
         // Without the notification permission the run still goes on; only the updated line is not shown. Below
         // Android 13 ContextCompat answers from whether notifications are enabled.
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
         ) {
-            NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, builder.build())
+            val ongoing = ongoingActivity
+            if (ongoing != null) {
+                // Refreshes OngoingActivityData.status inside the builder extras and posts via NotificationManager.
+                ongoing.update(applicationContext, ongoingStatus(statusText))
+            } else {
+                NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, builder.build())
+            }
         }
     }
+
+    private fun ongoingStatus(text: String): Status = Status.forPart(Status.TextPart(text))
 
     private fun progressText(state: WatchFillerState): String {
         val written = Formatter.formatShortFileSize(this, state.writtenBytes)
@@ -194,7 +214,13 @@ class FillerRunService : Service() {
         /** The backstop of the CPU hold, the FastMediaSorter watch module's: a run that outlives it is not expected. */
         private const val WAKE_LOCK_TIMEOUT_MILLIS = 4L * 60 * 60 * 1000
 
+        const val EXTRA_OPEN_ACTIVE_RUN = "com.sza.filler.wear.extra.OPEN_ACTIVE_RUN"
+
         fun startIntent(context: Context): Intent = Intent(context, FillerRunService::class.java)
+
+        fun openActiveRunIntent(context: Context): Intent = Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(EXTRA_OPEN_ACTIVE_RUN, true)
 
         /** Rounded up, so the last second shows 00:01 and the line never reads 00:00 while bytes are still going. */
         fun secondsFor(millis: Long): Long = (millis + 999) / 1000

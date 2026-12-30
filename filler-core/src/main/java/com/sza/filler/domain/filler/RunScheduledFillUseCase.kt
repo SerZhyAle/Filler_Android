@@ -15,7 +15,8 @@ package com.sza.filler.domain.filler
 // - a Finished result whose cleanup did not finish keeps its written byte count (the source reports 0), so the
 //   history can say how much was left on the storage (S0025, assumed A3);
 // - reserveBytes defaults to FILLER_RESERVE_BYTES (1 GiB) and accepts any per-schedule stop down to FILLER_MIN_RESERVE_BYTES
-//   (FILLER-0085).
+//   (FILLER-0085);
+// - ScheduledFillOutcome includes STOPPED for a cancelled run whose temporary files were deleted cleanly (FILLER-0228).
 // The source's working tree after the tag differs only by one deleted debug probe line.
 
 /** Why a scheduled fill was skipped or failed. The name is what a history persists: add or retire, never rename. */
@@ -30,6 +31,8 @@ enum class ScheduledFillReason {
     /** Retired in FILLER-0085; kept for lossless decoding of legacy v1 history entries. */
     FILL_DAILY_CAP,
     FILL_STOPPED,
+    /** FILLER-0115: skipped because the phone reported a low battery and the schedule asks to skip then. */
+    FILL_BATTERY_LOW,
     ;
 
     companion object {
@@ -38,7 +41,7 @@ enum class ScheduledFillReason {
     }
 }
 
-enum class ScheduledFillOutcome { OK, SKIPPED, ERROR }
+enum class ScheduledFillOutcome { OK, SKIPPED, STOPPED, ERROR }
 
 /**
  * One attempt as a history records it; [message] is the English text for a log, never parsed by a screen.
@@ -77,7 +80,7 @@ class RunScheduledFillUseCase(
         val place = resolver.place(location)
             ?: return error(ScheduledFillReason.FILL_NOT_LOCAL, "'$name' is not on a local storage device")
         cleanEarlierSessions()
-        return resultOf(name, engine.run(place.target, reserveBytes, onProgress))
+        return resultOf(name, engine.run(place.target, reserveBytes, onProgress = onProgress))
     }
 
     private fun resultOf(name: String, result: FillerResult): ScheduledFillResult = when (result) {

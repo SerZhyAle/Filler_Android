@@ -1,6 +1,6 @@
 package com.sza.filler.wear.ui.settings
 
-import com.sza.filler.companion.WearLogReportRefusalReasons
+import com.sza.core.diagnostics.WearLogReportRefusalReasons
 import com.sza.filler.wear.R
 import com.sza.filler.wear.data.wear.WearLogReportOutcome
 import com.sza.filler.wear.data.wear.WearLogReportSender

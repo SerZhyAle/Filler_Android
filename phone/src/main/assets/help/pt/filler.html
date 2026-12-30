@@ -24,11 +24,11 @@
 <p class="lead">O Filler preenche o espaço livre de um dispositivo de armazenamento local com arquivos temporários e depois exclui cada arquivo que gravou, mantendo os seus arquivos intactos. Esta tela realiza preenchimentos manuais sob demanda, recupera execuções interrompidas e abre Agendamentos e Configurações.</p>
 <h2>Nesta ordem</h2>
 <ol class="order">
-<li>Confira o destino selecionado <a class="ref" href="#place">1</a> ou toque em Escolher pasta <a class="ref" href="#choose-folder">2</a> para conceder acesso ao armazenamento interno ou a um cartão de memória pelo seletor de pastas do Android.</li>
-<li>Veja o espaço livre medido <a class="ref" href="#free-space">3</a> e ajuste o controle deslizante de reserva de 7 paradas <a class="ref" href="#reserve">4</a> se quiser deixar menos de 1 GiB livre (até o mínimo de 10 MiB).</li>
-<li>Toque em Iniciar preenchimento <a class="ref" href="#start">5</a> e confirme a caixa de resumo <span class="nb"><a class="ref" href="#confirmation">6</a>.</span></li>
-<li>Mantenha o aplicativo aberto <a class="ref" href="#keep-open">8</a> enquanto os bytes são gravados <a class="ref" href="#progress">7</a>, ou toque em Parar e excluir arquivos <a class="ref" href="#stop">9</a> para cancelar e limpar imediatamente.</li>
-<li>Se um preenchimento anterior parou antes de concluir, use Preencher o restante <a class="ref" href="#resume">10</a> ou Excluir arquivos restantes <span class="nb"><a class="ref" href="#cleanup">11</a>.</span></li>
+<li>Confira o destino selecionado ou toque em Escolher pasta para conceder acesso ao armazenamento interno ou a um cartão de memória pelo seletor de pastas do Android.</li>
+<li>Verifique o espaço livre medido e ajuste o controle deslizante de reserva se quiser deixar menos de 1 GB padrão (cerca de 1,1 GB) livre, até 10 MB.</li>
+<li>Toque em Iniciar preenchimento e confirme a caixa de resumo.</li>
+<li>Mantenha o aplicativo aberto enquanto os bytes são gravados, ou toque em Parar e excluir arquivos para cancelar e limpar imediatamente.</li>
+<li>Se um preenchimento anterior parou antes de concluir, use Preencher o restante ou Excluir arquivos restantes.</li>
 </ol>
 <h2>Os elementos</h2>
 <div class="elements">
@@ -41,9 +41,9 @@
 </div>
 </details>
 <details class="el" id="choose-folder">
-<summary><span class="mk">2</span><span><span class="name">Escolher pasta</span><span class="one">Concede acesso SAF a uma pasta no armazenamento interno ou em um cartão de memória.</span></span></summary>
+<summary><span class="mk">2</span><span><span class="name">Escolher pasta</span><span class="one">Abre o seletor de pastas do sistema Android para armazenamento interno ou cartão de memória.</span></span></summary>
 <div class="full">
-<p>Abre o seletor de pastas do Android para que você possa conceder permissão de gravação em uma pasta local específica pelo Storage Access Framework (SAF). Provedores remotos ou em nuvem são recusados porque o Filler grava apenas em armazenamento local do dispositivo. Desativado durante um preenchimento.</p>
+<p>Abre o seletor de pastas do sistema Android para você escolher uma pasta local e conceder ao Filler permissão de gravação nela. Provedores remotos ou em nuvem são rejeitados porque o Filler grava apenas no armazenamento local do dispositivo. Desativado durante um preenchimento.</p>
 </div>
 </details>
 <details class="el" id="use-app-folder">
@@ -56,12 +56,19 @@
 <summary><span class="mk">3</span><span><span class="name">Espaço livre</span><span class="one">Exibe o espaço livre medido no momento no armazenamento de destino.</span></span></summary>
 <div class="full">
 <p>O Filler mede o espaço disponível no volume selecionado antes de iniciar. Os arquivos temporários são gravados nesse espaço livre menos a reserva mantida livre para o sistema.</p>
+<p>Abaixo desta linha, uma barra fina mostra a capacidade do armazenamento: a parte já usada, a parte que a execução vai gravar e a parte mantida livre para o sistema, seguidas dos tamanhos total, usado, a preencher e mantido livre. A barra se move com o controle deslizante de reserva e fica oculta enquanto o espaço livre não puder ser medido.</p>
 </div>
 </details>
 <details class="el" id="reserve">
-<summary><span class="mk">4</span><span><span class="name">Espaço mantido livre para o sistema</span><span class="one">Controle deslizante de 7 paradas de 10 MiB até a reserva padrão de 1 GiB.</span></span></summary>
+<summary><span class="mk">4</span><span><span class="name">Espaço mantido livre para o sistema</span><span class="one">Controle deslizante de 10 MB até a reserva padrão de 1 GB (cerca de 1,1 GB).</span></span></summary>
 <div class="full">
-<p>O controle oferece 7 posições fixas (10 MiB, 50 MiB, 100 MiB, 250 MiB, 500 MiB, 750 MiB e 1 GiB). A última parada (1 GiB) é a reserva segura padrão para a próxima execução. Diminuí-la preenche mais perto da capacidade, mas deixa menos espaço ao sistema durante a gravação; a escolha vale apenas para a próxima execução manual. Oculto durante uma execução ativa.</p>
+<p>Mova o controle deslizante entre as reservas predefinidas de 10 MB até o padrão de 1 GB (10 MB, 25 MB, 50 MB, 100 MB, 250 MB, 500 MB e 1 GB; a formatação decimal do Android pode mostrar cerca de 1,1 GB). Este é o espaço mantido livre para o sistema, separado dos valores de preenchimento em Opções de preenchimento. Reduzi-lo preenche mais, mas deixa menos espaço para o sistema e outros apps durante a execução; a escolha vale apenas para a próxima execução manual. Oculto durante uma execução ativa.</p>
+</div>
+</details>
+<details class="el" id="fill-options">
+<summary><span class="mk">4.1</span><span><span class="name">Opções de preenchimento</span><span class="one">Número opcional de passagens (1 a 3) e quantidade por passagem.</span></span></summary>
+<div class="full">
+<p>Toque em Opções de preenchimento para abrir dois controles opcionais. Passagens executa 1, 2 ou 3 preenchimentos seguidos; os arquivos de cada passagem são apagados antes da seguinte e a tela mostra Passagem 2 de 3. Quantidade grava todo o espaço livre acima da parte reservada, ou 1 GB, 5 GB, 10 GB, 25 GB ou um valor próprio em GB por passagem; se não couber, é reduzida ao que cabe. A confirmação indica passagens e quantidade e avisa que passagens extras aumentam o desgaste da memória flash. Parar apaga os arquivos da passagem atual e nenhuma outra começa. Preenchimentos agendados e o relógio fazem sempre uma passagem.</p>
 </div>
 </details>
 <h3>Execução manual e recuperação</h3>
@@ -71,16 +78,23 @@
 <p>Habilitado quando uma pasta local está selecionada, o espaço livre supera a reserva escolhida e não há arquivos restantes de uma execução anterior aguardando limpeza.</p>
 </div>
 </details>
+<details class="el" id="history">
+<summary><span class="mk">5.1</span><span><span class="name">Histórico de execuções</span><span class="one">Abre a lista das últimas execuções manuais guardadas neste telefone.</span></span></summary>
+<div class="full">
+<p>Mostra até 50 execuções manuais, da mais recente para a mais antiga: data e hora, pasta e armazenamento, quantidade gravada, duração, velocidade média e como cada execução terminou, incluindo se os arquivos temporários foram excluídos. Limpar esvazia a lista. A lista fica neste telefone, e as execuções agendadas têm seu próprio histórico em Agendamentos.</p>
+</div>
+</details>
 <details class="el" id="confirmation">
 <summary><span class="mk">6</span><span><span class="name">Confirmação</span><span class="one">Mostra bytes planejados, pasta de destino e reserva mantida antes da gravação.</span></span></summary>
 <div class="full">
-<p>Antes de gravar qualquer dado, um aviso de confirmação informa quantos dados serão gravados, a pasta e o volume e quanto permanecerá livre. Se você reduziu a reserva abaixo de 1 GiB, um parágrafo extra de alerta lembra disso. Confirmar inicia a gravação; Cancelar não altera nada.</p>
+<p>Antes de gravar qualquer dado, uma confirmação mostra quanto será gravado, a pasta e o volume, e quanto permanecerá livre. Se você reduziu a reserva abaixo do padrão de 1 GB (cerca de 1,1 GB), um aviso extra lembra que o sistema e outros apps terão menos espaço. Confirmar inicia a gravação; Cancelar não altera nada.</p>
 </div>
 </details>
 <details class="el" id="progress">
 <summary><span class="mk">7</span><span><span class="name">Progresso</span><span class="one">Mostra bytes gravados, percentual concluído e tempo restante estimado.</span></span></summary>
 <div class="full">
 <p>Visível ao gravar ou excluir arquivos temporários. Exibe a barra de progresso, o gravado versus o planejado, a porcentagem e a estimativa de tempo ao vivo.</p>
+<p>Abaixo da porcentagem e do tempo restante é mostrada a velocidade de gravação. Nos primeiros segundos ela indica que está sendo calculada; depois acompanha a velocidade do armazenamento.</p>
 </div>
 </details>
 <details class="el" id="keep-open">
@@ -114,6 +128,7 @@
 <summary><span class="mk">12</span><span><span class="name">Resultado</span><span class="one">Informa como o último preenchimento ou limpeza terminou e o próximo passo.</span></span></summary>
 <div class="full">
 <p>Mostra o total de bytes gravados e excluídos, confirmação de cancelamento ou orientações de acesso ao armazenamento em caso de erro.</p>
+<p>Após uma execução, também informa o tempo decorrido e a velocidade média de gravação e, em uma execução interrompida ou com falha, a quantidade gravada.</p>
 </div>
 </details>
 <h3>Barra de ferramentas e app do relógio</h3>

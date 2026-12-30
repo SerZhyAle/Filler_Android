@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="tile_preview_bg">#12355B</color>
-    <color name="tile_preview_accent">#7CC4FA</color>
+    <!-- Tile picker preview: the colours of the live tile (FILLER-0253). -->
+    <color name="tile_preview_bg">#000000</color>
+    <color name="tile_preview_surface">#303133</color>
+    <color name="tile_preview_accent">#AECBFA</color>
+    <color name="tile_preview_on_accent">#202124</color>
+    <color name="tile_preview_text">#FFFFFF</color>
+    <color name="tile_preview_muted">#B0BEC5</color>
 </resources>

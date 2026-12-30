@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ported from FastMediaSorter (app_v2/src/main/res/values/themes.xml lines 416-435, 469-474, 615-750; FILLER-0083):
      unified Material 3 12 dp button taxonomy (Filled, Tonal, Outlined, Text, Destructive), high-visibility dialog
-     action pair (DialogConfirm green 120 dp x 56 dp, DialogCancel soft-pink tonal 48 dp, DialogDestructive red
-     120 dp x 56 dp with focus_button_background; S0538, S0611, S0684, S2897), orientation-independent dialog inset
+     action pair (DialogConfirm green 120 dp x 56 dp, DialogCancel soft-pink tonal 56 dp, DialogDestructive red
+     120 dp x 56 dp with focus_button_background; S0538, S0611, S0684, S2897; unlike the source, Cancel is as high as
+     the positive button and the positive styles keep a start gap from it, FILLER-0152), orientation-independent dialog inset
      (MaterialAlertDialog.Filler, S4835), and toolbar action/overflow/popup styles (S2898, S3248, S4763).
      Recorded in docs/SPECIFICATION_UI_SIZE_PROFILE.md. -->
 <resources>
@@ -11,6 +12,7 @@
         <item name="textAllCaps">false</item>
         <item name="cornerRadius">@dimen/token_radius_12</item>
         <item name="android:minHeight">@dimen/token_touch_target_min</item>
+        <item name="android:foreground">@drawable/focus_filled_button_foreground</item>
     </style>
 
     <style name="Widget.Filler.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
@@ -21,6 +23,8 @@
     </style>
 
     <style name="Widget.Filler.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <!-- FILLER-0256: the disabled ink is stronger in night mode than the Material default. -->
+        <item name="android:textColor">@color/filler_outlined_button_text</item>
         <item name="android:letterSpacing">0</item>
         <item name="textAllCaps">false</item>
         <item name="cornerRadius">@dimen/token_radius_12</item>
@@ -47,6 +51,32 @@
         <item name="textAllCaps">false</item>
     </style>
 
+    <style name="Widget.Filler.SettingsButton.OutlinedIcon" parent="Widget.Material3.Button.OutlinedButton.Icon">
+        <item name="android:textSize">@dimen/toggler_title_text_size</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.Filler.SettingsButton.TextIcon" parent="Widget.Material3.Button.TextButton.Icon">
+        <item name="android:textSize">@dimen/toggler_title_text_size</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <!-- FILLER-0159: no gap between track and thumb, so the track reaches the thumb at the last stop.
+         FILLER-0222: slimmer 6 dp track with a distinct 20 dp elevated circular thumb so the idle slider
+         at the rightmost stop reads as a draggable control rather than a second progress bar. -->
+    <style name="Widget.Filler.Slider" parent="Widget.Material3.Slider">
+        <item name="thumbTrackGapSize">0dp</item>
+        <item name="trackHeight">6dp</item>
+        <item name="thumbWidth">20dp</item>
+        <item name="thumbHeight">20dp</item>
+        <item name="thumbRadius">10dp</item>
+        <item name="thumbElevation">2dp</item>
+    </style>
+
     <!-- S2179: standalone destructive action button (e.g. btnFillerCancel "Stop and delete files"). -->
     <style name="Widget.Filler.Button.Destructive" parent="Widget.Filler.Button.Filled">
         <item name="backgroundTint">@color/delete_button</item>
@@ -60,6 +90,9 @@
         <item name="android:textColor">@color/confirm_button_on</item>
         <item name="android:minHeight">@dimen/dialog_action_button_min_height</item>
         <item name="android:minWidth">@dimen/dialog_confirm_button_min_width</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:layout_marginStart">@dimen/dialog_button_bar_gap</item>
     </style>
 
     <style name="Widget.Filler.Button.DialogDestructive" parent="Widget.Filler.Button.Filled">
@@ -68,13 +101,38 @@
         <item name="android:textColor">@color/white</item>
         <item name="android:minHeight">@dimen/dialog_action_button_min_height</item>
         <item name="android:minWidth">@dimen/dialog_confirm_button_min_width</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:layout_marginStart">@dimen/dialog_button_bar_gap</item>
+    </style>
+
+    <!-- FILLER-0226: destructive neutral button (e.g. Clear in Run history dialog) aligned at the start of the button bar. -->
+    <style name="Widget.Filler.Button.DialogDestructiveNeutral" parent="Widget.Filler.Button.Filled">
+        <item name="android:foreground">@drawable/focus_button_background</item>
+        <item name="backgroundTint">@color/delete_button</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:minHeight">@dimen/dialog_action_button_min_height</item>
+    </style>
+
+    <!-- FILLER-0230: neutral secondary navigation button (e.g. History in Last run dialog) without cancel pink tint. -->
+    <style name="Widget.Filler.Button.DialogNeutral" parent="Widget.Filler.Button.Outlined">
+        <item name="android:foreground">@drawable/focus_button_background</item>
+        <item name="android:minHeight">@dimen/dialog_action_button_min_height</item>
+    </style>
+
+    <!-- FILLER-0256: neutral Cancel of a pick-one list. -->
+    <style name="Widget.Filler.Button.DialogPickerCancel" parent="Widget.Filler.Button.Text">
+        <item name="android:foreground">@drawable/focus_button_background</item>
+        <item name="android:minHeight">@dimen/dialog_action_button_min_height</item>
     </style>
 
     <style name="Widget.Filler.Button.DialogCancel" parent="Widget.Filler.Button.Tonal">
         <item name="android:foreground">@drawable/focus_button_background</item>
         <item name="backgroundTint">@color/cancel_button_bg</item>
         <item name="android:textColor">@color/cancel_button_on</item>
-        <item name="android:minHeight">@dimen/dialog_cancel_button_min_height</item>
+        <item name="android:minHeight">@dimen/dialog_action_button_min_height</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
     </style>
 
     <!-- S4835: orientation-independent horizontal background inset so portrait and landscape dialog cards keep
@@ -111,12 +169,23 @@
 
     <style name="TextAppearance.Filler.Bar.Title" parent="TextAppearance.Material3.TitleLarge" />
 
+    <!-- FILLER-0274: readable collapsed floating hint cap at large font scale (e.g. 2.0x) so Hours/Minutes labels never ellipsize. -->
+    <style name="TextAppearance.Filler.InputHint.LargeFont" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">15dp</item>
+    </style>
+
     <style name="Widget.Filler.Toolbar.ActionButton" parent="Widget.AppCompat.ActionButton">
+        <item name="android:background">@drawable/toolbar_flat_action_item_focus_selector</item>
+    </style>
+
+    <style name="Widget.Filler.Toolbar.Primary.ActionButton" parent="Widget.AppCompat.ActionButton">
         <item name="android:background">@drawable/toolbar_action_item_focus_selector</item>
     </style>
 
     <style name="Widget.Filler.Toolbar.OverflowButton" parent="Widget.AppCompat.ActionButton.Overflow">
         <item name="android:id">@id/toolbarOverflowButton</item>
+        <item name="android:background">@drawable/toolbar_flat_action_item_focus_selector</item>
+        <item name="android:contentDescription">@string/toolbar_more_options</item>
     </style>
 
     <style name="ThemeOverlay.Filler.Toolbar.Primary" parent="ThemeOverlay.Material3.ActionBar">
@@ -124,13 +193,13 @@
         <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
         <item name="actionBarItemBackground">@drawable/toolbar_action_item_focus_selector</item>
         <item name="android:actionBarItemBackground">@drawable/toolbar_action_item_focus_selector</item>
-        <item name="actionButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
-        <item name="android:actionButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
+        <item name="actionButtonStyle">@style/Widget.Filler.Toolbar.Primary.ActionButton</item>
+        <item name="android:actionButtonStyle">@style/Widget.Filler.Toolbar.Primary.ActionButton</item>
         <item name="selectableItemBackground">@drawable/toolbar_action_item_focus_selector</item>
         <item name="android:selectableItemBackground">@drawable/toolbar_action_item_focus_selector</item>
         <item name="selectableItemBackgroundBorderless">@drawable/toolbar_action_item_focus_selector</item>
         <item name="android:selectableItemBackgroundBorderless">@drawable/toolbar_action_item_focus_selector</item>
-        <item name="toolbarNavigationButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
+        <item name="toolbarNavigationButtonStyle">@style/Widget.Filler.Toolbar.Primary.ActionButton</item>
     </style>
 
     <style name="ThemeOverlay.Filler.Toolbar.Popup" parent="">
@@ -151,6 +220,7 @@
         <item name="navigationIconTint">?attr/colorOnPrimary</item>
         <item name="titleTextColor">?attr/colorOnPrimary</item>
         <item name="stbTitleIconTint">?attr/colorOnPrimary</item>
+        <item name="stbPrimarySurface">true</item>
     </style>
 
     <style name="Widget.Filler.Toolbar.Flat" parent="Widget.Filler.Toolbar">

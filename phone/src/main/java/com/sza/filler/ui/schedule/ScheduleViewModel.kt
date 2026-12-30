@@ -22,6 +22,7 @@ import com.sza.filler.domain.filler.FillerPlace
 import com.sza.filler.domain.filler.FillerTargetResolver
 import com.sza.filler.domain.filler.RunScheduledFillUseCase
 import com.sza.filler.run.FillScheduler
+import com.sza.filler.ui.common.placeLabel
 import com.sza.filler.widget.ScheduledTasksWidgetRefresher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +57,8 @@ data class FillScheduleDraft(
     val intervalMinutes: Int,
     val reserveBytes: Long,
     val silentMode: Boolean,
+    val onlyWhileCharging: Boolean = false,
+    val skipOnLowBattery: Boolean = false,
 )
 
 class ScheduleViewModel(
@@ -137,7 +140,7 @@ class ScheduleViewModel(
             scheduledFill.usablePlace(loc)?.let { place ->
                 options[loc] = FolderOption(
                     location = loc,
-                    label = context.getString(R.string.filler_location, place.folderName, place.volumeName),
+                    label = context.placeLabel(place.folderName, place.volumeName),
                 )
             }
         }
@@ -146,8 +149,7 @@ class ScheduleViewModel(
                 val resolved = resolver.place(schedule.location)
                 options[schedule.location] = FolderOption(
                     location = schedule.location,
-                    label = context.getString(
-                        R.string.filler_location,
+                    label = context.placeLabel(
                         resolved?.folderName ?: schedule.folderName,
                         resolved?.volumeName ?: schedule.volumeName,
                     ),
@@ -188,6 +190,8 @@ class ScheduleViewModel(
                 intervalMinutes = draft.intervalMinutes,
                 enabled = previous?.enabled ?: true,
                 silentMode = draft.silentMode,
+                onlyWhileCharging = draft.onlyWhileCharging,
+                skipOnLowBattery = draft.skipOnLowBattery,
                 reserveBytes = draft.reserveBytes,
                 lastRunAt = previous?.lastRunAt,
                 lastSuccessAt = previous?.lastSuccessAt,
@@ -252,6 +256,7 @@ class ScheduleViewModel(
         viewModelScope.launch {
             scheduler.cancel(scheduleId)
             store.delete(scheduleId)
+            if (store.schedules().isEmpty() && store.isPaused()) store.setPaused(false)
             onSchedulesChanged()
         }
     }
@@ -261,6 +266,7 @@ class ScheduleViewModel(
             val saved = store.schedules()
             scheduler.cancelAll(saved)
             store.deleteAll()
+            if (store.isPaused()) store.setPaused(false)
             onSchedulesChanged()
         }
     }

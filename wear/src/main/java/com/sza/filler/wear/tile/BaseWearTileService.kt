@@ -17,8 +17,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // Ported from FastMediaSorter (wear/src/main/java/com/sza/fastmediasorter/wear/tile/BaseWearTileService.kt,
-// S1955, S2511, S4941; FILLER-0089). Deliberate differences:
+// S1955, S2511, S4941; FILLER-0089, FILLER-0117). Deliberate differences:
 // - removes Hilt/Dagger/Timber dependencies and uses CallbackToFutureAdapter instead of Guava SettableFuture;
+// - dispatches in-place LoadAction clicks via handleTileAction on Dispatchers.Main.immediate before IO content load;
 // - loads FillerTileContent on Dispatchers.IO and builds ProtoLayout trees via WearTileLayoutBuilder.
 
 /**
@@ -31,6 +32,9 @@ abstract class BaseWearTileService : TileService() {
 
     protected abstract suspend fun loadTileContent(): FillerTileContent
 
+    /** Handles an in-place [androidx.wear.protolayout.ActionBuilders.LoadAction] click on the main thread. */
+    protected open suspend fun handleTileAction(clickableId: String) = Unit
+
     protected open fun createLayoutBuilder(): WearTileLayoutBuilder = WearTileLayoutBuilder(this)
 
     @Suppress("TooGenericExceptionCaught")
@@ -39,6 +43,10 @@ abstract class BaseWearTileService : TileService() {
     ): ListenableFuture<TileBuilders.Tile> = CallbackToFutureAdapter.getFuture { completer ->
         val job = serviceScope.launch {
             try {
+                val clickableId = requestParams.currentState.lastClickableId
+                if (clickableId.isNotEmpty()) {
+                    handleTileAction(clickableId)
+                }
                 val (content, layouts) = withContext(Dispatchers.IO) {
                     loadTileContent() to createLayoutBuilder()
                 }

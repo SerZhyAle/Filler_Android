@@ -24,11 +24,11 @@
 <p class="lead">Filler füllt den freien Speicherplatz eines lokalen Speichergeräts mit temporären Dateien und löscht danach jede selbst erstellte Datei wieder, wobei Ihre eigenen Dateien unberührt bleiben. Dieser Bildschirm startet manuelle Läufe auf Abruf, setzt unterbrochene Läufe fort und öffnet Zeitpläne und Einstellungen.</p>
 <h2>In dieser Reihenfolge</h2>
 <ol class="order">
-<li>Prüfen Sie das gewählte Ziel <a class="ref" href="#place">1</a> oder tippen Sie auf Ordner wählen <a class="ref" href="#choose-folder">2</a>, um über die Android-Ordnerauswahl Zugriff auf den internen Speicher oder eine Speicherkarte zu gewähren.</li>
-<li>Lesen Sie den gemessenen freien Speicherplatz <a class="ref" href="#free-space">3</a> ab und passen Sie den 7-stufigen Reserve-Schieberegler <a class="ref" href="#reserve">4</a> an, wenn Sie weniger als 1 GiB frei lassen möchten (bis zum Minimum von 10 MiB).</li>
-<li>Tippen Sie auf Füllung starten <a class="ref" href="#start">5</a> und bestätigen Sie den Zusammenfassungsdialog <span class="nb"><a class="ref" href="#confirmation">6</a>.</span></li>
-<li>Lassen Sie die App geöffnet <a class="ref" href="#keep-open">8</a>, während Bytes geschrieben werden <a class="ref" href="#progress">7</a>, oder tippen Sie auf Stoppen und Dateien löschen <a class="ref" href="#stop">9</a>, um sofort abzubrechen und aufzuräumen.</li>
-<li>Wenn ein vorheriger Lauf vor dem Abschluss gestoppt wurde, nutzen Sie Rest füllen <a class="ref" href="#resume">10</a> oder Verbleibende Dateien löschen <span class="nb"><a class="ref" href="#cleanup">11</a>.</span></li>
+<li>Prüfen Sie das gewählte Ziel oder tippen Sie auf Ordner wählen, um über die Android-Ordnerauswahl Zugriff auf den internen Speicher oder eine Speicherkarte zu gewähren.</li>
+<li>Lesen Sie den gemessenen freien Speicherplatz ab und passen Sie den Reserve-Schieberegler an, wenn Sie weniger als die Standardreserve von 1 GB (etwa 1,1 GB) frei lassen möchten, bis hinunter zu 10 MB.</li>
+<li>Tippen Sie auf Füllung starten und bestätigen Sie den Zusammenfassungsdialog.</li>
+<li>Lassen Sie die App geöffnet, während Bytes geschrieben werden, oder tippen Sie auf Stoppen und Dateien löschen, um sofort abzubrechen und aufzuräumen.</li>
+<li>Wenn ein vorheriger Lauf vor dem Abschluss gestoppt wurde, nutzen Sie Rest füllen oder Verbleibende Dateien löschen.</li>
 </ol>
 <h2>Die Elemente</h2>
 <div class="elements">
@@ -41,9 +41,9 @@
 </div>
 </details>
 <details class="el" id="choose-folder">
-<summary><span class="mk">2</span><span><span class="name">Ordner wählen</span><span class="one">Gewährt SAF-Zugriff auf einen Ordner im internen Speicher oder auf einer Speicherkarte.</span></span></summary>
+<summary><span class="mk">2</span><span><span class="name">Ordner wählen</span><span class="one">Öffnet die System-Ordnerauswahl von Android für den internen Speicher oder eine Speicherkarte.</span></span></summary>
 <div class="full">
-<p>Öffnet die Android-Ordnerauswahl, damit Sie über das Storage Access Framework (SAF) Schreibzugriff auf einen bestimmten lokalen Ordner erteilen können. Entfernte oder Cloud-Anbieter werden abgelehnt, da Filler nur auf lokalen Gerätespeicher schreibt. Während eines laufenden Vorgangs deaktiviert.</p>
+<p>Öffnet die System-Ordnerauswahl von Android, damit Sie einen lokalen Ordner wählen und Filler die Schreibberechtigung dafür erteilen können. Entfernte oder Cloud-Anbieter werden abgelehnt, da Filler nur auf lokalen Gerätespeicher schreibt. Während eines laufenden Vorgangs deaktiviert.</p>
 </div>
 </details>
 <details class="el" id="use-app-folder">
@@ -56,12 +56,19 @@
 <summary><span class="mk">3</span><span><span class="name">Freier Speicherplatz</span><span class="one">Zeigt den aktuell gemessenen freien Speicherplatz auf dem Zielspeicher an.</span></span></summary>
 <div class="full">
 <p>Filler misst vor dem Start den verfügbaren Speicherplatz auf dem gewählten Volume. Temporäre Dateien werden in diesen freien Bereich abzüglich der für das System reservierten Reserve geschrieben.</p>
+<p>Unter dieser Zeile zeigt ein schmaler Balken die Kapazität des Speichers: den bereits belegten Teil, den Teil, den der Lauf beschreibt, und den für das System freigehaltenen Teil, dazu die Größen für gesamt, belegt, zu füllen und frei gehalten. Der Balken bewegt sich mit dem Reserve-Regler und bleibt verborgen, solange der freie Speicher nicht gemessen werden kann.</p>
 </div>
 </details>
 <details class="el" id="reserve">
-<summary><span class="mk">4</span><span><span class="name">Für das System frei gehaltener Platz</span><span class="one">7-stufiger Schieberegler von 10 MiB bis zur Standardreserve von 1 GiB.</span></span></summary>
+<summary><span class="mk">4</span><span><span class="name">Für das System frei gehaltener Platz</span><span class="one">Schieberegler von 10 MB bis zur Standardreserve von 1 GB (etwa 1,1 GB).</span></span></summary>
 <div class="full">
-<p>Der Schieberegler bietet 7 feste Stufen (10 MiB, 50 MiB, 100 MiB, 250 MiB, 500 MiB, 750 MiB und 1 GiB). Die letzte Stufe (1 GiB) ist die übliche sichere Reserve für den nächsten Lauf. Ein kleinerer Wert füllt näher an die Kapazität, lässt dem System währenddessen aber weniger Platz; die Wahl gilt nur für den nächsten manuellen Lauf. Während eines aktiven Laufs ausgeblendet.</p>
+<p>Bewegen Sie den Schieberegler zwischen den festen Reservestufen von 10 MB bis zur Standardreserve von 1 GB (10 MB, 25 MB, 50 MB, 100 MB, 250 MB, 500 MB und 1 GB; in der Dezimalanzeige von Android kann das etwa 1,1 GB entsprechen). Dies ist der für das System freigehaltene Platz, getrennt von den Füllmengen unter Fülloptionen. Ein kleinerer Wert füllt näher an die Kapazität, lässt dem System und anderen Apps währenddessen aber weniger Platz; die Wahl gilt nur für den nächsten manuellen Lauf. Während eines aktiven Laufs ausgeblendet.</p>
+</div>
+</details>
+<details class="el" id="fill-options">
+<summary><span class="mk">4.1</span><span><span class="name">Fülloptionen</span><span class="one">Optionale Zahl der Durchgänge (1 bis 3) und Menge pro Durchgang.</span></span></summary>
+<div class="full">
+<p>Tippen Sie auf Fülloptionen, um zwei optionale Regler zu öffnen. Durchgänge führt 1, 2 oder 3 Füllungen nacheinander aus; die Dateien jedes Durchgangs werden gelöscht, bevor der nächste beginnt, und die Laufansicht zeigt Durchgang 2 von 3. Menge schreibt den gesamten freien Speicher über dem freigehaltenen Teil oder 1 GB, 5 GB, 10 GB, 25 GB bzw. eine eigene GB-Zahl pro Durchgang; passt weniger, wird auf das Passende gekürzt. Die Bestätigung nennt Durchgänge und Menge und warnt, dass weitere Durchgänge den Flash-Verschleiß erhöhen. Stopp löscht die Dateien des aktuellen Durchgangs, und kein weiterer beginnt. Geplante Füllungen und die Uhr laufen immer mit einem Durchgang.</p>
 </div>
 </details>
 <h3>Manueller Lauf und Wiederherstellung</h3>
@@ -71,16 +78,23 @@
 <p>Aktiviert, wenn ein lokaler Ordner ausgewählt ist, der freie Speicherplatz die gewählte Reserve übersteigt und keine Restdateien eines früheren Laufs auf Bereinigung warten.</p>
 </div>
 </details>
+<details class="el" id="history">
+<summary><span class="mk">5.1</span><span><span class="name">Laufverlauf</span><span class="one">Öffnet die Liste der letzten manuellen Läufe, die auf diesem Telefon gespeichert sind.</span></span></summary>
+<div class="full">
+<p>Zeigt bis zu 50 manuelle Läufe, neueste zuerst: Datum und Uhrzeit, Ordner und Speicher, geschriebene Menge, Dauer, Durchschnittsgeschwindigkeit und wie jeder Lauf endete, einschließlich der Frage, ob seine temporären Dateien gelöscht wurden. Leeren löscht die Liste. Die Liste bleibt auf diesem Telefon, und geplante Läufe führen ihren eigenen Verlauf unter Zeitpläne.</p>
+</div>
+</details>
 <details class="el" id="confirmation">
 <summary><span class="mk">6</span><span><span class="name">Bestätigung</span><span class="one">Zeigt geplante Bytes, Zielordner und behaltene Reserve vor dem Schreiben an.</span></span></summary>
 <div class="full">
-<p>Vor dem Schreiben zeigt eine Bestätigungsabfrage, wie viele Daten geschrieben werden, den Ordner und das Volume sowie den verbleibenden freien Platz. Wenn Sie die Reserve unter 1 GiB gesenkt haben, weist ein zusätzlicher Warnhinweis darauf hin. Bestätigen startet das Schreiben; Abbrechen ändert nichts.</p>
+<p>Vor dem Schreiben zeigt eine Bestätigungsabfrage, wie viele Daten geschrieben werden, den Ordner und das Volume sowie den verbleibenden freien Platz. Wenn Sie die Reserve unter die Standardreserve von 1 GB (etwa 1,1 GB) gesenkt haben, weist eine zusätzliche Warnung darauf hin, dass dem System und anderen Apps weniger Platz bleibt. Bestätigen startet das Schreiben; Abbrechen ändert nichts.</p>
 </div>
 </details>
 <details class="el" id="progress">
 <summary><span class="mk">7</span><span><span class="name">Fortschritt</span><span class="one">Zeigt geschriebene Bytes, Prozentwert und geschätzte Restzeit an.</span></span></summary>
 <div class="full">
 <p>Sichtbar während des Schreibens oder Löschens temporärer Dateien. Zeigt den Fortschrittsbalken, geschriebene gegenüber geplanten Bytes, Prozentsatz und eine laufende Zeitschätzung.</p>
+<p>Unter Prozent und Restzeit wird die Schreibgeschwindigkeit angezeigt. In den ersten Sekunden steht dort, dass sie berechnet wird, danach folgt sie der Geschwindigkeit des Speichers.</p>
 </div>
 </details>
 <details class="el" id="keep-open">
@@ -114,6 +128,7 @@
 <summary><span class="mk">12</span><span><span class="name">Ergebnis</span><span class="one">Meldet, wie der letzte Lauf oder die letzte Bereinigung endete, sowie nächste Schritte.</span></span></summary>
 <div class="full">
 <p>Zeigt insgesamt geschriebene und gelöschte Bytes, eine Abbruchbestätigung oder Hinweise zum Speicherzugriff bei einem Fehler.</p>
+<p>Nach einem Lauf nennt sie außerdem die verstrichene Zeit und die durchschnittliche Schreibgeschwindigkeit, bei einem gestoppten oder fehlgeschlagenen Lauf auch die geschriebene Menge.</p>
 </div>
 </details>
 <h3>Symbolleiste und Uhr-App</h3>

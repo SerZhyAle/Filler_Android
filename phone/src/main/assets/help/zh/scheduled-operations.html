@@ -24,11 +24,11 @@
 <p class="lead">定时填充会在您设置的时间与间隔在后台运行 Filler，即使应用已关闭或在设备重启后亦然。此界面用于启用计划、打开编辑器、运行或暂停任务以及查看运行历史。</p>
 <h2>按此顺序操作</h2>
 <ol class="order">
-<li>打开使用定时填充 <span class="nb"><a class="ref" href="#master">1</a>。</span>在 Android 13 及更高版本上，若显示允许通知 <a class="ref" href="#notifications">2</a> 请点击授权，以便后台运行显示状态通知。</li>
-<li>点击添加 <a class="ref" href="#add">3</a> 打开弹窗计划编辑器 <a class="ref" href="#editor">9</a>，选择文件夹、开始时间、重复间隔、保留空间和静音模式。</li>
-<li>在计划列表中检查已保存的卡片 <span class="nb"><a class="ref" href="#schedules">8</a>。</span>使用卡片开关启用或停用单个计划，或点击立即运行立刻测试。</li>
-<li>打开卡片历史或顶部历史面板 <a class="ref" href="#log">6</a> 查看记录的结果与技术详情 <span class="nb"><a class="ref" href="#run-history">10</a>。</span></li>
-<li>使用全部暂停 <a class="ref" href="#pause-all">5</a> 暂时挂起所有计划，或使用全部立即运行 <a class="ref" href="#run-all">4</a> 立即执行一次每个已启用的计划。</li>
+<li>打开使用定时填充。在 Android 13 及更高版本上，若显示允许通知 请点击授权，以便后台运行显示状态通知。</li>
+<li>点击添加 打开弹窗计划编辑器，选择文件夹、开始时间、重复间隔、保留空间和静音模式。</li>
+<li>在计划列表中检查已保存的卡片。使用卡片开关启用或停用单个计划，或点击立即运行立刻测试。</li>
+<li>打开卡片历史或顶部历史面板 查看记录的结果与技术详情。</li>
+<li>使用全部暂停 暂时挂起所有计划，或使用全部立即运行 立即执行一次每个已启用的计划。</li>
 </ol>
 <h2>界面元素</h2>
 <div class="elements">
@@ -49,7 +49,7 @@
 <details class="el" id="add">
 <summary><span class="mk">3</span><span><span class="name"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>添加</span><span class="one">打开弹窗计划编辑器以创建新的定时填充。</span></span></summary>
 <div class="full">
-<p>为已知存储卷或通过 SAF 授权的文件夹创建新的后台填充计划。模态表单的各项字段见下方<a href="#editor">计划编辑器</a>。</p>
+<p>为已知文件夹或通过 Android 系统文件夹选择器选中的文件夹创建新的后台填充计划。表单的每个字段说明见下方<a href="#editor">计划编辑器</a>。</p>
 </div>
 </details>
 <details class="el" id="run-all">
@@ -89,14 +89,14 @@
 <details class="el" id="editor">
 <summary><span class="mk">9</span><span><span class="name">计划编辑器</span><span class="one">用于设置文件夹、HH:MM 开始时间、间隔、保留空间和静音模式的弹窗。</span></span></summary>
 <div class="full">
-<p>从下拉列表选择已知存储文件夹，或点击本地文件夹通过 SAF 授权新文件夹。在 HH:MM 字段或时间选择器中设置开始时间，按小时和分钟设置重复间隔（遵守 WorkManager 的 15 分钟下限），同时实时查看自动更新的下次运行预览。在 7 档滑块上选择单个计划的保留空间，按需开启免打扰通知，然后点击保存操作验证可写性并确认。</p>
+<p>从列表中选择已知存储文件夹，或点击选择文件夹..以在 Android 系统文件夹选择器中选择本地文件夹并授予写入权限。使用 HH:MM 字段或时间选择器设置开始时间，并以小时和分钟设置重复间隔（最短 15 分钟），同时查看自动更新的下次运行预览。使用保留空间滑块设置留给系统的可用空间（从 10 MB 到默认约 1.1 GB，与填充量相互独立），按需开启抑制通知，然后点击保存以验证可写性并确认。</p>
 <p>新建计划时，Filler 界面上选择的文件夹已预先选中。如果那里没有选择文件夹，或当前无法写入，则改为选中应用文件夹。</p>
 </div>
 </details>
 <details class="el" id="run-history">
 <summary><span class="mk">10</span><span><span class="name">运行历史与详情</span><span class="one">单卡运行日志、上次运行状态弹窗及详情展开。</span></span></summary>
 <div class="full">
-<p>点击卡片上的历史会打开该计划的已记录运行（成功、跳过或失败）。点击卡片上的警告或错误角标会打开上次运行弹窗解释跳过或失败原因，并附带完整历史快捷入口。包含延迟说明或技术错误文本的条目提供详情按钮。</p>
+<p>点击卡片上的历史会打开该计划的已记录运行（成功、跳过、已停止或失败）。点击卡片上的警告或错误角标会打开上次运行弹窗解释跳过或失败原因，并附带完整历史快捷入口。包含延迟说明或技术错误文本的条目提供详情按钮。</p>
 </div>
 </details>
 <details class="el" id="widget">

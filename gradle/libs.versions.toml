@@ -9,9 +9,9 @@ agp = "9.2.1"
 # runtime behaviour; the Play requirement is re-read when a package is about to ship.
 compile-sdk = "37"
 target-sdk = "37"
-min-sdk = "26"
+min-sdk = "24"
 # The watch app's floor is Wear OS 2 (API 28), the value of the FastMediaSorter watch module and of the sibling
-# watch apps (StreamsPlayer_mob, Tourist_mob); the shared filler-core (minSdk 26) sits below it. A named entry,
+# watch apps (StreamsPlayer_mob, Tourist_mob); the shared filler-core (minSdk 24) sits below it. A named entry,
 # not a suffix of min-sdk, so the two accessors do not nest.
 wear-min-sdk = "28"
 
@@ -29,6 +29,7 @@ compose-bom = "2024.12.01"
 androidx-wear-compose = "1.4.1"
 androidx-wear-input = "1.1.0"
 androidx-wear-tiles = "1.6.2"
+androidx-watchface-complications-data-source-ktx = "1.3.0"
 androidx-protolayout = "1.4.2"
 androidx-wear-remote-interactions = "1.1.0"
 androidx-concurrent-futures-ktx = "1.2.0"
@@ -44,8 +45,18 @@ robolectric = "4.16.1"
 androidx-wear-ongoing = "1.0.0"
 # The scheduler of the scheduled fill (S0025, owner decision 2026-11-13 Q1): the pin of the FastMediaSorter scheduler
 # the run semantics are ported from (its gradle/libs.versions.toml, read-only, 2026-11-14). WorkManager needs API 23;
-# the floor here is 26, so no reach shrinks.
+# the phone floor is 24, so no reach shrinks.
 androidx-work = "2.10.1"
+# java.time on Android 7.0 and 7.1 (FILLER-0138): the phone module desugars it, the pin of FastMediaSorter and
+# StreamsPlayer_mob. Without java.nio.file, which filler-core does not use below API 26.
+desugar-jdk-libs = "2.1.5"
+# Shared Wear UI kit AARs (ANDROID-WEAR-UI-KIT 0.1, minSdk 28, watch module only, FILLER-0262).
+sza-wear-kit-core = "26.1229.0620"
+sza-wear-kit-backdrop = "26.1229.0740"
+# Shared pure-JVM diagnostics library (ANDROID-CORE-ENGINE, DIAGNOSTIC-REPORT 0.17, API 23+, FILLER-0260).
+sza-core-diagnostics = "26.1227.1930"
+# Shared build convention plugin (version stamp and release signing, FILLER-0261).
+sza-android-conventions = "26.1227.1924"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidx-activity-compose" }
@@ -69,6 +80,7 @@ androidx-wear-compose-material = { group = "androidx.wear.compose", name = "comp
 androidx-wear-compose-navigation = { group = "androidx.wear.compose", name = "compose-navigation", version.ref = "androidx-wear-compose" }
 androidx-wear-input = { group = "androidx.wear", name = "wear-input", version.ref = "androidx-wear-input" }
 androidx-wear-tiles = { group = "androidx.wear.tiles", name = "tiles", version.ref = "androidx-wear-tiles" }
+androidx-watchface-complications-data-source-ktx = { group = "androidx.wear.watchface", name = "watchface-complications-data-source-ktx", version.ref = "androidx-watchface-complications-data-source-ktx" }
 androidx-protolayout = { group = "androidx.wear.protolayout", name = "protolayout", version.ref = "androidx-protolayout" }
 androidx-protolayout-material = { group = "androidx.wear.protolayout", name = "protolayout-material", version.ref = "androidx-protolayout" }
 androidx-protolayout-expression = { group = "androidx.wear.protolayout", name = "protolayout-expression", version.ref = "androidx-protolayout" }
@@ -84,8 +96,13 @@ kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "androidx-work" }
 androidx-wear-ongoing = { group = "androidx.wear", name = "wear-ongoing", version.ref = "androidx-wear-ongoing" }
+desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugar-jdk-libs" }
+sza-wear-kit-core = { group = "com.sza.ui", name = "wear-kit-core", version.ref = "sza-wear-kit-core" }
+sza-wear-kit-backdrop = { group = "com.sza.ui", name = "wear-kit-backdrop", version.ref = "sza-wear-kit-backdrop" }
+sza-core-diagnostics = { group = "com.sza.core", name = "core-diagnostics", version.ref = "sza-core-diagnostics" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin-compose" }
+sza-android-conventions = { id = "com.sza.build.android-conventions", version.ref = "sza-android-conventions" }

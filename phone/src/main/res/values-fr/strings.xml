@@ -2,4 +2,5 @@
 <resources>
     <string name="splash_slogan">L\'ennemi ne le trouvera pas..</string>
     <string name="background_operation_bar_description">Opération en arrière-plan en cours</string>
+    <string name="toolbar_more_options">Plus d\'options</string>
 </resources>

@@ -34,6 +34,19 @@
     <color name="cancel_button_bg">#FFF4D9DE</color>
     <color name="cancel_button_on">#FF5A1F2A</color>
 
+    <!-- Interrupted-fill recovery warning card palette (FILLER-0226): warm amber day surface (12+:1 text, 4.6+:1 accent). -->
+    <color name="recovery_warning_bg">#FFFFF4E0</color>
+    <color name="recovery_warning_stroke">#FFC65100</color>
+    <color name="recovery_warning_accent">#FFC65100</color>
+    <color name="recovery_warning_on_bg">#FF3E2200</color>
+
+    <!-- Theme picker swatches of the plain Light and Dark modes (FILLER-0256). They are fixed on purpose:
+         no values-night override, so a swatch shows its own theme in either night mode. -->
+    <color name="theme_swatch_light_background">#FFFFFFFF</color>
+    <color name="theme_swatch_light_primary">#FF1976D2</color>
+    <color name="theme_swatch_dark_background">#FF121212</color>
+    <color name="theme_swatch_dark_primary">#FF64B5F6</color>
+
     <!-- Six custom accent theme palettes ported from FastMediaSorter (S0569 / S0611). -->
     <color name="theme_dark_green_primary">#FF81C784</color>
     <color name="theme_dark_green_primary_variant">#FF1B5E20</color>
@@ -155,8 +168,14 @@
     <color name="theme_light_red_secondary_container">#FFECCACA</color>
     <color name="theme_light_red_on_secondary_container">#FF3A1B1B</color>
 
-    <!-- Scheduled Tasks AppWidget surface colors (ported from FastMediaSorter widget_background.xml / widget_item_background.xml; FILLER-0086). -->
+    <!-- Scheduled Tasks AppWidget surface colors (ported from FastMediaSorter widget_background.xml / widget_item_background.xml; FILLER-0086, FILLER-0232, FILLER-0234). -->
     <color name="widget_bg_fill">#E6121212</color>
     <color name="widget_bg_stroke">#33FFFFFF</color>
     <color name="widget_item_bg_fill">#4DFFFFFF</color>
+    <color name="widget_paused_accent">#FFFFD54F</color>
+    <color name="widget_paused_text">#99FFFFFF</color>
+    <color name="widget_secondary_text">#B3FFFFFF</color>
+    <color name="widget_status_ok">#FF81C784</color>
+    <color name="widget_status_error">#FFEF9A9A</color>
+    <color name="widget_status_running">#FF64B5F6</color>
 </resources>

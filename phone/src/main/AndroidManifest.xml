@@ -90,13 +90,16 @@
             android:exported="false"
             android:parentActivityName=".ui.filler.FillerActivity" />
 
-        <!-- The boot re-queue of the scheduled fill (S0025): after a restart or an update, the next slots are queued. -->
+        <!-- The boot and clock/timezone re-queue of the scheduled fill (S0025, FILLER-0122): after a restart,
+             an app update, or a device clock/timezone change, stored slots are realigned and queued. -->
         <receiver
             android:name=".run.FillScheduleBootReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
 

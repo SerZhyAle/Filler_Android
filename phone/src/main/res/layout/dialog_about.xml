@@ -7,8 +7,14 @@
      dialog's preferred padding, which a custom view does not get by itself; the column scrolls where a low window
      or a large font leaves too little height. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scrollAbout"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:fadeScrollbars="false"
+    android:fadingEdgeLength="@dimen/scroll_fade_length"
+    android:overScrollMode="ifContentScrolls"
+    android:requiresFadingEdge="vertical"
+    android:scrollbars="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,7 +22,8 @@
         android:orientation="vertical"
         android:paddingStart="?attr/dialogPreferredPadding"
         android:paddingTop="@dimen/filler_spacing_16"
-        android:paddingEnd="?attr/dialogPreferredPadding">
+        android:paddingEnd="?attr/dialogPreferredPadding"
+        android:paddingBottom="@dimen/filler_spacing_16">
 
         <TextView
             android:id="@+id/txtAboutDescription"

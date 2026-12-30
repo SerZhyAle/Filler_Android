@@ -196,8 +196,65 @@ class FillerEngineTest {
         assertFalse(storage.cleaned)
         assertEquals(pending, journal.pending)
     }
+
+    // FILLER-0225: resumed runs honor persisted fill limit and count existing session bytes in progress/totals.
+
+    @Test
+    fun `run persists reserve and limit in the started session`() = runTest {
+        val limit = 5L shl 20
+        storage.available = 10 * RESERVE
+
+        val result = engine.run(target, RESERVE, limit)
+
+        assertEquals(FillerResult.Finished(limit, true), result)
+        assertEquals(RESERVE, journal.lastBegun?.reserveBytes)
+        assertEquals(limit, journal.lastBegun?.limitBytes)
+    }
+
+    @Test
+    fun `resume honors session limit and counts already-written bytes in progress and total`() = runTest {
+        val limit = 15L shl 20
+        val priorWritten = 3L shl 20
+        val pending = FillerSession("pending", target, reserveBytes = RESERVE, limitBytes = limit)
+        journal.pending = pending
+        journal.recordedFiles = 1
+        storage.available = 20 * RESERVE
+        storage.existingSessionBytes = priorWritten
+        val reported = mutableListOf<Long>()
+
+        val result = engine.resume(pending, RESERVE) { reported += it }
+
+        assertEquals(FillerResult.Finished(limit, true), result)
+        assertEquals(limit - priorWritten, storage.appendedTotal)
+        assertTrue(reported.isNotEmpty())
+        assertTrue(reported.first() > priorWritten)
+        assertEquals(limit, reported.last())
+        assertEquals(1, storage.firstCreatedIndex)
+        assertTrue(storage.cleaned)
+        assertTrue(journal.finished)
+    }
+
+    @Test
+    fun `resume whose recorded bytes already reached the limit writes nothing and still cleans up`() = runTest {
+        val limit = 15L shl 20
+        val pending = FillerSession("pending", target, reserveBytes = RESERVE, limitBytes = limit)
+        journal.pending = pending
+        journal.recordedFiles = 1
+        storage.available = 20 * RESERVE
+        storage.existingSessionBytes = limit
+
+        val result = engine.resume(pending, RESERVE)
+
+        assertEquals(FillerResult.Finished(limit, true), result)
+        assertEquals(0L, storage.appendedTotal)
+        assertEquals(null, storage.firstCreatedIndex)
+        assertTrue(storage.cleaned)
+        assertTrue(journal.finished)
+    }
+
     private class FakeJournal : FillerJournal {
         var pending: FillerSession? = null
+        var lastBegun: FillerSession? = null
         var recordedFiles = 0
         var began = false
         var prepared = false
@@ -206,9 +263,16 @@ class FillerEngineTest {
 
         override suspend fun pendingSessions(): List<FillerSession> = listOfNotNull(pending)
 
-        override suspend fun begin(target: FillerTarget): FillerSession {
+        override suspend fun begin(target: FillerTarget): FillerSession = begin(target, null, null)
+
+        override suspend fun begin(
+            target: FillerTarget,
+            reserveBytes: Long?,
+            limitBytes: Long?,
+        ): FillerSession {
             began = true
-            val session = FillerSession("session", target)
+            val session = FillerSession("session", target, reserveBytes, limitBytes)
+            lastBegun = session
             pending = session
             return session
         }
@@ -234,6 +298,9 @@ class FillerEngineTest {
         var valid = true
         var unknownSpace = false
         var available = INITIAL_SPACE
+        var existingSessionBytes = 0L
+        var appendedTotal = 0L
+            private set
         var writeFails = false
         var cancelWrite = false
         var cleanupSucceeds = true
@@ -258,7 +325,10 @@ class FillerEngineTest {
             if (cancelWrite) throw CancellationException("test")
             check(!writeFails)
             available -= count
+            appendedTotal += count
         }
+
+        override suspend fun writtenBytes(session: FillerSession): Long = existingSessionBytes
 
         override suspend fun cleanup(session: FillerSession): Boolean {
             cleaned = true

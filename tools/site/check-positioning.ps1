@@ -34,17 +34,34 @@ param(
     [string]$Root = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '..\filedo-cli.ps1')
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $docRel = 'docs/SPECIFICATION_POSITIONING.md'
 $cfgRel = 'tools/site/positioning-surfaces.json'
 
 $findings = [System.Collections.Generic.List[string]]::new()
 $unverified = [System.Collections.Generic.List[string]]::new()
+$pathKinds = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
+$textCache = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
+function Warm-PathKinds([string[]]$Paths) {
+    $need = @($Paths | Where-Object { $_ } | ForEach-Object { ConvertTo-FileDoFullPath $_ } | Where-Object { -not $pathKinds.ContainsKey($_) } | Sort-Object -Unique)
+    if ($need.Count -eq 0) { return }
+    foreach ($info in @(Get-FileDoPathInfo -Path $need)) { $pathKinds[$info.Path] = $info.Kind }
+}
+function Warm-FileTexts([string[]]$Paths) {
+    $fulls = @($Paths | Where-Object { $_ } | ForEach-Object { ConvertTo-FileDoFullPath $_ } | Sort-Object -Unique)
+    Warm-PathKinds $fulls
+    $need = @($fulls | Where-Object { $pathKinds[$_] -eq 'file' -and -not $textCache.ContainsKey($_) })
+    if ($need.Count -eq 0) { return }
+    foreach ($item in @(Get-FileDoText -Path $need)) { $textCache[$item.Path] = $item.Text }
+}
 function Add-Finding([string]$Class, [string]$Message) { $findings.Add("${Class}: $Message") }
 function Read-Text([string]$Rel) {
-    $path = Join-Path $Root $Rel
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { $unverified.Add("$Rel is missing"); return $null }
-    return [IO.File]::ReadAllText($path, $utf8)
+    $path = ConvertTo-FileDoFullPath (Join-Path $Root $Rel)
+    Warm-PathKinds @($path)
+    if ($pathKinds[$path] -ne 'file') { $unverified.Add("$Rel is missing"); return $null }
+    if (-not $textCache.ContainsKey($path)) { $textCache[$path] = (Get-FileDoText -Path $path).Text }
+    return $textCache[$path]
 }
 function Stop-Unverified {
     foreach ($r in $unverified) { Write-Output "COULD NOT VERIFY - $r" }
@@ -53,6 +70,7 @@ function Stop-Unverified {
 }
 
 # ---- the sources ----
+Warm-FileTexts @((Join-Path $Root $docRel), (Join-Path $Root $cfgRel))
 $doc = Read-Text $docRel
 $cfgText = Read-Text $cfgRel
 $cfg = $null
@@ -91,6 +109,7 @@ foreach ($g in ($entries | Group-Object file)) {
 }
 
 # ---- the order on each surface ----
+Warm-FileTexts @($entries | ForEach-Object { Join-Path $Root ([string]$_.file) })
 $checked = 0
 foreach ($e in $entries) {
     $file = [string]$e.file

@@ -5,6 +5,7 @@
     <string name="filler_use_app_folder">Использовать папку приложения</string>
     <string name="filler_no_folder">Папка не выбрана. Выберите папку во встроенной памяти или на карте памяти.</string>
     <string name="filler_location">Папка %1$s на носителе %2$s</string>
+    <string name="filler_location_app_folder">Папка приложения (%1$s)</string>
     <string name="filler_volume_internal">Внутренний общий накопитель</string>
     <string name="filler_free_space">Свободно: %1$s</string>
     <string name="filler_free_space_unknown">Свободно: не измерено</string>
@@ -17,11 +18,16 @@
     <string name="filler_keep_open">Держите приложение открытым, пока идёт заполнение. Если закрыть приложение, заполнение остановится, а файлы останутся, пока приложение не откроют снова.</string>
     <string name="filler_confirm_title">Заполнить свободное место?</string>
     <string name="filler_confirm_message">В папку %2$s на носителе %3$s будет записано около %1$s временных файлов, свободными останутся %4$s. Файлы удаляются, когда заполнение завершится или будет остановлено.</string>
+    <string name="filler_confirm_message_app_folder">В папку приложения (%2$s) будет записано около %1$s временных файлов, свободными останутся %3$s. Файлы удаляются, когда заполнение завершится или будет остановлено.</string>
     <string name="filler_confirm_positive">Заполнить</string>
+    <string name="cancel">Отмена</string>
+    <string name="ok">ОК</string>
     <string name="filler_resume">Заполнить остаток</string>
     <string name="filler_retry_cleanup">Удалить оставшиеся файлы</string>
-    <string name="filler_pending_cleanup">Временные файлы прошлого запуска ещё лежат на носителе %1$s. Подключите его и нажмите «Удалить оставшиеся файлы», прежде чем заполнять снова.</string>
-    <string name="filler_pending_resume">Прошлое заполнение на носителе %1$s не завершилось, его временные файлы ещё там. Заполните остаток или нажмите «Удалить оставшиеся файлы».</string>
+    <string name="filler_pending_title">После незавершённого заполнения остались временные файлы</string>
+    <string name="filler_pending_cleanup">Временные файлы прошлого запуска ещё остались (%1$s). Подключите этот накопитель и нажмите «Удалить оставшиеся файлы», прежде чем заполнять снова.</string>
+    <string name="filler_pending_resume">Прошлое заполнение не завершилось (%1$s), его временные файлы ещё там. Удалите оставшиеся файлы или заполните остаток.</string>
+    <string name="filler_pending_resume_sized">После незавершённого заполнения осталось около %1$s временных файлов (%2$s). Удалите оставшиеся файлы, чтобы освободить место, или заполните остаток.</string>
     <string name="filler_result_done">Готово: записано и снова удалено %1$s.</string>
     <string name="filler_result_cancelled">Заполнение остановлено. Временные файлы удалены.</string>
     <string name="filler_result_failed">Запись остановлена: накопитель сообщил об ошибке. Временные файлы удалены.</string>
@@ -34,12 +40,32 @@
     <string name="filler_result_busy">Заполнение уже идёт.</string>
     <string name="filler_reserve_slider_description">Место, остающееся свободным для системы</string>
     <string name="filler_confirm_reserve_lowered">Это меньше обычных %1$s, поэтому у системы и других приложений остаётся меньше места, пока идёт заполнение.</string>
+    <string name="filler_gauge_total">Всего %1$s</string>
+    <string name="filler_gauge_used">занято %1$s</string>
+    <string name="filler_gauge_fill">будет заполнено %1$s</string>
+    <string name="filler_gauge_kept">остаётся свободным %1$s</string>
+    <string name="filler_speed_line">Скорость записи: %1$s</string>
+    <string name="filler_speed_calculating">Скорость записи: считается..</string>
+    <string name="filler_speed_value">%1$s/с</string>
+    <string name="filler_speed_none">не измерена</string>
+    <string name="filler_run_stats_time">Время: %1$s, средняя скорость: %2$s.</string>
+    <string name="filler_run_stats">Записано %1$s за %2$s, средняя скорость: %3$s.</string>
+    <string name="filler_history">История запусков</string>
+    <string name="filler_history_empty">Ручных запусков пока нет</string>
+    <string name="filler_history_clear">Очистить</string>
+    <string name="filler_history_clear_title">Очистить историю запусков?</string>
+    <string name="filler_history_clear_message">Удалит все записанные ручные запуски из истории. Ваши файлы на накопителе останутся как есть.</string>
+    <string name="filler_history_head">%1$s - %2$s</string>
+    <string name="filler_history_outcome_done">Завершён, временные файлы удалены</string>
+    <string name="filler_history_outcome_stopped">Остановлен, временные файлы удалены</string>
+    <string name="filler_history_outcome_failed">Ошибка записи, временные файлы удалены</string>
+    <string name="filler_history_outcome_cleanup">Часть временных файлов ещё не удалена</string>
     <string name="help">Справка</string>
     <string name="help_with_key">Справка (F1)</string>
     <!-- Color theme picker (FILLER-0067). -->
     <string name="filler_theme">Цветовая тема</string>
     <string-array name="color_theme_options">
-        <item>Авто (за устройством)</item>
+        <item>Авто (как в системе)</item>
         <item>Светлая</item>
         <item>Тёмная</item>
         <item>Тёмно-зелёная</item>
@@ -61,4 +87,22 @@
     <string name="filler_about_license">Лицензия (MIT)</string>
     <string name="filler_about_source">Исходный код</string>
     <string name="filler_about_support">Поддержка</string>
+    <string name="filler_options">Параметры заполнения</string>
+    <string name="filler_passes">Проходов: %1$d</string>
+    <string name="filler_passes_slider_description">Число проходов заполнения</string>
+    <string name="filler_amount_all">Объём: всё свободное место</string>
+    <string name="filler_amount_value">Объём: %1$s за проход</string>
+    <string name="filler_amount_custom">Объём: свой</string>
+    <string name="filler_amount_slider_description">Объём заполнения</string>
+    <string name="filler_amount_label_all">Всё</string>
+    <string name="filler_amount_label_custom">Свой</string>
+    <string name="filler_amount_custom_hint">Объём в ГБ</string>
+    <string name="filler_amount_capped">Над оставляемым местом помещается только %1$s, поэтому каждый проход запишет около %1$s.</string>
+    <string name="filler_amount_invalid">Введите объём больше нуля.</string>
+    <string name="filler_pass_progress">Проход %1$d из %2$d</string>
+    <string name="filler_confirm_message_multipass">В папку %4$s на носителе %5$s будут записаны временные файлы (проходов: %1$d, примерно по %2$s, всего около %3$s), свободными останутся %6$s. Файлы удаляются после каждого прохода и при остановке.</string>
+    <string name="filler_confirm_message_app_folder_multipass">В папку приложения (%4$s) будут записаны временные файлы (проходов: %1$d, примерно по %2$s, всего около %3$s), свободными останутся %5$s. Файлы удаляются после каждого прохода и при остановке.</string>
+    <string name="filler_size_bytes">%1$d Б</string>
+    <string name="filler_result_done_passes">Готово: записано %1$s (проходов: %2$d) и снова удалено.</string>
+    <string name="filler_confirm_wear">Каждый лишний проход снова записывает флеш-память и добавляет ей износа.</string>
 </resources>

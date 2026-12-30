@@ -15,9 +15,11 @@
         for byte and never edited);
       - no page carries "..." or U+2026 in its text (house style);
       - the landing pages (S0031: index.html, index-ru.html, index-uk.html) also hold: title of at most 60 and description
-        of at most 160 characters, the Open Graph and Twitter cards, a JSON-LD SoftwareApplication block that parses, the
-        identity block, the #get block with the one Google Play link and no other channel, the header link to #get and to
-        the documentation, the nine rows of SITE-FAMILY-MAP in the footer grid, the contact strings, the localized privacy
+        of at most 160 characters, the Open Graph and Twitter cards, a JSON-LD SoftwareApplication block that parses with
+        offers.price "0" (priceCurrency present) and softwareVersion matching tools/site/release-manifest.json, the
+        identity block, the #get block with the Google Play link, the durable GitHub Releases /releases/latest link and the
+        visible release tag/link from release-manifest.json (FILLER-0210), the header link to #get and to
+        the documentation, the 14 rows of SITE-FAMILY-MAP 1.22 in the footer grid, the contact strings, the localized privacy
         link, no en or em dash, no emoji, no promise or readiness word, no cap on a page wrapper in landing.css, the same
         ids, links and counts in the three languages, and the translation pin: tools/site/landing-translation-pin.json
         holds the SHA-256 of the English page's text, and English changing without the pin fails the gate, so a text
@@ -30,9 +32,11 @@
         every own-origin address as an absolute address under the base, each resolving to a file under site/; they are not in
         the sitemap;
       - an address under the base is the site's own origin, not a remote resource, and must resolve to a file under site/;
-      - the landing carries the Support section (#support): the issue tracker link, once on the page, the contact e-mail and
-        no digit in its text (no invented response deadline); every page footer links it, in the page's own language; the
-        header brand of the privacy and not-found pages links the landing of the page's own language.
+      - the landing carries the Support section (#support): the issue tracker link (once in #support and once in <footer>,
+        twice total on the landing), the contact e-mail and no digit in its text (no invented response deadline); every page
+        footer (.footer-bottom) carries the issue tracker link and the support section link in the page's own language, with
+        ru/uk .footer-bottom hub links pointing to https://sza.od.ua/<lang>/ (PAGE-STYLE 3.7); the header brand of the
+        privacy and not-found pages links the landing of the page's own language.
     S0039 added, for the contract SITE-STRUCTURE rule 8, section 8 items D and E and section 9 item F:
       - docs/site-held-addresses.jsonl, one JSON object per line, three kinds. scope (one row): the base address and the paths
         whose every site address must be listed (README.md, docs/play, phone/src/main, wear/src/main). holder (one per outside
@@ -59,42 +63,126 @@ param(
     [switch]$WritePin
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '..\filedo-cli.ps1')
 $base = 'https://serzhyale.github.io/Filler_Android/'
 $playUrl = 'https://play.google.com/store/apps/details?id=com.sza.filler'
+$releasesLatestUrl = 'https://github.com/SerZhyAle/Filler_Android/releases/latest'
 $docsUrl = 'https://github.com/SerZhyAle/Filler_Android#readme'
 $issuesUrl = 'https://github.com/SerZhyAle/Filler_Android/issues'
-# SITE-FAMILY-MAP 1.17 section 2: the landing's footer grid lists every row (the product itself is not a row yet). A row
-# added to the map is added here and to the three landing pages in one edit.
+# SITE-FAMILY-MAP 1.23 section 2: the landing's footer grid lists every row except Filler itself.
+# A row added to the map is added here and to the three hand-written landing pages in one edit.
 $familyMap = @(
-    'https://serzhyale.github.io/FastMediaSorter_mob_v2/', 'https://serzhyale.github.io/FastMediaSorter_Lite/', 'https://serzhyale.github.io/FastMediaSorter_WEB/',
+    'https://fastmediasorter.sza.od.ua/', 'https://serzhyale.github.io/FastMediaSorter_Lite/', 'https://serzhyale.github.io/FastMediaSorter_WEB/',
     'https://serzhyale.github.io/CyrFlip/', 'https://serzhyale.github.io/doc-html-translate/',
-    'https://serzhyale.github.io/FileDO/', 'https://serzhyale.github.io/StreamsPlayer/',
+    'https://serzhyale.github.io/FileDO/', 'https://serzhyale.github.io/StreamsPlayer/', 'https://serzhyale.github.io/StreamsPlayer_Android/',
     'https://serzhyale.github.io/OneClickRunner/', 'https://serzhyale.github.io/universal-agent-kit/', 'https://serzhyale.github.io/DeviceInfo_Android/', 'https://serzhyale.github.io/Tourist_Android/',
+    'https://knc.sza.od.ua/',
+    'https://serzhyale.github.io/sza-windows-suite/',
+    'https://serzhyale.github.io/internal_IP_manager/',
     'https://sza.od.ua'
 )
 $site = Join-Path $Root 'site'
-if (-not (Test-Path -LiteralPath $site -PathType Container)) { Write-Host "site-check: COULD NOT VERIFY (no site/ under $Root)"; exit 2 }
+$pathKinds = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
+$textCache = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
+function Warm-PathKinds([string[]]$Paths) {
+    $need = @($Paths | Where-Object { $_ } | ForEach-Object { ConvertTo-FileDoFullPath $_ } | Where-Object { -not $pathKinds.ContainsKey($_) } | Sort-Object -Unique)
+    if ($need.Count -eq 0) { return }
+    foreach ($info in @(Get-FileDoPathInfo -Path $need)) { $pathKinds[$info.Path] = $info.Kind }
+}
+function Warm-FileTexts([string[]]$Paths) {
+    $fulls = @($Paths | Where-Object { $_ } | ForEach-Object { ConvertTo-FileDoFullPath $_ } | Sort-Object -Unique)
+    Warm-PathKinds $fulls
+    $need = @($fulls | Where-Object { $pathKinds[$_] -eq 'file' -and -not $textCache.ContainsKey($_) })
+    if ($need.Count -eq 0) { return }
+    foreach ($item in @(Get-FileDoText -Path $need)) { $textCache[$item.Path] = $item.Text }
+}
+function Test-Kind([string]$Path, [ValidateSet('any', 'file', 'folder')][string]$Kind = 'any') {
+    $full = ConvertTo-FileDoFullPath $Path
+    Warm-PathKinds @($full)
+    if ($Kind -eq 'any') { return $pathKinds[$full] -ne 'none' }
+    return $pathKinds[$full] -eq $Kind
+}
+function Read-CachedText([string]$Path) {
+    $full = ConvertTo-FileDoFullPath $Path
+    if (-not $textCache.ContainsKey($full)) { $textCache[$full] = (Get-FileDoText -Path $full).Text }
+    return $textCache[$full]
+}
+if (-not (Test-Kind $site 'folder')) { Write-Host "site-check: COULD NOT VERIFY (no site/ under $Root)"; exit 2 }
 
 $findings = New-Object System.Collections.Generic.List[string]
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-$pages = @(Get-ChildItem -LiteralPath $site -Filter '*.html' -File | Sort-Object Name)
+$pages = @(Get-FileDoList -Path $site -Filter '*.html' -Type 'file' | Sort-Object Name)
 if ($pages.Count -eq 0) { Write-Host 'site-check: COULD NOT VERIFY (no pages)'; exit 2 }
 
 # The languages of the site are the one list of the product (FILLER-0079): the file suffix is the code, lang and
 # hreflang are the tag.
 $localesPath = Join-Path $Root 'tools/locale/locales.json'
-if (-not (Test-Path -LiteralPath $localesPath -PathType Leaf)) { Write-Host 'site-check: COULD NOT VERIFY (tools/locale/locales.json is missing)'; exit 2 }
-$languages = @(([IO.File]::ReadAllText($localesPath, $utf8) | ConvertFrom-Json).languages)
+$layer = Join-Path $site 'assets/landing.css'
+$guideLayer = Join-Path $site 'assets/guide.css'
+$commonLayer = Join-Path $site 'assets/common.css'
+$sitemapPath = Join-Path $site 'sitemap.xml'
+$robotsPath = Join-Path $site 'robots.txt'
+$kit = Join-Path $site 'assets/sza-kit.css'
+$provenance = Join-Path $site 'assets/PROVENANCE.txt'
+$heldRel = 'docs/site-held-addresses.jsonl'
+$heldPath = Join-Path $Root $heldRel
+$pinPath = Join-Path $PSScriptRoot 'landing-translation-pin.json'
+$releaseManifestPath = Join-Path $PSScriptRoot 'release-manifest.json'
+$releaseHistoryPath = Join-Path $Root 'dev/releases/history.jsonl'
+Warm-FileTexts (@($localesPath, $layer, $guideLayer, $commonLayer, $sitemapPath, $robotsPath, $kit, $provenance, $heldPath, $pinPath, $releaseManifestPath, $releaseHistoryPath) + @($pages | ForEach-Object { $_.FullName }))
+$releaseManifest = $null
+if (-not (Test-Kind $releaseManifestPath 'file')) {
+    $findings.Add('tools/site/release-manifest.json: missing (build-time release manifest for landing version and link, FILLER-0210)')
+}
+else {
+    try {
+        $rm = Read-CachedText $releaseManifestPath | ConvertFrom-Json
+        if ([string]::IsNullOrWhiteSpace($rm.version) -or [string]::IsNullOrWhiteSpace($rm.tag) -or [string]::IsNullOrWhiteSpace($rm.publishedAt) -or [string]::IsNullOrWhiteSpace($rm.releaseUrl) -or [string]::IsNullOrWhiteSpace($rm.latestUrl)) {
+            $findings.Add('tools/site/release-manifest.json: version, tag, publishedAt, releaseUrl and latestUrl must all be non-empty')
+        }
+        elseif ($rm.latestUrl -ne $releasesLatestUrl) {
+            $findings.Add("tools/site/release-manifest.json: latestUrl must be $releasesLatestUrl")
+        }
+        else { $releaseManifest = $rm }
+    }
+    catch { $findings.Add("tools/site/release-manifest.json: does not parse ($($_.Exception.Message))") }
+}
+if ($null -ne $releaseManifest -and (Test-Kind $releaseHistoryPath 'file')) {
+    # dev/releases/ is local and gitignored; when present, ensure the committed manifest matches the latest live GitHub phone release.
+    $latestLive = $null
+    $latestAt = [DateTimeOffset]::MinValue
+    foreach ($hl in ((Read-CachedText $releaseHistoryPath) -split '\r?\n')) {
+        if ($hl.Trim() -eq '') { continue }
+        try {
+            $row = $hl | ConvertFrom-Json
+            if ($row.key -eq 'github-phone' -and $row.state -eq 'live' -and -not [string]::IsNullOrWhiteSpace($row.version)) {
+                $rowAt = [DateTimeOffset]::Parse([string]$row.at)
+                if ($null -eq $latestLive -or $rowAt -ge $latestAt) { $latestLive = $row; $latestAt = $rowAt }
+            }
+        }
+        catch { }
+    }
+    if ($null -ne $latestLive) {
+        if ($releaseManifest.version -ne $latestLive.version -or $releaseManifest.tag -ne $latestLive.ref) {
+            $findings.Add("tools/site/release-manifest.json: version/tag $($releaseManifest.version)/$($releaseManifest.tag) differs from latest live github-phone in dev/releases/history.jsonl ($($latestLive.version)/$($latestLive.ref))")
+        }
+    }
+}
+if (-not (Test-Kind $localesPath 'file')) { Write-Host 'site-check: COULD NOT VERIFY (tools/locale/locales.json is missing)'; exit 2 }
+$languages = @((Read-CachedText $localesPath | ConvertFrom-Json).languages)
 $codes = @($languages | ForEach-Object { $_.code })
 $furtherCodes = @($languages | Where-Object { $_.hand.Count -eq 0 } | ForEach-Object { $_.code })
 $language = @{}
 foreach ($entry in $languages) { $language[$entry.code] = $entry }
 function Get-PageName([string]$Stem, [string]$Code) { if ($Code -eq 'en') { return "$Stem.html" }; return "$Stem-$Code.html" }
 # Locale groups: the pages of one group are each other's hreflang alternates. English is the x-default of its group.
+$guideGroups = @('help', 'help-filler', 'help-scheduled-operations', 'help-settings', 'whats-new')
 $groups = [ordered]@{ privacy = [ordered]@{}; landing = [ordered]@{} }
+foreach ($gg in $guideGroups) { $groups[$gg] = [ordered]@{} }
 foreach ($c in $codes) {
     $groups['privacy'][$c] = Get-PageName 'privacy' $c
     $groups['landing'][$c] = Get-PageName 'index' $c
+    foreach ($gg in $guideGroups) { $groups[$gg][$c] = Get-PageName $gg $c }
 }
 $localeOf = @{}
 $groupOf = @{}
@@ -111,11 +199,26 @@ function Get-VisibleText([string]$html) {
     return [regex]::Replace([System.Net.WebUtility]::HtmlDecode($t), '\s+', ' ').Trim()
 }
 $htmlOf = @{}
+$refPaths = [System.Collections.Generic.List[string]]::new()
+foreach ($page in $pages) {
+    $html = Read-CachedText $page.FullName
+    $htmlOf[$page.Name] = $html
+    foreach ($m in [regex]::Matches($html, '\s(?:href|src)="([^"]+)"')) {
+        $ref = $m.Groups[1].Value
+        if ($ref.StartsWith($base)) {
+            $rel = ($ref.Substring($base.Length) -split '[#?]')[0]
+            if ($rel -ne '') { $refPaths.Add((Join-Path $site $rel)) }
+            continue
+        }
+        if ($ref -match '^(https?:|mailto:|#)') { continue }
+        $refPaths.Add((Join-Path $site (($ref -split '[#?]')[0])))
+    }
+}
+Warm-PathKinds $refPaths.ToArray()
 
 foreach ($page in $pages) {
     $name = $page.Name
-    $html = [IO.File]::ReadAllText($page.FullName, $utf8)
-    $htmlOf[$name] = $html
+    $html = $htmlOf[$name]
     $url = Get-PublishedUrl $name
     if (([regex]::Matches($html, '<h1[\s>]')).Count -ne 1) { $findings.Add("$name`: not exactly one <h1>") }
     if (-not $notFoundLocale.ContainsKey($name)) {
@@ -138,12 +241,12 @@ foreach ($page in $pages) {
         if ($ref.StartsWith($base)) {
             # an address under the base is the site's own origin: it resolves to a file under site/ (the root is the landing)
             $rel = ($ref.Substring($base.Length) -split '[#?]')[0]
-            if ($rel -ne '' -and -not (Test-Path -LiteralPath (Join-Path $site $rel))) { $findings.Add("$name`: $ref does not resolve under site/") }
+            if ($rel -ne '' -and -not (Test-Kind (Join-Path $site $rel))) { $findings.Add("$name`: $ref does not resolve under site/") }
             continue
         }
         if ($ref -match '^(https?:|mailto:|#)') { continue }
         $path = Join-Path $site (($ref -split '[#?]')[0])
-        if (-not (Test-Path -LiteralPath $path)) { $findings.Add("$name`: $ref does not resolve under site/") }
+        if (-not (Test-Kind $path)) { $findings.Add("$name`: $ref does not resolve under site/") }
     }
     # a remote load is one from any origin but the site's own (the not-found pages load their layers by absolute address)
     $remoteLoads = @([regex]::Matches($html, '<(?:script|img|iframe|source|embed)\b[^>]*\ssrc="(https?:[^"]*)"') | ForEach-Object { $_.Groups[1].Value }) +
@@ -178,6 +281,12 @@ foreach ($l in $landing.Keys) {
         if ($obj.url -ne $url) { $findings.Add("$name`: JSON-LD url is not $url") }
         if ($obj.inLanguage -ne $language[$l].tag) { $findings.Add("$name`: JSON-LD inLanguage is not $($language[$l].tag)") }
         if ($obj.installUrl -ne $playUrl) { $findings.Add("$name`: JSON-LD installUrl is not the Google Play listing") }
+        if (-not $obj.offers -or $obj.offers.'@type' -ne 'Offer' -or [string]$obj.offers.price -ne '0' -or [string]::IsNullOrWhiteSpace([string]$obj.offers.priceCurrency)) {
+            $findings.Add("$name`: JSON-LD offers must be an Offer with price 0 and priceCurrency")
+        }
+        if ($null -ne $releaseManifest -and $obj.softwareVersion -ne $releaseManifest.version) {
+            $findings.Add("$name`: JSON-LD softwareVersion is '$($obj.softwareVersion)', release-manifest.json has '$($releaseManifest.version)'")
+        }
     }
     catch { $findings.Add("$name`: JSON-LD does not parse") }
     foreach ($needle in @('<div class="identity">', '<img class="product-icon" src="assets/icon-512.png" width="104" height="104" alt="">', '<p class="product-name">Filler</p>')) {
@@ -186,13 +295,22 @@ foreach ($l in $landing.Keys) {
     if ($html.IndexOf('<p class="product-name">') -gt $html.IndexOf('<h1')) { $findings.Add("$name`: the identity block does not come before the h1") }
     $header = [regex]::Match($html, '<header class="site-header">[\s\S]*?</header>').Value
     if (-not $header.Contains('href="#get"')) { $findings.Add("$name`: the header has no link to #get") }
-    # the documentation of a language is the README in that language (SITE-STRUCTURE section 8 item B)
-    $docsOf = if ($l -eq 'en') { $docsUrl } else { "https://github.com/SerZhyAle/Filler_Android/blob/main/README_$l.md" }
+    # the documentation of a language is the on-site guide/help index in that language (FILLER-0213)
+    $docsOf = Get-PageName 'help' $l
     if (-not $header.Contains("href=`"$docsOf`"")) { $findings.Add("$name`: the header has no documentation link ($docsOf)") }
+    $newsOf = Get-PageName 'whats-new' $l
+    if (-not $html.Contains("href=`"$newsOf`"")) { $findings.Add("$name`: no link to $newsOf") }
     foreach ($k in @('ru', 'en', 'ua')) { if (-not $header.Contains("data-lang=`"$k`"")) { $findings.Add("$name`: the header has no $k language control") } }
     $get = [regex]::Match($html, '<section class="get" id="get"[\s\S]*?</section>').Value
     if ($get.Length -eq 0) { $findings.Add("$name`: no #get block") }
-    elseif (-not $get.Contains("href=`"$playUrl`"")) { $findings.Add("$name`: the #get block has no Google Play link") }
+    else {
+        if (-not $get.Contains("href=`"$playUrl`"")) { $findings.Add("$name`: the #get block has no Google Play link") }
+        if (-not $get.Contains("href=`"$releasesLatestUrl`"")) { $findings.Add("$name`: the #get block has no GitHub Releases latest link ($releasesLatestUrl)") }
+        if ($null -ne $releaseManifest) {
+            if (-not $get.Contains([string]$releaseManifest.tag)) { $findings.Add("$name`: the #get block does not visibly show release tag $($releaseManifest.tag)") }
+            if (-not $get.Contains("href=`"$($releaseManifest.releaseUrl)`"")) { $findings.Add("$name`: the #get block has no versioned release link ($($releaseManifest.releaseUrl))") }
+        }
+    }
     foreach ($m in [regex]::Matches($html, 'href="([^"]*play\.google\.com[^"]*)"')) {
         if ($m.Groups[1].Value -ne $playUrl) { $findings.Add("$name`: a Play link other than the product's listing: $($m.Groups[1].Value)") }
     }
@@ -200,7 +318,7 @@ foreach ($l in $landing.Keys) {
     if ([regex]::Matches($grid, '<a\s').Count -ne $familyMap.Count) { $findings.Add("$name`: the footer grid has $([regex]::Matches($grid, '<a\s').Count) entries, SITE-FAMILY-MAP has $($familyMap.Count)") }
     foreach ($u in $familyMap) { if (-not $grid.Contains("href=`"$u`"")) { $findings.Add("$name`: the footer grid lacks $u") } }
     $footer = [regex]::Match($html, '<footer class="site-footer">[\s\S]*?</footer>').Value
-    foreach ($needle in @('href="mailto:sza@ukr.net"', 'href="https://github.com/SerZhyAle"', 'href="https://sza.od.ua"')) {
+    foreach ($needle in @('href="mailto:sza@ukr.net"', 'href="https://github.com/SerZhyAle"')) {
         if (-not $footer.Contains($needle)) { $findings.Add("$name`: the footer lacks $needle") }
     }
     foreach ($m in [regex]::Matches($html, 'mailto:([^"]+)"')) { if ($m.Groups[1].Value -ne 'sza@ukr.net') { $findings.Add("$name`: a contact address other than sza@ukr.net") } }
@@ -210,11 +328,11 @@ foreach ($l in $landing.Keys) {
     $supportBlock = [regex]::Match($html, '<details class="sec" id="support">[\s\S]*?</details>').Value
     if ($supportBlock.Length -eq 0) { $findings.Add("$name`: no #support section") }
     else {
-        if (-not $supportBlock.Contains("href=`"$issuesUrl`"")) { $findings.Add("$name`: the #support section has no issue tracker link") }
+        if ([regex]::Matches($supportBlock, [regex]::Escape("href=`"$issuesUrl`"")).Count -ne 1) { $findings.Add("$name`: the #support section must carry the issue tracker link exactly once") }
         if (-not $supportBlock.Contains('href="mailto:sza@ukr.net"')) { $findings.Add("$name`: the #support section has no contact e-mail") }
         if ((Get-VisibleText ([regex]::Replace($supportBlock, '<summary>[\s\S]*?</summary>', ' '))) -match '\d') { $findings.Add("$name`: the #support section text holds a digit (no invented response deadline)") }
     }
-    if ([regex]::Matches($html, [regex]::Escape("href=`"$issuesUrl`"")).Count -ne 1) { $findings.Add("$name`: the issue tracker link is not typed exactly once") }
+    if ([regex]::Matches($html, [regex]::Escape("href=`"$issuesUrl`"")).Count -ne 2) { $findings.Add("$name`: the issue tracker link must appear exactly twice on the landing (once in #support and once in footer)") }
     foreach ($needle in @('id="get"', 'id="expandAll"', 'id="collapseAll"')) { if (-not $html.Contains($needle)) { $findings.Add("$name`: lacks $needle") } }
     $visible = Get-VisibleText $html
     if ($visible -match '[–—−]') { $findings.Add("$name`: an en or em dash in the text (house style is the plain hyphen)") }
@@ -224,10 +342,70 @@ foreach ($l in $landing.Keys) {
     }
 }
 
+# ---- the on-site guide/help pages (FILLER-0213) ----
+foreach ($gg in $guideGroups) {
+    $set = $groups[$gg]
+    foreach ($l in $set.Keys) {
+        $name = $set[$l]
+        if (-not $htmlOf.ContainsKey($name)) { $findings.Add("$name`: the guide page is missing"); continue }
+        $html = $htmlOf[$name]
+        $url = Get-PublishedUrl $name
+        $title = [System.Net.WebUtility]::HtmlDecode([regex]::Match($html, '<title>([^<]*)</title>').Groups[1].Value)
+        if ($title.Length -eq 0 -or $title.Length -gt 60) { $findings.Add("$name`: title is $($title.Length) characters (1 to 60)") }
+        $desc = [System.Net.WebUtility]::HtmlDecode([regex]::Match($html, '<meta name="description" content="([^"]*)">').Groups[1].Value)
+        if ($desc.Length -eq 0 -or $desc.Length -gt 160) { $findings.Add("$name`: description is $($desc.Length) characters (1 to 160)") }
+        foreach ($needle in @('<meta property="og:title" content="', '<meta property="og:description" content="', '<meta property="og:image" content="',
+                              '<meta property="og:locale" content="', '<meta name="twitter:card" content="', '<meta name="twitter:title" content="', '<meta name="twitter:description" content="')) {
+            if (-not $html.Contains($needle)) { $findings.Add("$name`: missing $needle") }
+        }
+        $ld = [regex]::Match($html, '<script type="application/ld\+json">([\s\S]*?)</script>').Groups[1].Value
+        try {
+            $obj = $ld | ConvertFrom-Json
+            if ($obj.'@type' -ne 'WebPage') { $findings.Add("$name`: JSON-LD @type is not WebPage") }
+            if ($obj.url -ne $url) { $findings.Add("$name`: JSON-LD url is not $url") }
+            if ($obj.inLanguage -ne $language[$l].tag) { $findings.Add("$name`: JSON-LD inLanguage is not $($language[$l].tag)") }
+            if (-not $obj.isPartOf -or $obj.isPartOf.'@type' -ne 'WebSite' -or $obj.isPartOf.url -ne $base) { $findings.Add("$name`: JSON-LD isPartOf must reference WebSite $base") }
+        }
+        catch { $findings.Add("$name`: JSON-LD does not parse") }
+        $guideAt = $html.IndexOf('<link rel="stylesheet" href="assets/guide.css">')
+        if ($guideAt -lt 0 -or $guideAt -lt $html.IndexOf('assets/common.css')) { $findings.Add("$name`: assets/guide.css is not linked after assets/common.css") }
+        $footer = [regex]::Match($html, '<footer class="site-footer">[\s\S]*?</footer>').Value
+        if (-not $footer.Contains("href=`"$($groups['privacy'][$l])`"")) { $findings.Add("$name`: footer lacks link to $($groups['privacy'][$l])") }
+        if ((Get-VisibleText $html) -match '[–—−]') { $findings.Add("$name`: an en or em dash in the text (house style is the plain hyphen)") }
+    }
+    if ($htmlOf.ContainsKey($set['en'])) {
+        $enGuideIds = (@([regex]::Matches($htmlOf[$set['en']], '\sid="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }) | Sort-Object) -join ','
+        foreach ($l in @($codes | Where-Object { $_ -ne 'en' })) {
+            $gn = $set[$l]
+            if ($htmlOf.ContainsKey($gn)) {
+                $locGuideIds = (@([regex]::Matches($htmlOf[$gn], '\sid="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }) | Sort-Object) -join ','
+                if ($locGuideIds -ne $enGuideIds) { $findings.Add("$gn`: the ids differ from $($set['en'])") }
+            }
+        }
+    }
+}
+# the What's new page of every language carries the published release the landing offers (FILLER-0214)
+if ($null -ne $releaseManifest) {
+    foreach ($n in @($groups['whats-new'].Values)) {
+        if ($htmlOf.ContainsKey($n) -and -not $htmlOf[$n].Contains("href=`"$($releaseManifest.releaseUrl)`"")) { $findings.Add("$n`: no entry for $($releaseManifest.tag) (tools/locale/release-notes.json)") }
+    }
+}
+if (Test-Kind $guideLayer) {
+    $gcss = [regex]::Replace((Read-CachedText $guideLayer), '/\*[\s\S]*?\*/', '')
+    foreach ($m in [regex]::Matches($gcss, '([^{}]+)\{([^{}]*)\}')) {
+        $sel = $m.Groups[1].Value.Trim()
+        $body = $m.Groups[2].Value
+        if ($body -match 'max-width') {
+            foreach ($part in ($sel -split ',')) { if ($part.Trim() -notmatch '\s(?:p|li)$') { $findings.Add("assets/guide.css: max-width on '$($part.Trim())', only running prose inside a card or group may be capped") } }
+        }
+        if ($body -match 'margin\s*:[^;]*\bauto\b') { $findings.Add("assets/guide.css: a centred margin on '$sel'") }
+    }
+}
+else { $findings.Add('assets/guide.css: missing') }
+
 # the page layer: nothing caps or centres a wrapper of the page (PAGE-CONTENT "Layout contract")
-$layer = Join-Path $site 'assets/landing.css'
-if (Test-Path -LiteralPath $layer) {
-    $css = [IO.File]::ReadAllText($layer, $utf8)
+if (Test-Kind $layer) {
+    $css = Read-CachedText $layer
     $css = [regex]::Replace($css, '/\*[\s\S]*?\*/', '')
     foreach ($m in [regex]::Matches($css, '([^{}]+)\{([^{}]*)\}')) {
         $sel = $m.Groups[1].Value.Trim()
@@ -241,9 +419,8 @@ if (Test-Path -LiteralPath $layer) {
 else { $findings.Add('assets/landing.css: missing') }
 
 # the layer every page shares (S0038): the skip link stays off screen until it takes focus
-$commonLayer = Join-Path $site 'assets/common.css'
-if (Test-Path -LiteralPath $commonLayer) {
-    $cc = [regex]::Replace([IO.File]::ReadAllText($commonLayer, $utf8), '/\*[\s\S]*?\*/', '')
+if (Test-Kind $commonLayer) {
+    $cc = [regex]::Replace((Read-CachedText $commonLayer), '/\*[\s\S]*?\*/', '')
     $skipBase = $false
     $skipFocus = $false
     foreach ($m in [regex]::Matches($cc, '([^{}]+)\{([^{}]*)\}')) {
@@ -299,11 +476,28 @@ foreach ($page in $pages) {
     }
     $supportHref = switch ($kind) {
         'landing' { '#support' }
-        'privacy' { if ($l -eq 'en') { './#support' } else { "$($landing[$l])#support" } }
         'notfound' { (Get-PublishedUrl $landing[$l]) + '#support' }
+        default { if ($l -eq 'en') { './#support' } else { "$($landing[$l])#support" } }
     }
     $footerBlock = [regex]::Match($html, '<footer class="site-footer">[\s\S]*?</footer>').Value
     if (-not $footerBlock.Contains("href=`"$supportHref`"")) { $findings.Add("$name`: the footer does not link the support section ($supportHref)") }
+    $fbMatch = [regex]::Match($footerBlock, '<div class="footer-bottom">([\s\S]*?)</div>')
+    if (-not $fbMatch.Success) { $findings.Add("$name`: missing .footer-bottom") }
+    else {
+        $fbHtml = $fbMatch.Groups[1].Value
+        if ([regex]::Matches($fbHtml, [regex]::Escape("href=`"$issuesUrl`"")).Count -ne 1) {
+            $findings.Add("$name`: .footer-bottom must carry the issue tracker link ($issuesUrl) exactly once")
+        }
+        if ($l -in @('ru', 'uk')) {
+            $wantHub = "https://sza.od.ua/$l/"
+            if (-not $fbHtml.Contains("href=`"$wantHub`"") -or $fbHtml.Contains('href="https://sza.od.ua"')) {
+                $findings.Add("$name`: .footer-bottom hub links must point to $wantHub")
+            }
+        }
+        elseif (-not $fbHtml.Contains('href="https://sza.od.ua"')) {
+            $findings.Add("$name`: .footer-bottom lacks hub link https://sza.od.ua")
+        }
+    }
     if ($kind -ne 'landing') {
         $homeHref = if ($isNotFound) { Get-PublishedUrl $landing[$l] } else { $landingHomeHref[$l] }
         $headerBlock = [regex]::Match($html, '<header class="site-header">[\s\S]*?</header>').Value
@@ -336,7 +530,7 @@ if ($htmlOf.ContainsKey('index.html')) {
     function Get-Shape([string]$html) {
         $html = [regex]::Replace($html, '<nav class="locale-row"[\s\S]*?</nav>', ' ')
         $ids = @([regex]::Matches($html, '\sid="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }) -join ','
-        $links = @([regex]::Matches($html, '<a\s[^>]*href="([^"]+)"') | ForEach-Object { $_.Groups[1].Value -replace '^privacy(-[a-z]+)?\.html$', 'privacy.html' -replace '/INSTALL_TRUST(-[a-z]+)?\.md$', '/INSTALL_TRUST.md' -replace '(?:#readme|/blob/main/README_[a-z]+\.md)$', '#readme' }) -join ','
+        $links = @([regex]::Matches($html, '<a\s[^>]*href="([^"]+)"') | ForEach-Object { $_.Groups[1].Value -replace '^privacy(-[a-z]+)?\.html$', 'privacy.html' -replace '^help(-(?:filler|scheduled-operations|settings))?(-[a-z]{2})?\.html$', 'help$1.html' -replace '^whats-new(-[a-z]{2})?\.html$', 'whats-new.html' -replace '/INSTALL_TRUST(-[a-z]+)?\.md$', '/INSTALL_TRUST.md' -replace '(?:#readme|/blob/main/README_[a-z]+\.md)$', '#readme' -replace '^https://sza\.od\.ua/(?:ru|uk)/$', 'https://sza.od.ua' }) -join ','
         $counts = "cards=$([regex]::Matches($html, '<article class="card">').Count) items=$([regex]::Matches($html, '<li>').Count) groups=$([regex]::Matches($html, '<details ').Count) steps=$([regex]::Matches($html, '<ol class="quickstart">[\s\S]*?</ol>').Count)"
         return "$ids|$links|$counts"
     }
@@ -348,9 +542,8 @@ if ($htmlOf.ContainsKey('index.html')) {
 }
 
 # the sitemap
-$sitemapPath = Join-Path $site 'sitemap.xml'
-if (Test-Path -LiteralPath $sitemapPath) {
-    $sitemap = [IO.File]::ReadAllText($sitemapPath, $utf8)
+if (Test-Kind $sitemapPath) {
+    $sitemap = Read-CachedText $sitemapPath
     $listed = @([regex]::Matches($sitemap, '<loc>([^<]+)</loc>') | ForEach-Object { $_.Groups[1].Value })
     $expected = @($pages | Where-Object { -not $notFoundLocale.ContainsKey($_.Name) } | ForEach-Object { Get-PublishedUrl $_.Name })
     foreach ($u in $expected) { if ($listed -notcontains $u) { $findings.Add("sitemap.xml: $u is not listed") } }
@@ -372,16 +565,13 @@ if (Test-Path -LiteralPath $sitemapPath) {
     }
 }
 else { $findings.Add('sitemap.xml: missing') }
-$robotsPath = Join-Path $site 'robots.txt'
-if (-not (Test-Path -LiteralPath $robotsPath) -or -not ([IO.File]::ReadAllText($robotsPath, $utf8).Contains("Sitemap: ${base}sitemap.xml"))) {
+if (-not (Test-Kind $robotsPath) -or -not ((Read-CachedText $robotsPath).Contains("Sitemap: ${base}sitemap.xml"))) {
     $findings.Add('robots.txt: missing or does not name the sitemap')
 }
 
-$kit = Join-Path $site 'assets/sza-kit.css'
-$provenance = Join-Path $site 'assets/PROVENANCE.txt'
-if ((Test-Path -LiteralPath $kit) -and (Test-Path -LiteralPath $provenance)) {
-    $recorded = [regex]::Match([IO.File]::ReadAllText($provenance, $utf8), 'sza-kit\.css sha256 ([0-9a-f]{64})').Groups[1].Value
-    $actual = (Get-FileHash -LiteralPath $kit -Algorithm SHA256).Hash.ToLowerInvariant()
+if ((Test-Kind $kit) -and (Test-Kind $provenance)) {
+    $recorded = [regex]::Match((Read-CachedText $provenance), 'sza-kit\.css sha256 ([0-9a-f]{64})').Groups[1].Value
+    $actual = Get-FileDoSha256 -Path $kit
     if ($recorded -ne $actual) { $findings.Add("assets/sza-kit.css: sha256 $actual, PROVENANCE.txt records '$recorded'") }
 }
 else { $findings.Add('assets/sza-kit.css or assets/PROVENANCE.txt: missing') }
@@ -399,15 +589,13 @@ function ConvertFrom-JsonElement([System.Text.Json.JsonElement]$e) {
     }
 }
 function Get-PageIds([string]$html) { return [System.Collections.Generic.HashSet[string]]::new([string[]]@([regex]::Matches($html, '\sid="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }), [StringComparer]::Ordinal) }
-$heldRel = 'docs/site-held-addresses.jsonl'
-$heldPath = Join-Path $Root $heldRel
 $holders = [System.Collections.Generic.List[object]]::new()
 $pageRows = [System.Collections.Generic.List[object]]::new()
 $scopeRows = [System.Collections.Generic.List[object]]::new()
-if (-not (Test-Path -LiteralPath $heldPath)) { $findings.Add("${heldRel}: missing (the list of the addresses outside surfaces hold of the site, SITE-STRUCTURE rule 8)") }
+if (-not (Test-Kind $heldPath)) { $findings.Add("${heldRel}: missing (the list of the addresses outside surfaces hold of the site, SITE-STRUCTURE rule 8)") }
 else {
     $n = 0
-    foreach ($line in [IO.File]::ReadAllLines($heldPath, $utf8)) {
+    foreach ($line in ((Read-CachedText $heldPath) -split '\r?\n')) {
         $n++
         if ($line.Trim() -eq '') { continue }
         try {
@@ -447,6 +635,11 @@ else {
         if ($scan.Count -eq 0) { $findings.Add("${heldRel}: the scope row names no scan path") }
     }
 
+    $holderFiles = @($holders | Where-Object { $null -ne $_['file'] } | ForEach-Object { Join-Path $Root ([string]$_['file']) })
+    $scanPaths = @($scan | ForEach-Object { Join-Path $Root ([string]$_) })
+    Warm-PathKinds (@($holderFiles) + @($scanPaths))
+    Warm-FileTexts $holderFiles
+
     $seenIds = @{}
     foreach ($h in $holders) {
         $id = [string]$h['id']
@@ -474,8 +667,8 @@ else {
         }
         if ($null -ne $h['file']) {
             $hf = Join-Path $Root ([string]$h['file'])
-            if (-not (Test-Path -LiteralPath $hf -PathType Leaf)) { $findings.Add("${heldRel}: $id names $($h['file']), which does not exist") }
-            elseif (-not [IO.File]::ReadAllText($hf, $utf8).Contains($addr)) { $findings.Add("${heldRel}: $id names $($h['file']), which does not carry $addr") }
+            if (-not (Test-Kind $hf 'file')) { $findings.Add("${heldRel}: $id names $($h['file']), which does not exist") }
+            elseif (-not (Read-CachedText $hf).Contains($addr)) { $findings.Add("${heldRel}: $id names $($h['file']), which does not carry $addr") }
         }
         elseif ($h['state'] -eq 'held' -and $h['type'] -eq 'repository-file') { $findings.Add("${heldRel}: $id is a repository-file holder with no file") }
     }
@@ -484,25 +677,31 @@ else {
     $hostLiteral = $base.Substring($base.IndexOf('//') + 2)
     $addrRx = [regex]::new([regex]::Escape($base) + '[^\s)`"''<>\[\],;]*')
     $textExt = @('.md', '.kt', '.java', '.xml', '.json', '.txt', '.html', '.kts', '.properties', '.yml')
-    $scanned = 0
+    $scanFiles = [System.Collections.Generic.List[string]]::new()
     foreach ($rel in $scan) {
-        $sp = Join-Path $Root ([string]$rel)
-        if (Test-Path -LiteralPath $sp -PathType Leaf) { $files = @(Get-Item -LiteralPath $sp) }
-        elseif (Test-Path -LiteralPath $sp -PathType Container) { $files = @(Get-ChildItem -LiteralPath $sp -Recurse -File | Where-Object { $textExt -contains $_.Extension }) }
-        else { $findings.Add("${heldRel}: scan path $rel does not exist"); continue }
-        foreach ($f in $files) {
-            $scanned++
-            $text = [IO.File]::ReadAllText($f.FullName, $utf8)
-            if (-not $text.Contains($hostLiteral)) { continue }
-            $relFile = [IO.Path]::GetRelativePath($Root, $f.FullName).Replace('\', '/')
-            $reported = @{}
-            foreach ($m in $addrRx.Matches($text)) {
-                $a = $m.Value.TrimEnd('.', ':')
-                if ($reported.ContainsKey($a)) { continue }
-                $reported[$a] = $true
-                if (-not @($holders | Where-Object { $_['file'] -eq $relFile -and $_['address'] -eq $a }).Count) {
-                    $findings.Add("${relFile}: carries $a, which no holder row of ${heldRel} lists for this file")
-                }
+        $sp = ConvertTo-FileDoFullPath (Join-Path $Root ([string]$rel))
+        if (Test-Kind $sp 'file') { $scanFiles.Add($sp) }
+        elseif (Test-Kind $sp 'folder') {
+            foreach ($f in (Get-FileDoList -Path $sp -Type 'file' -Recurse | Where-Object { $textExt -contains $_.Extension })) {
+                $scanFiles.Add($f.FullName)
+            }
+        }
+        else { $findings.Add("${heldRel}: scan path $rel does not exist") }
+    }
+    Warm-FileTexts $scanFiles.ToArray()
+    $scanned = 0
+    foreach ($filePath in $scanFiles) {
+        $scanned++
+        $text = Read-CachedText $filePath
+        if (-not $text.Contains($hostLiteral)) { continue }
+        $relFile = [IO.Path]::GetRelativePath($Root, $filePath).Replace('\', '/')
+        $reported = @{}
+        foreach ($m in $addrRx.Matches($text)) {
+            $a = $m.Value.TrimEnd('.', ':')
+            if ($reported.ContainsKey($a)) { continue }
+            $reported[$a] = $true
+            if (-not @($holders | Where-Object { $_['file'] -eq $relFile -and $_['address'] -eq $a }).Count) {
+                $findings.Add("${relFile}: carries $a, which no holder row of ${heldRel} lists for this file")
             }
         }
     }
@@ -560,7 +759,6 @@ foreach ($page in $pages) {
 }
 
 # the translation pin: the English page's text against the text the translations were last read against
-$pinPath = Join-Path $PSScriptRoot 'landing-translation-pin.json'
 if ($htmlOf.ContainsKey('index.html')) {
     $enHtml = $htmlOf['index.html']
     $enTitle = [regex]::Match($enHtml, '<title>([^<]*)</title>').Groups[1].Value
@@ -572,14 +770,14 @@ if ($htmlOf.ContainsKey('index.html')) {
     if ($WritePin) {
         if ($findings.Count -eq 0) {
             $json = ([ordered]@{ englishPage = 'index.html'; englishTextSha256 = $sha; translations = @('index-ru.html', 'index-uk.html') } | ConvertTo-Json) + "`n"
-            [IO.File]::WriteAllText($pinPath, $json.Replace("`r`n", "`n"), $utf8)
+            Set-FileDoText -Path $pinPath -Text ($json.Replace("`r`n", "`n"))
             Write-Host "site-check: pin written ($sha)"
         }
         else { $findings.Add('translation pin not written: fix the findings above first') }
     }
-    elseif (-not (Test-Path -LiteralPath $pinPath)) { $findings.Add('tools/site/landing-translation-pin.json: missing (run check-site.ps1 -WritePin after reading the translations)') }
+    elseif (-not (Test-Kind $pinPath)) { $findings.Add('tools/site/landing-translation-pin.json: missing (run check-site.ps1 -WritePin after reading the translations)') }
     else {
-        $pin = [IO.File]::ReadAllText($pinPath, $utf8) | ConvertFrom-Json
+        $pin = Read-CachedText $pinPath | ConvertFrom-Json
         if ($pin.englishTextSha256 -ne $sha) {
             $findings.Add("index.html: the English text changed after the translations were last read (sha256 $sha, pin $($pin.englishTextSha256)); re-read index-ru.html and index-uk.html, then run check-site.ps1 -WritePin")
         }

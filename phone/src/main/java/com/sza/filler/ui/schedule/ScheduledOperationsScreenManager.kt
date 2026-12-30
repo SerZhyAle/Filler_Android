@@ -7,12 +7,13 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.result.ActivityResultLauncher
+import androidx.annotation.StringRes
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -21,15 +22,21 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.sza.filler.R
+import com.sza.filler.core.util.AppDateTimeFormatter
 import com.sza.filler.data.schedule.FillHistoryEntry
 import com.sza.filler.data.schedule.FillSchedule
-import com.sza.filler.data.schedule.FillScheduleSlots
 import com.sza.filler.data.schedule.ScheduledRunStatus
 import com.sza.filler.databinding.ActivityScheduleBinding
 import com.sza.filler.databinding.ItemScheduledLogRowBinding
 import com.sza.filler.domain.filler.ScheduledFillOutcome
+import com.sza.filler.ui.common.backgroundop.BackgroundOperationBarState
+import com.sza.filler.ui.common.dialog.DialogOverflowHelper
 import com.sza.filler.ui.common.input.UiSurface
+import com.sza.filler.ui.common.placeLabel
+import com.sza.filler.ui.common.scheduleDeleteMessage
+import com.sza.filler.ui.common.scheduleRunNowText
 import com.sza.filler.ui.help.HelpToolbarEntryManager
+import com.sza.filler.util.appNotificationSettingsIntent
 import com.sza.filler.util.showBoundTo
 import com.sza.filler.utils.applySystemBarInsetPadding
 import com.sza.filler.utils.collectOnLifecycle
@@ -42,9 +49,61 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 // Ported from FastMediaSorter (ui/scheduledops/ScheduledOperationsScreenManager.kt, S3365, S4075, S4211, S4478,
-// S4479, S4493; FILLER-0085). Deliberate differences:
+// S4479, S4493, S5341; FILLER-0085, FILLER-0120). Deliberate differences:
 // - binds ScheduleActivity toolbar with menu_filler_help and HelpOpenManager;
-// - Run log panel reads structured FillHistoryEntry rows from FillScheduleData.history.
+// - Run log panel reads structured FillHistoryEntry rows from FillScheduleData.history;
+// - omits upstream-only AutoSortRulesActivity wiring and SOURCE-PIN prompts (Filler has neither);
+// - dims and disables the list actions that have nothing to act on (FILLER-0158);
+// - keeps History reachable when master toggle is off while recorded runs exist, and suppresses/anchors
+//   transient start snackbars against the live background-operation progress bar (FILLER-0230);
+// - enables persistent scrollbars, vertical fading edges, and scroll indicators on landscape
+//   scrollScheduledControls (FILLER-0276).
+
+internal data class ScheduleContentVisibility(
+    val actionsVisible: Boolean,
+    val scheduleControlsVisible: Boolean,
+    val historyButtonVisible: Boolean,
+    val historyPanelVisible: Boolean,
+    val emptyMessageVisible: Boolean,
+    val listVisible: Boolean,
+)
+
+internal fun computeScheduleContentVisibility(
+    masterEnabled: Boolean,
+    hasSchedules: Boolean,
+    hasHistory: Boolean,
+    historyOpen: Boolean,
+): ScheduleContentVisibility {
+    val canShowHistory = masterEnabled || hasHistory
+    return ScheduleContentVisibility(
+        actionsVisible = canShowHistory,
+        scheduleControlsVisible = masterEnabled,
+        historyButtonVisible = canShowHistory,
+        historyPanelVisible = canShowHistory && historyOpen,
+        emptyMessageVisible = masterEnabled && !hasSchedules,
+        listVisible = masterEnabled,
+    )
+}
+
+/**
+ * Resolves where D-pad/keyboard Right moves from the Schedules master toggle so focus reaches
+ * the visible action strip cleanly instead of jumping upward into the toolbar help button (FILLER-0238).
+ */
+internal fun resolveMasterToggleNextFocusRightId(
+    selfId: Int,
+    addButtonVisible: Boolean,
+    addButtonId: Int,
+    historyButtonVisible: Boolean,
+    historyButtonEnabled: Boolean,
+    historyButtonId: Int,
+    notificationButtonVisible: Boolean,
+    notificationButtonId: Int,
+): Int = when {
+    addButtonVisible -> addButtonId
+    historyButtonVisible && historyButtonEnabled -> historyButtonId
+    notificationButtonVisible -> notificationButtonId
+    else -> selfId
+}
 
 /** Keeps scheduled-fills screen behaviour out of the [ScheduleActivity] lifecycle host. */
 class ScheduledOperationsScreenManager(
@@ -67,10 +126,16 @@ class ScheduledOperationsScreenManager(
     private var reconcileJob: Job? = null
     private var historyVisible = false
     private var requestedNotificationsFromButton = false
+    private var activeStartSnackbar: Snackbar? = null
+    private var backgroundBarActive = false
 
     fun setupViews() {
         binding.root.applySystemBarInsetPadding()
         installToolbar()
+        DialogOverflowHelper.enablePersistentScrollCue(
+            binding.scrollScheduledControls,
+            activity.resources.getDimensionPixelSize(R.dimen.scroll_fade_length),
+        )
         scheduledAdapter = ScheduledOperationsAdapter(
             onToggle = viewModel::toggleEnabled,
             onEdit = { op -> dialogManager.openScheduledOperationDialog(op) },
@@ -92,12 +157,11 @@ class ScheduledOperationsScreenManager(
         binding.btnAddScheduledOp.setOnClickListener { dialogManager.openScheduledOperationDialog(null) }
         binding.btnRunAllScheduled.setOnClickListener {
             viewModel.runAllNow { count ->
-                val messageRes = if (count > 0) {
-                    R.string.scheduled_ops_run_all_started
+                if (count > 0) {
+                    showStartSnackbar(activity.getString(R.string.scheduled_ops_run_all_started))
                 } else {
-                    R.string.scheduled_ops_run_all_none
+                    showAnchoredSnackbar(R.string.scheduled_ops_run_all_none)
                 }
-                Snackbar.make(binding.root, messageRes, Snackbar.LENGTH_SHORT).show()
             }
         }
         binding.btnTogglePauseScheduled.setOnClickListener {
@@ -106,6 +170,11 @@ class ScheduledOperationsScreenManager(
         binding.btnScheduledLog.setOnClickListener { toggleHistory() }
         binding.btnScheduledHistoryClear.setOnClickListener { confirmClearHistory() }
         binding.btnClearAllScheduled.setOnClickListener { confirmClearAll() }
+        TooltipCompat.setTooltipText(binding.btnAddScheduledOp, activity.getString(R.string.scheduled_ops_btn_add))
+        TooltipCompat.setTooltipText(binding.btnRunAllScheduled, activity.getString(R.string.scheduled_ops_action_run_all))
+        TooltipCompat.setTooltipText(binding.btnTogglePauseScheduled, activity.getString(R.string.scheduled_ops_action_pause_all))
+        TooltipCompat.setTooltipText(binding.btnScheduledLog, activity.getString(R.string.scheduled_ops_btn_log))
+        TooltipCompat.setTooltipText(binding.btnClearAllScheduled, activity.getString(R.string.scheduled_ops_btn_clear_all))
 
         updateNotificationPermissionButton()
         dialogManager.restoreDialog()
@@ -120,14 +189,26 @@ class ScheduledOperationsScreenManager(
             binding.btnTogglePauseScheduled.setIconResource(
                 if (data.paused) R.drawable.ic_action_run else R.drawable.ic_media_pause,
             )
-            binding.btnTogglePauseScheduled.contentDescription = activity.getString(
+            val pauseLabel = activity.getString(
                 if (data.paused) {
                     R.string.scheduled_ops_action_resume_all
                 } else {
                     R.string.scheduled_ops_action_pause_all
                 },
             )
+            binding.btnTogglePauseScheduled.contentDescription = pauseLabel
+            TooltipCompat.setTooltipText(binding.btnTogglePauseScheduled, pauseLabel)
+            // Only the landscape layout labels this button; the portrait one is icon-only and must stay so.
+            if (binding.btnTogglePauseScheduled.text.isNotEmpty()) binding.btnTogglePauseScheduled.text = pauseLabel
             if (historyVisible) renderHistory(data.history)
+            renderActionStates()
+        }
+        activity.collectOnLifecycle(activity.backgroundOperationTrackManager.barState()) { barState ->
+            backgroundBarActive = barState != BackgroundOperationBarState.Hidden
+            if (backgroundBarActive) {
+                activeStartSnackbar?.dismiss()
+                activeStartSnackbar = null
+            }
         }
         activity.collectOnLifecycle(
             combine(
@@ -158,9 +239,11 @@ class ScheduledOperationsScreenManager(
         val button = binding.btnScheduledNotificationPermission
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             button.isVisible = false
+            updateMasterToggleFocusNavigation()
             return
         }
         button.isVisible = !hasNotificationPermission()
+        updateMasterToggleFocusNavigation()
     }
 
     private fun installToolbar() {
@@ -174,13 +257,26 @@ class ScheduledOperationsScreenManager(
     }
 
     private fun renderContentVisibility(enabled: Boolean) {
-        binding.layoutScheduledOpsActions.isVisible = enabled
-        binding.tvNoScheduledOps.isVisible = enabled && viewModel.data.value.schedules.isEmpty()
-        binding.rvScheduledOps.isVisible = enabled
-        if (!enabled) {
+        val data = viewModel.data.value
+        val visibility = computeScheduleContentVisibility(
+            masterEnabled = enabled,
+            hasSchedules = data.schedules.isNotEmpty(),
+            hasHistory = data.history.isNotEmpty(),
+            historyOpen = historyVisible,
+        )
+        binding.layoutScheduledOpsActions.isVisible = visibility.actionsVisible
+        binding.btnAddScheduledOp.isVisible = visibility.scheduleControlsVisible
+        binding.btnRunAllScheduled.isVisible = visibility.scheduleControlsVisible
+        binding.btnTogglePauseScheduled.isVisible = visibility.scheduleControlsVisible
+        binding.btnClearAllScheduled.isVisible = visibility.scheduleControlsVisible
+        binding.btnScheduledLog.isVisible = visibility.historyButtonVisible
+        binding.tvNoScheduledOps.isVisible = visibility.emptyMessageVisible
+        binding.rvScheduledOps.isVisible = visibility.listVisible
+        if (!visibility.historyPanelVisible) {
             historyVisible = false
-            binding.containerScheduledHistory.isVisible = false
         }
+        binding.containerScheduledHistory.isVisible = visibility.historyPanelVisible
+        updateMasterToggleFocusNavigation()
     }
 
     private fun scheduleToggleReconcile() {
@@ -194,8 +290,39 @@ class ScheduledOperationsScreenManager(
 
     private fun toggleHistory() {
         historyVisible = !historyVisible
-        binding.containerScheduledHistory.isVisible = historyVisible
+        renderContentVisibility(viewModel.data.value.masterEnabled)
         if (historyVisible) renderHistory(viewModel.data.value.history)
+        renderActionStates()
+    }
+
+    /** The run log outlives the schedules, so its button stays live while it has rows or its panel is open. */
+    private fun renderActionStates() {
+        val data = viewModel.data.value
+        val hasSchedules = data.schedules.isNotEmpty()
+        setActionEnabled(binding.btnRunAllScheduled, hasSchedules)
+        setActionEnabled(binding.btnTogglePauseScheduled, hasSchedules)
+        setActionEnabled(binding.btnClearAllScheduled, hasSchedules)
+        setActionEnabled(binding.btnScheduledLog, hasSchedules || historyVisible || data.history.isNotEmpty())
+        updateMasterToggleFocusNavigation()
+    }
+
+    private fun updateMasterToggleFocusNavigation() {
+        binding.rowScheduledOpsEnabled.nextFocusRightId = resolveMasterToggleNextFocusRightId(
+            selfId = binding.rowScheduledOpsEnabled.id,
+            addButtonVisible = binding.btnAddScheduledOp.isVisible,
+            addButtonId = binding.btnAddScheduledOp.id,
+            historyButtonVisible = binding.btnScheduledLog.isVisible,
+            historyButtonEnabled = binding.btnScheduledLog.isEnabled,
+            historyButtonId = binding.btnScheduledLog.id,
+            notificationButtonVisible = binding.btnScheduledNotificationPermission.isVisible,
+            notificationButtonId = binding.btnScheduledNotificationPermission.id,
+        )
+    }
+
+    /** The buttons' flat icon tint has no disabled state, so the dimming is applied to the whole button. */
+    private fun setActionEnabled(button: View, enabled: Boolean) {
+        button.isEnabled = enabled
+        button.alpha = if (enabled) 1f else DISABLED_ACTION_ALPHA
     }
 
     private fun renderHistory(entries: List<FillHistoryEntry>) {
@@ -211,13 +338,8 @@ class ScheduledOperationsScreenManager(
             binding.containerScheduledHistoryRows,
             false,
         )
-        val whenText = DateUtils.formatDateTime(
-            activity,
-            entry.startedAt,
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or
-                DateUtils.FORMAT_ABBREV_WEEKDAY,
-        )
-        val placeText = activity.getString(R.string.filler_location, entry.folderName, entry.volumeName)
+        val whenText = AppDateTimeFormatter.formatDateTimeWithWeekday(activity, entry.startedAt)
+        val placeText = activity.placeLabel(entry.folderName, entry.volumeName)
         row.tvLogHeadline.text = "$whenText  ·  $placeText"
 
         val sentence = when (entry.outcome) {
@@ -226,6 +348,7 @@ class ScheduledOperationsScreenManager(
                 Formatter.formatShortFileSize(activity, entry.writtenBytes),
             )
             ScheduledFillOutcome.SKIPPED,
+            ScheduledFillOutcome.STOPPED,
             ScheduledFillOutcome.ERROR -> activity.getString(ScheduledRunReasonText.of(entry.reason, entry.outcome))
         }
         row.tvLogMessage.text = sentence
@@ -239,16 +362,7 @@ class ScheduledOperationsScreenManager(
                 },
             ),
         )
-        val lateNote = if (entry.dueAt > 0 && entry.startedAt - entry.dueAt > FillScheduleSlots.LATE_AFTER_MILLIS) {
-            val lateMinutes = ((entry.startedAt - entry.dueAt) / MILLIS_PER_MINUTE).toInt()
-            activity.getString(R.string.schedule_history_late, lateMinutes)
-        } else {
-            null
-        }
-        val details = listOfNotNull(lateNote, entry.detailMessage, entry.note)
-            .filter { it.isNotBlank() }
-            .joinToString("\n\n")
-            .ifEmpty { null }
+        val details = ScheduledRunDetailsFormatter.format(activity, entry)
         if (details != null) {
             row.btnLogDetails.isVisible = true
             row.btnLogDetails.setOnClickListener { runHistoryDialogManager.showDetails(details) }
@@ -259,11 +373,21 @@ class ScheduledOperationsScreenManager(
 
     private fun runSingleNow(schedule: FillSchedule) {
         viewModel.runNow(schedule)
-        Snackbar.make(
-            binding.root,
-            activity.getString(R.string.schedule_run_now_started, schedule.folderName),
-            Snackbar.LENGTH_SHORT,
-        ).show()
+        showStartSnackbar(activity.scheduleRunNowText(schedule.folderName))
+    }
+
+    private fun showStartSnackbar(message: CharSequence) {
+        if (backgroundBarActive || activity.backgroundOperationBarView?.isVisible == true) return
+        activeStartSnackbar?.dismiss()
+        activeStartSnackbar = Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).also { snackbar ->
+            snackbar.show()
+        }
+    }
+
+    private fun showAnchoredSnackbar(@StringRes messageRes: Int) {
+        val snackbar = Snackbar.make(binding.root, messageRes, Snackbar.LENGTH_SHORT)
+        activity.backgroundOperationBarView?.takeIf { it.isVisible }?.let(snackbar::setAnchorView)
+        snackbar.show()
     }
 
     private fun showRunHistory(schedule: FillSchedule) {
@@ -274,12 +398,12 @@ class ScheduledOperationsScreenManager(
         runHistoryDialogManager.showLastRun(
             schedule.id,
             scheduleLabelOf(schedule),
-            ScheduledRunStatus.isSkipped(schedule.lastRunStatus),
+            ScheduledRunStatus.outcomeOf(schedule.lastRunStatus),
         )
     }
 
     private fun scheduleLabelOf(schedule: FillSchedule): String =
-        activity.getString(R.string.filler_location, schedule.folderName, schedule.volumeName)
+        activity.placeLabel(schedule.folderName, schedule.volumeName)
 
     private fun confirmClearHistory() {
         // help-surface: ScheduleClearHistoryDialog
@@ -287,7 +411,7 @@ class ScheduledOperationsScreenManager(
             .setTitle(R.string.schedule_history_clear_title)
             .setMessage(R.string.schedule_history_clear_message)
             .setPositiveButton(R.string.schedule_history_clear) { _, _ -> viewModel.clearHistory() }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .showBoundTo(activity)
     }
 
@@ -296,7 +420,7 @@ class ScheduledOperationsScreenManager(
         MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_Filler_MaterialAlertDialog_Destructive)
             .setTitle(R.string.scheduled_ops_confirm_clear)
             .setPositiveButton(R.string.schedule_delete) { _, _ -> viewModel.deleteAll() }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .showBoundTo(activity)
     }
 
@@ -304,9 +428,9 @@ class ScheduledOperationsScreenManager(
         // help-surface: ScheduleDeleteDialog
         MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_Filler_MaterialAlertDialog_Destructive)
             .setTitle(R.string.schedule_delete_title)
-            .setMessage(activity.getString(R.string.schedule_delete_message, schedule.folderName, schedule.volumeName))
+            .setMessage(activity.scheduleDeleteMessage(schedule.folderName, schedule.volumeName))
             .setPositiveButton(R.string.schedule_delete) { _, _ -> viewModel.delete(schedule.id) }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .showBoundTo(activity)
     }
 
@@ -329,10 +453,8 @@ class ScheduledOperationsScreenManager(
     ) == PackageManager.PERMISSION_GRANTED
 
     private fun openNotificationSettings() {
-        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
         try {
-            activity.startActivity(intent)
+            activity.startActivity(appNotificationSettingsIntent(activity))
         } catch (_: ActivityNotFoundException) {
             val fallback = Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -350,6 +472,6 @@ class ScheduledOperationsScreenManager(
         const val LOG_TAG = "ScheduledScreenManager"
         const val RECONCILE_DEBOUNCE_MS = 250L
         const val MAX_LOG_ROWS = 200
-        const val MILLIS_PER_MINUTE = 60_000L
+        const val DISABLED_ACTION_ALPHA = 0.38f
     }
 }

@@ -6,10 +6,10 @@ import androidx.core.content.pm.PackageInfoCompat
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Node
 import com.google.android.gms.wearable.Wearable
+import com.sza.core.diagnostics.WearLogReportAck
+import com.sza.core.diagnostics.WearLogReportCodec
+import com.sza.core.diagnostics.WearLogReportPayload
 import com.sza.filler.companion.WearDataLayerPaths
-import com.sza.filler.companion.WearLogReportAck
-import com.sza.filler.companion.WearLogReportCodec
-import com.sza.filler.companion.WearLogReportPayload
 import com.sza.filler.wear.BuildConfig
 import com.sza.filler.wear.core.logging.WearLog
 import com.sza.filler.wear.core.logging.WearLogBuffer
@@ -23,7 +23,7 @@ import java.util.UUID
 
 // Ported from FastMediaSorter (wear/src/main/java/com/sza/fastmediasorter/wear/data/wear/WearLogReportClient.kt,
 // S1802; FILLER-0089). Deliberate differences:
-// - removes Hilt/Gson/Timber dependencies and uses WearLogReportCodec from :filler-core;
+// - removes Hilt/Gson/Timber dependencies and uses WearLogReportCodec from com.sza.core:core-diagnostics;
 // - guards Wearable API calls with PlayServicesWearGuard for standalone/non-GMS watches.
 
 /** Outcome of sending the watch diagnostic ring buffer to the paired phone (`S1802`). */

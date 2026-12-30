@@ -9,3 +9,6 @@ gradlew text eol=lf
 *.txt text eol=lf
 # The family kit is served byte for byte as copied (site/assets/PROVENANCE.txt).
 site/assets/sza-kit.css -text
+phone/src/main/assets/help/sza-kit.css -text
+# Pinned local Maven artifacts and checksums stay byte-exact for SHA-256 verification (ANDROID-CORE-ENGINE rule 18).
+maven-repo/** -text

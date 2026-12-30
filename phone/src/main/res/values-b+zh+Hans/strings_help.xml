@@ -4,6 +4,7 @@
     <string name="help_back">返回</string>
     <string name="help_keyboard_shortcuts">所有快捷键</string>
     <string name="help_open_on_site">在浏览器中打开网站</string>
+    <string name="help_webview_unavailable">无法访问阅读视图。请重试。</string>
     <string name="help_external_link_title">在浏览器中打开?</string>
     <string name="help_external_link_message">此链接指向应用外部，将在浏览器中打开。</string>
     <string name="help_action_open">打开</string>
@@ -26,7 +27,7 @@
     <string name="kbm_help_gamepad_right_stick">滚动屏幕</string>
     <string name="kbm_help_gamepad_shoulders">向上 / 向下翻页</string>
     <string name="kbm_help_mouse_wheel">滚动界面或列表</string>
-    <string name="kbm_help_mouse_back">返回上一界面</string>
+    <string name="kbm_help_mouse_back">返回上一界面（鼠标侧边返回键）</string>
     <string name="kbm_help_mouse_context">在焦点控件上打开上下文操作</string>
 
     <string name="kbm_help_main_reserve">在滑块上调整保留空间大小</string>

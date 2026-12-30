@@ -1,11 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ported from FastMediaSorter (layout/dialog_scheduled_operation.xml, FILL_FREE_SPACE fields only; FILLER-0085):
      modal editor for folder selection, HH:MM start time, Hours:Minutes interval + live next-run preview,
-     per-schedule FILLER-RESERVE slider, Silent Mode toggle, and Cancel / Save pair. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+     per-schedule FILLER-RESERVE slider with stop labels, unified SettingsToggleRow options, and Cancel / Save pair.
+     Deliberate difference (FILLER-0168): the pair is pinned outside the scroll area, as in landscape.
+     Deliberate difference (FILLER-0274): adds persistent scroll cues, field IDs for large-font hint caps,
+     compact field padding, and an adaptive single-line action bar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- wrap_content + weight: the form shrinks and scrolls so that the buttons below stay on screen -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollScheduleForm"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:fadeScrollbars="false"
+        android:fadingEdgeLength="@dimen/scroll_fade_length"
+        android:overScrollMode="ifContentScrolls"
+        android:requiresFadingEdge="vertical"
+        android:scrollbars="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -26,7 +42,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/scheduled_ops_btn_add"
+                android:text="@string/scheduled_ops_add_title"
                 android:textAppearance="?attr/textAppearanceHeadlineSmall" />
 
             <include layout="@layout/view_dialog_help_button" />
@@ -66,15 +82,17 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
+            android:baselineAligned="false"
+            android:gravity="bottom"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilStartHour"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="HH">
+                android:hint="@string/scheduled_ops_hours_hint">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etStartHour"
@@ -82,22 +100,27 @@
                     android:layout_height="wrap_content"
                     android:imeOptions="flagNoExtractUi"
                     android:inputType="number"
-                    android:maxLength="2" />
+                    android:maxLength="2"
+                    android:paddingStart="@dimen/filler_spacing_8"
+                    android:paddingEnd="@dimen/filler_spacing_8" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="@dimen/dialog_action_button_min_height"
+                android:layout_gravity="bottom"
                 android:layout_marginHorizontal="4dp"
+                android:gravity="center"
                 android:text=":"
                 android:textAppearance="?attr/textAppearanceBodyLarge" />
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilStartMinute"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="MM">
+                android:hint="@string/scheduled_ops_minutes_hint">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etStartMinute"
@@ -105,7 +128,9 @@
                     android:layout_height="wrap_content"
                     android:imeOptions="flagNoExtractUi"
                     android:inputType="number"
-                    android:maxLength="2" />
+                    android:maxLength="2"
+                    android:paddingStart="@dimen/filler_spacing_8"
+                    android:paddingEnd="@dimen/filler_spacing_8" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -113,8 +138,13 @@
                 style="@style/Widget.Filler.Button.Outlined"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
                 android:layout_marginStart="@dimen/margin_small"
                 android:contentDescription="@string/scheduled_ops_starting_from"
+                android:minWidth="@dimen/token_touch_target_min"
+                android:minHeight="@dimen/dialog_action_button_min_height"
+                android:paddingStart="@dimen/dimension_zero"
+                android:paddingEnd="@dimen/dimension_zero"
                 app:icon="@drawable/ic_app_schedule"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp" />
@@ -126,21 +156,23 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:alpha="0.7"
-            android:text="@string/scheduled_ops_col_schedule"
+            android:text="@string/scheduled_ops_repeat_every"
             android:textAppearance="?attr/textAppearanceLabelMedium" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
+            android:baselineAligned="false"
+            android:gravity="bottom"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilIntervalHours"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="@string/scheduled_ops_every_hours">
+                android:hint="@string/scheduled_ops_hours_hint">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etIntervalHours"
@@ -148,16 +180,19 @@
                     android:layout_height="wrap_content"
                     android:imeOptions="flagNoExtractUi"
                     android:inputType="number"
-                    android:maxLength="4" />
+                    android:maxLength="4"
+                    android:paddingStart="@dimen/filler_spacing_8"
+                    android:paddingEnd="@dimen/filler_spacing_8" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilIntervalMinutes"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/margin_tiny"
                 android:layout_weight="1"
-                android:hint="@string/scheduled_ops_every_minutes">
+                android:hint="@string/scheduled_ops_minutes_hint">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etIntervalMinutes"
@@ -165,7 +200,9 @@
                     android:layout_height="wrap_content"
                     android:imeOptions="flagNoExtractUi"
                     android:inputType="number"
-                    android:maxLength="2" />
+                    android:maxLength="2"
+                    android:paddingStart="@dimen/filler_spacing_8"
+                    android:paddingEnd="@dimen/filler_spacing_8" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -173,9 +210,14 @@
                 style="@style/Widget.Filler.Button.Outlined"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
                 android:layout_marginStart="@dimen/margin_small"
-                android:contentDescription="@string/scheduled_ops_col_schedule"
-                app:icon="@drawable/ic_app_schedule"
+                android:contentDescription="@string/scheduled_ops_repeat_every"
+                android:minWidth="@dimen/token_touch_target_min"
+                android:minHeight="@dimen/dialog_action_button_min_height"
+                android:paddingStart="@dimen/dimension_zero"
+                android:paddingEnd="@dimen/dimension_zero"
+                app:icon="@drawable/ic_media_repeat_all"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp" />
         </LinearLayout>
@@ -215,36 +257,91 @@
             android:valueFrom="0.0"
             android:valueTo="6.0" />
 
-        <!-- Silent mode -->
+        <LinearLayout
+            android:id="@+id/layoutReserveLabels"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/filler_spacing_12">
+
+            <TextView
+                android:id="@+id/txtReserveMin"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="start"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+
+            <TextView
+                android:id="@+id/txtReserveMid"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+
+            <TextView
+                android:id="@+id/txtReserveMax"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+        </LinearLayout>
+
+        <!-- Silent mode and battery guards -->
         <com.sza.filler.ui.common.widget.SettingsToggleRow
             android:id="@+id/switchSilentMode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="@dimen/margin_small"
             app:str_title="@string/scheduled_ops_silent_mode" />
 
-        <!-- Buttons -->
-        <LinearLayout
+        <com.sza.filler.ui.common.widget.SettingsToggleRow
+            android:id="@+id/switchOnlyWhileCharging"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="end"
-            android:orientation="horizontal">
+            app:str_title="@string/scheduled_ops_only_while_charging" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCancel"
-                style="@style/Widget.Filler.Button.DialogCancel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@android:string/cancel" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSave"
-                style="@style/Widget.Filler.Button.DialogConfirm"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/dialog_action_button_gap"
-                android:text="@string/scheduled_ops_save" />
-        </LinearLayout>
+        <com.sza.filler.ui.common.widget.SettingsToggleRow
+            android:id="@+id/switchSkipOnLowBattery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:str_title="@string/scheduled_ops_skip_on_low_battery" />
     </LinearLayout>
-</ScrollView>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Buttons pinned outside scroll -->
+    <LinearLayout
+        android:id="@+id/layoutActionButtons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_tiny"
+        android:gravity="end"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancel"
+            style="@style/Widget.Filler.Button.DialogCancel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:paddingStart="@dimen/filler_spacing_12"
+            android:paddingEnd="@dimen/filler_spacing_12"
+            android:text="@string/cancel" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSave"
+            style="@style/Widget.Filler.Button.DialogConfirm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dialog_action_button_gap"
+            android:maxLines="1"
+            android:paddingStart="@dimen/filler_spacing_12"
+            android:paddingEnd="@dimen/filler_spacing_12"
+            android:text="@string/save" />
+    </LinearLayout>
+</LinearLayout>

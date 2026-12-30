@@ -22,13 +22,14 @@ import com.sza.filler.databinding.ViewSettingsSelectionRowBinding
 import com.sza.filler.utils.widestUnbreakableRunPx
 import kotlin.math.ceil
 
-// Ported from FastMediaSorter (ui/common/widget/SettingsSelectionRow.kt, S0644, S1565, S4711, S4788; FILLER-0084).
+// Ported from FastMediaSorter (ui/common/widget/SettingsSelectionRow.kt, S0644, S1565, S4711, S4788, S5359; FILLER-0084, FILLER-0119, FILLER-0193).
 
 /**
  * Canonical reusable clickable selection row for settings screens.
  *
  * Layout: optional leading icon, text group (title + inline helper, value, subtitle below),
- * optional trailing slot, and trailing chevron (or forward arrow in navigation mode).
+ * optional trailing slot, and trailing chevron. Deliberate difference: navigation mode keeps the chevron rather
+ * than upstream's forward arrow, so every row that opens something carries one glyph (FILLER-0158).
  */
 class SettingsSelectionRow @JvmOverloads constructor(
     context: Context,
@@ -51,6 +52,9 @@ class SettingsSelectionRow @JvmOverloads constructor(
 
     private var rowClickListener: ((View) -> Unit)? = null
     private var hugContentRequested = false
+
+    /** Whether the trailing chevron stays pinned to the row's end edge regardless of value width. */
+    private var pinChevronEnd = false
     private var textGroupHugged: Boolean? = null
     private var labelColumnWidthPx = 0
     private var valueStacked = false
@@ -130,13 +134,18 @@ class SettingsSelectionRow @JvmOverloads constructor(
         chevronView.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
+    /** Pins the trailing chevron to the end edge while caption and value stay adjacent at the start. */
+    fun setPinChevronEnd(enabled: Boolean) {
+        pinChevronEnd = enabled
+        applyTextGroupWidth()
+    }
+
+    /** Navigation chevrons line up at the row's end edge; the row keeps the compact inline height. */
     fun setNavigationMode(enabled: Boolean) {
         if (enabled) {
-            chevronView.setImageResource(R.drawable.ic_arrow_forward)
             chevronView.visibility = View.VISIBLE
-            applyInlineLayout()
-        } else {
-            chevronView.setImageResource(R.drawable.ic_chevron_right)
+            minimumHeight = resources.getDimensionPixelSize(R.dimen.touch_target_min_height)
+            setPinChevronEnd(true)
         }
     }
 
@@ -170,8 +179,7 @@ class SettingsSelectionRow @JvmOverloads constructor(
         }
         if (textGroupHugged == true) capHuggedTextGroup(widthMeasureSpec)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        // A navigation-mode row drops its minimum height, yet the help target needs the full 48 dp
-        // inside the row bounds (S5185).
+        // The help target needs the full 48 dp inside the row bounds (S5185 ADR-5).
         val floor = helpTarget.heightFloor()
         if (measuredHeight < floor) {
             setMeasuredDimension(measuredWidth, resolveSize(floor, heightMeasureSpec))
@@ -221,9 +229,9 @@ class SettingsSelectionRow @JvmOverloads constructor(
 
     private fun shouldStackValue(widthMeasureSpec: Int): Boolean {
         if (valueView.visibility == View.GONE || labelColumnWidthPx > 0) return false
-        val gap = resources.getDimensionPixelSize(R.dimen.settings_help_icon_margin)
+        val gap = resources.getDimensionPixelSize(R.dimen.settings_value_gap)
         val content = MeasureSpec.getSize(widthMeasureSpec) - paddingStart - paddingEnd
-        val besideRoom = content - widthBesideTextGroup() - measureLabelNaturalWidth() - gap
+        val besideRoom = content - widthBesideTextGroup() - measureTitleClusterNaturalWidth() - gap
         val text = valueView.text ?: ""
         val natural = ceil(valueView.paint.measureText(text, 0, text.length)).toInt() +
             valueView.compoundPaddingLeft + valueView.compoundPaddingRight
@@ -235,7 +243,7 @@ class SettingsSelectionRow @JvmOverloads constructor(
         valueStacked = stacked
         binding.ssrTitleLine.orientation = if (stacked) VERTICAL else HORIZONTAL
         valueView.updateLayoutParams<LayoutParams> {
-            marginStart = if (stacked) 0 else resources.getDimensionPixelSize(R.dimen.settings_help_icon_margin)
+            marginStart = if (stacked) 0 else resources.getDimensionPixelSize(R.dimen.settings_value_gap)
         }
         applyTextGroupWidth()
         binding.ssrTitleLineSpacer.visibility = if (textGroupHugged == true || stacked) View.GONE else View.VISIBLE
@@ -256,6 +264,7 @@ class SettingsSelectionRow @JvmOverloads constructor(
             setSubtitle(typedArray.getText(R.styleable.SettingsSelectionRow_ssr_subtitle))
             val iconRes = typedArray.getResourceId(R.styleable.SettingsSelectionRow_ssr_icon, 0)
             if (iconRes != 0) setIcon(iconRes)
+            if (typedArray.getBoolean(R.styleable.SettingsSelectionRow_ssr_switchAligned, false)) alignIconWithSwitch()
             help.setPayload(
                 typedArray.getText(R.styleable.SettingsSelectionRow_ssr_helpTitle),
                 typedArray.getText(R.styleable.SettingsSelectionRow_ssr_helpMessage),
@@ -264,6 +273,7 @@ class SettingsSelectionRow @JvmOverloads constructor(
             help.applyInitialVisibility(showHelp)
             val showChevron = typedArray.getBoolean(R.styleable.SettingsSelectionRow_ssr_showChevron, true)
             chevronView.visibility = if (showChevron) View.VISIBLE else View.GONE
+            pinChevronEnd = typedArray.getBoolean(R.styleable.SettingsSelectionRow_ssr_pinChevronEnd, false)
             if (subtitleView.visibility == View.GONE) {
                 collapseContentToLeft()
             }
@@ -276,12 +286,27 @@ class SettingsSelectionRow @JvmOverloads constructor(
         }
     }
 
+    /** Centres the icon in the switch column, so titles line up with a sibling SettingsToggleRow (FILLER-0251). */
+    private fun alignIconWithSwitch() {
+        iconView.updateLayoutParams<LayoutParams> {
+            width = resources.getDimensionPixelSize(R.dimen.settings_leading_slot_width)
+            marginEnd = resources.getDimensionPixelSize(R.dimen.settings_switch_margin_end)
+        }
+    }
+
     private fun applyInlineLayout() {
-        minimumHeight = 0
+        minimumHeight = resources.getDimensionPixelSize(R.dimen.touch_target_min_height)
         collapseContentToLeft()
     }
 
-    override fun measureLabelNaturalWidth(): Int {
+    private fun iconSlotWidth(): Int = if (iconView.visibility == View.VISIBLE) {
+        val params = iconView.layoutParams as LayoutParams
+        params.width + params.marginEnd
+    } else {
+        0
+    }
+
+    private fun measureTitleClusterNaturalWidth(): Int {
         val unbounded = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         titleView.measure(unbounded, unbounded)
         var width = titleView.measuredWidth
@@ -292,12 +317,15 @@ class SettingsSelectionRow @JvmOverloads constructor(
         return width
     }
 
+    override fun measureLabelNaturalWidth(): Int = iconSlotWidth() + measureTitleClusterNaturalWidth()
+
     override fun measureTrailingNaturalWidth(): Int {
         val unbounded = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         var width = resources.getDimensionPixelSize(R.dimen.margin_medium)
         if (valueView.visibility != View.GONE) {
             valueView.measure(unbounded, unbounded)
-            width += valueView.measuredWidth
+            width += resources.getDimensionPixelSize(R.dimen.settings_value_gap) +
+                valueView.measuredWidth
         }
         if (chevronView.visibility != View.GONE) {
             width += resources.getDimensionPixelSize(R.dimen.settings_help_icon_size) +
@@ -311,8 +339,9 @@ class SettingsSelectionRow @JvmOverloads constructor(
         labelColumnWidthPx = widthPx
         titleView.maxLines = if (column) 1 else Int.MAX_VALUE
         titleView.ellipsize = if (column) TextUtils.TruncateAt.END else null
+        val clusterWidth = (widthPx - iconSlotWidth()).coerceAtLeast(0)
         binding.ssrTitleCluster.updateLayoutParams<LayoutParams> {
-            width = if (column) widthPx else LayoutParams.WRAP_CONTENT
+            width = if (column) clusterWidth else LayoutParams.WRAP_CONTENT
             weight = 0f
             marginEnd = if (column) resources.getDimensionPixelSize(R.dimen.margin_medium) else 0
         }
@@ -324,7 +353,7 @@ class SettingsSelectionRow @JvmOverloads constructor(
     }
 
     private fun applyTextGroupWidth() {
-        val hug = hugContentRequested && subtitleView.visibility == View.GONE && !valueStacked
+        val hug = hugContentRequested && !pinChevronEnd && subtitleView.visibility == View.GONE && !valueStacked
         if (hug == textGroupHugged) return
         textGroupHugged = hug
         binding.ssrTextGroup.updateLayoutParams<LayoutParams> {

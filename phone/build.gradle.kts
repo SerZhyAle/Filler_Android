@@ -1,33 +1,48 @@
-import com.sza.filler.buildlogic.ReleaseSigning
-import com.sza.filler.buildlogic.VersionStamp
+import com.sza.build.conventions.CodeRule
+import com.sza.build.conventions.PackageFamilyRule
+import com.sza.build.conventions.SigningLookupSpec
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.sza.android.conventions)
 }
 
 // Frozen anchor (owner, 2026-11-13): the Play application id, shared by the phone app and the watch app
 // (one listing, one id, one signing key). Never a suffix, never a rename once a package ships.
 val publishedApplicationId = "com.sza.filler"
 
-// PACKAGE-VERSIONING, Android profile. A pinned pair (both properties or neither) wins over the clock
-// (rule 5); an invocation that pins nothing stamps itself from the one clock reading the root build took
-// (rule 6). Nothing is typed by hand, so no checked-in sentinel exists to drift. This module is the phone
-// family (band 0..5); `:wear` renders the same instant in the watch band.
-val pinnedStamp = VersionStamp.fromPin(
-    providers.gradleProperty("filler.versionName").orNull,
-    providers.gradleProperty("filler.versionCode").orNull,
-    VersionStamp.Family.PHONE,
-)
-val stamp = pinnedStamp
-    ?: VersionStamp.fromInstant(rootProject.extra["filler.buildInstant"] as String, VersionStamp.Family.PHONE)
+// PACKAGE-VERSIONING, Android profile, via com.sza.build:android-conventions (FILLER-0261).
+// A pinned pair (both properties or neither) wins over the clock (rule 5); an unpinned packaging
+// invocation stamps itself from one BuildClockValueSource reading memoised on rootProject (rule 6).
+// Non-packaging invocations fall back to the bootstrap sentinel (2611090000).
+// S0023 G2: release packages are signed with the upload key from FILLER_KEYSTORE_PROPERTIES or
+// gitignored keystore.properties at the root; uploadPrefix = "" loads Filler's single-key file.
+androidConventions {
+    family("phone", CodeRule.TEN_MIN)
+    family("wear", CodeRule.FIFTEEN_MIN)
+    pinVersionNameProperty = "filler.versionName"
+    pinVersionCodeProperty = "filler.versionCode"
+    stableVersionProperty = "filler.stableVersion"
+    sentinelInstant = "2611090000"
+    clockExtraKey = "filler.buildClockReading"
+    signingLookup = SigningLookupSpec(
+        fileEnvVar = "FILLER_KEYSTORE_PROPERTIES",
+        rootFileName = "keystore.properties",
+        uploadPrefix = "",
+        allowRootFallback = true,
+    )
+    refuseUnsignedRelease = true
+    requirePinnedVersion = true
+}
 
-logger.lifecycle("[filler] :phone ${stamp.name} (${stamp.code})")
+val phoneFamily = PackageFamilyRule("phone", CodeRule.TEN_MIN)
+val stamp = androidConventions.resolveVersion(project, phoneFamily)
+logger.lifecycle("[filler] :phone ${stamp.name} (${stamp.code}) from ${stamp.source.name.lowercase()}")
 
-// S0023 G2: the release package is signed with the upload key (buildSrc ReleaseSigning: one properties file named
-// by FILLER_KEYSTORE_PROPERTIES, or keystore.properties at the root, ignored by git). The app signing key is never
-// in Gradle; Play App Signing holds it. No file: the release package is built unsigned, with a warning below.
-val uploadKey = ReleaseSigning.load(providers.environmentVariable(ReleaseSigning.ENV).orNull, rootDir)
+val releaseKeys = androidConventions.resolveReleaseSigning(project)
+androidConventions.signingResolvedOverride = { releaseKeys != null }
+val uploadKey = releaseKeys?.appSigning
 
 android {
     namespace = "com.sza.filler"
@@ -59,10 +74,11 @@ android {
             versionNameSuffix = "-DEBUG"
         }
         getByName("release") {
-            // S0023 G7, the R8 decision: the release variant is unminified until a pre-flight proves a minified one
-            // on the release variant (the generated view bindings, the journal and the ViewModel factory are not
-            // proven under shrinking). Turning it on is its own ticket, judged by tools/release/preflight.ps1.
-            isMinifyEnabled = false
+            // FILLER-0131 (Play code-optimization requirement, supersedes S0023 G7): R8 shrinks, optimizes and
+            // obfuscates the release variant; the minified build is walked on a device before upload.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (uploadKey != null) signingConfig = signingConfigs.getByName("upload")
         }
     }
@@ -70,6 +86,15 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // The schedules compute their slots with java.time, which the platform has from API 26 on (FILLER-0138).
+        isCoreLibraryDesugaringEnabled = true
+    }
+
+    lint {
+        // A call newer than minSdk compiles and then crashes on the oldest phones, so the release build refuses it, in
+        // filler-core as well (FILLER-0138).
+        fatal += "NewApi"
+        checkDependencies = true
     }
 
     buildFeatures {
@@ -93,6 +118,8 @@ kotlin {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
@@ -106,28 +133,9 @@ dependencies {
     implementation(libs.google.gms.play.services.wearable)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(project(":filler-core"))
+    implementation(libs.sza.core.diagnostics)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
-}
-
-gradle.taskGraph.whenReady {
-    val releaseTasks = allTasks.filter {
-        it.path.startsWith(":phone:") && it.name in setOf("assembleRelease", "bundleRelease", "packageRelease")
-    }
-    // A release package carries the version of the release it ships (PACKAGE-VERSIONING rule 5; the release
-    // is pinned to its tag), never a clock reading of whoever ran Gradle.
-    if (releaseTasks.isNotEmpty() && pinnedStamp == null) {
-        throw GradleException(
-            "Release packaging is refused: no version is pinned. Pass both '-Pfiller.versionName=..' and " +
-                "'-Pfiller.versionCode=..' (the release orchestrator does); :phone:assembleDebug needs no pin.",
-        )
-    }
-    if (releaseTasks.isNotEmpty() && uploadKey == null) {
-        logger.warn(
-            "[filler] :phone release package is UNSIGNED: no upload key (set ${ReleaseSigning.ENV} to the " +
-                "keystore.properties written by tools/release/new-release-keys.ps1).",
-        )
-    }
 }

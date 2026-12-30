@@ -27,6 +27,11 @@
         <include layout="@layout/view_dialog_help_button" />
     </LinearLayout>
 
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/margin_small" />
+
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
@@ -55,10 +60,16 @@
             android:id="@+id/recyclerLanguages"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:fadeScrollbars="false"
+            android:fadingEdgeLength="@dimen/scroll_fade_length"
             android:focusable="true"
             android:minHeight="@dimen/button_height"
             android:nextFocusUp="@+id/editLanguageSearch"
             android:overScrollMode="ifContentScrolls"
+            android:paddingTop="@dimen/margin_small"
+            android:paddingBottom="@dimen/margin_small"
+            android:requiresFadingEdge="vertical"
             android:scrollbars="vertical" />
 
         <TextView

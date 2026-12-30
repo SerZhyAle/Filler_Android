@@ -1,21 +1,20 @@
 package com.sza.filler.wear
 
 import android.annotation.SuppressLint
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.android.gms.wearable.Wearable
 import com.sza.filler.R
+import com.sza.core.diagnostics.WearLogReportAck
+import com.sza.core.diagnostics.WearLogReportCodec
+import com.sza.core.diagnostics.WearLogReportParseResult
+import com.sza.core.diagnostics.WearLogReportPayload
+import com.sza.core.diagnostics.WearLogReportRefusalReasons
 import com.sza.filler.companion.WearDataLayerPaths
-import com.sza.filler.companion.WearLogReportAck
-import com.sza.filler.companion.WearLogReportCodec
-import com.sza.filler.companion.WearLogReportParseResult
-import com.sza.filler.companion.WearLogReportPayload
-import com.sza.filler.companion.WearLogReportRefusalReasons
 import com.sza.filler.core.logging.AppLog
 import com.sza.filler.core.logging.LoggingHelper
 import com.sza.filler.ui.settings.SettingsActivity
@@ -31,9 +30,10 @@ import java.util.Locale
 
 // Ported from FastMediaSorter (app_v2/src/wearGms/java/com/sza/fastmediasorter/service/WearLogReportReceiver.kt,
 // S1802, S1805; FILLER-0089). Deliberate differences:
-// - removes Hilt/Gson/Timber and uses WearLogReportCodec from :filler-core + AppLog;
+// - removes Hilt/Gson/Timber and uses WearLogReportCodec from com.sza.core:core-diagnostics + AppLog;
 // - notification tap opens SettingsActivity where Share logs / Save ZIP exports LoggingHelper.getExportableLogFiles();
-// - notification/ack transport seams are constructor-injectable for unit testing.
+// - notification/ack transport seams are constructor-injectable for unit testing;
+// - the channel goes through NotificationChannelCompat, because API 24-25 have no channels (FILLER-0138).
 
 /**
  * Receives watch diagnostic log reports over the Wear Data Layer, writes `watch_log_*.txt` into
@@ -178,14 +178,12 @@ class WearLogReportReceiver(
         }
 
         private fun ensureChannel(context: Context) {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-            if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+            val manager = NotificationManagerCompat.from(context)
+            if (manager.getNotificationChannelCompat(CHANNEL_ID) != null) return
             manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    context.getString(R.string.wear_log_report_channel_name),
-                    NotificationManager.IMPORTANCE_DEFAULT,
-                ),
+                NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                    .setName(context.getString(R.string.wear_log_report_channel_name))
+                    .build(),
             )
         }
     }

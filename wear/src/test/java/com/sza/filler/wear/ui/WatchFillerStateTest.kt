@@ -2,8 +2,14 @@ package com.sza.filler.wear.ui
 
 import com.sza.filler.domain.filler.FILLER_MIN_RESERVE_BYTES
 import com.sza.filler.domain.filler.FILLER_RESERVE_BYTES
+import com.sza.filler.wear.PendingQuickActionQueue
+import com.sza.filler.wear.tile.WatchTileQuickAction
+import com.sza.filler.wear.ui.filler.shouldHideIdleStartControls
+import com.sza.filler.wear.ui.filler.shouldScrollWatchListToTop
+import com.sza.filler.wear.ui.filler.shouldShowWatchLoadingState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -138,5 +144,152 @@ class WatchFillerStateTest {
         assertFalse(state(pending = true, pendingAccessible = false).canResume)
         assertFalse(state(pending = true, pendingAccessible = true, running = true).canResume)
         assertTrue(state(pending = true, pendingAccessible = true, running = false).canResume)
+    }
+
+    @Test
+    fun `shouldShowWatchLoadingState gates cold launch and pending quick actions without hiding active runs`() {
+        val unmeasured = WatchFillerState(measured = false, running = false)
+        assertTrue(shouldShowWatchLoadingState(unmeasured, null))
+        assertTrue(shouldShowWatchLoadingState(unmeasured, WatchTileQuickAction.CONFIRM_CLEANUP))
+        assertTrue(shouldShowWatchLoadingState(unmeasured, WatchTileQuickAction.CONFIRM_FILL))
+
+        val measuredPending = state(pending = true).copy(measured = true)
+        assertTrue(shouldShowWatchLoadingState(measuredPending, WatchTileQuickAction.CONFIRM_CLEANUP))
+        assertFalse(shouldShowWatchLoadingState(measuredPending, null))
+
+        val measuredNoPlace = WatchFillerState(measured = true, outcome = WatchFillerOutcome.NO_PLACE)
+        assertFalse(shouldShowWatchLoadingState(measuredNoPlace, null))
+
+        val runningUnmeasured = WatchFillerState(measured = false, running = true)
+        assertFalse(shouldShowWatchLoadingState(runningUnmeasured, WatchTileQuickAction.CONFIRM_CLEANUP))
+    }
+
+    @Test
+    fun `PendingQuickActionQueue assigns monotonic tokens for repeated warm actions and ignores stale consumes`() {
+        val queue = PendingQuickActionQueue()
+        assertNull(queue.current)
+
+        val first = queue.enqueue(WatchTileQuickAction.CONFIRM_CLEANUP)
+        assertEquals(WatchTileQuickAction.CONFIRM_CLEANUP, first.action)
+        assertEquals(1, first.token)
+        assertEquals(first, queue.current)
+
+        queue.consume(first.token)
+        assertNull(queue.current)
+
+        val second = queue.enqueue(WatchTileQuickAction.CONFIRM_CLEANUP)
+        assertEquals(WatchTileQuickAction.CONFIRM_CLEANUP, second.action)
+        assertEquals(2, second.token)
+        assertEquals(second, queue.current)
+
+        // Stale token consumption must not clear the newer request.
+        queue.consume(first.token)
+        assertEquals(second, queue.current)
+
+        // Back-to-back enqueue advances the token and supersedes the unconsumed request.
+        val third = queue.enqueue(WatchTileQuickAction.CONFIRM_FILL)
+        assertEquals(WatchTileQuickAction.CONFIRM_FILL, third.action)
+        assertEquals(3, third.token)
+        assertEquals(third, queue.current)
+
+        queue.consume(second.token)
+        assertEquals(third, queue.current)
+
+        queue.consume(third.token)
+        assertNull(queue.current)
+    }
+
+    @Test
+    fun `shouldHideIdleStartControls hides reserve and start only while pending and not running`() {
+        assertTrue(shouldHideIdleStartControls(state(pending = true, running = false)))
+        assertFalse(shouldHideIdleStartControls(state(pending = false, running = false)))
+        assertFalse(shouldHideIdleStartControls(state(pending = true, running = true)))
+    }
+
+    @Test
+    fun `shouldScrollWatchListToTop scrolls on recovery entry, cleanup completion, and run outcomes without yanking reserve tweaks`() {
+        // Recovery entering after cold measurement brings recovery card and actions to top.
+        assertTrue(
+            shouldScrollWatchListToTop(
+                wasRunning = false,
+                wasPending = false,
+                isPending = true,
+                lastOutcome = null,
+                currentOutcome = null,
+                running = false,
+                awaitingInitialState = false,
+            ),
+        )
+        // Recovery clearing after deletion returns view to top with confirmation banner.
+        assertTrue(
+            shouldScrollWatchListToTop(
+                wasRunning = false,
+                wasPending = true,
+                isPending = false,
+                lastOutcome = null,
+                currentOutcome = WatchFillerOutcome.CLEANUP_DONE,
+                running = false,
+                awaitingInitialState = false,
+            ),
+        )
+        // Cleanup failure while staying pending brings the failure banner into view.
+        assertTrue(
+            shouldScrollWatchListToTop(
+                wasRunning = false,
+                wasPending = true,
+                isPending = true,
+                lastOutcome = null,
+                currentOutcome = WatchFillerOutcome.CLEANUP_INCOMPLETE,
+                running = false,
+                awaitingInitialState = false,
+            ),
+        )
+        // Adjusting reserve into INSUFFICIENT_SPACE while idle does not yank scroll away.
+        assertFalse(
+            shouldScrollWatchListToTop(
+                wasRunning = false,
+                wasPending = false,
+                isPending = false,
+                lastOutcome = null,
+                currentOutcome = WatchFillerOutcome.INSUFFICIENT_SPACE,
+                running = false,
+                awaitingInitialState = false,
+            ),
+        )
+        // Finishing a run with any outcome scrolls to the top banner.
+        assertTrue(
+            shouldScrollWatchListToTop(
+                wasRunning = true,
+                wasPending = false,
+                isPending = false,
+                lastOutcome = null,
+                currentOutcome = WatchFillerOutcome.DONE,
+                running = false,
+                awaitingInitialState = false,
+            ),
+        )
+        // Initial loading and active running never trigger idle top-scroll.
+        assertFalse(
+            shouldScrollWatchListToTop(
+                wasRunning = false,
+                wasPending = false,
+                isPending = true,
+                lastOutcome = null,
+                currentOutcome = WatchFillerOutcome.CLEANUP_DONE,
+                running = false,
+                awaitingInitialState = true,
+            ),
+        )
+        assertFalse(
+            shouldScrollWatchListToTop(
+                wasRunning = false,
+                wasPending = true,
+                isPending = false,
+                lastOutcome = null,
+                currentOutcome = WatchFillerOutcome.DONE,
+                running = true,
+                awaitingInitialState = false,
+            ),
+        )
     }
 }

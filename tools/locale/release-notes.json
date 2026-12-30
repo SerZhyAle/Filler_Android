@@ -1,0 +1,294 @@
+{
+  "releases": [
+    { "version": "2.61.2032.158", "date": "2026-12-03", "url": "https://github.com/SerZhyAle/Filler_Android/releases/tag/v2.61.2032.158" },
+    { "version": "2.61.1272.253", "date": "2026-11-27", "url": "https://github.com/SerZhyAle/Filler_Android/releases/tag/v2.61.1272.253" }
+  ],
+  "text": {
+    "en": {
+      "title": "Filler - What's new",
+      "heading": "What's new in Filler",
+      "lead": "The changes in each published release of Filler for Android and Wear OS.",
+      "link": "Release on GitHub",
+      "items": {
+        "2.61.2032.158": [
+          "Schedules have a start time, a repeat interval and their own reserve.",
+          "A resizable home-screen widget lists the schedules and can run or pause all of them.",
+          "A new Settings screen holds the language, color theme, keeping the screen on, diagnostic logs and About.",
+          "Help opens as offline pages with a keyboard shortcut overview.",
+          "The watch app is rebuilt with color themes, settings and a Filler tile; it opens Filler on the phone and shows its icon while it starts."
+        ],
+        "2.61.1272.253": [
+          "First release for Android phones, tablets and Wear OS watches.",
+          "Fill free space with temporary files and delete them afterwards.",
+          "Set the reserve that stays free and schedule automatic runs.",
+          "Switch color themes and use the built-in help.",
+          "13 languages, no internet access."
+        ]
+      }
+    },
+    "ru": {
+      "title": "Filler - Что нового",
+      "heading": "Что нового в Filler",
+      "lead": "Изменения в каждом опубликованном выпуске Filler для Android и Wear OS.",
+      "link": "Выпуск на GitHub",
+      "items": {
+        "2.61.2032.158": [
+          "У расписаний появились время начала, интервал повтора и собственный резерв.",
+          "Виджет на главном экране с изменяемым размером показывает расписания и умеет запустить или приостановить все сразу.",
+          "Новый экран настроек: язык, цветовая тема, экран не гаснет, диагностические журналы и сведения о приложении.",
+          "Справка открывается офлайн-страницами с обзором сочетаний клавиш.",
+          "Приложение для часов переделано: цветовые темы, настройки и плитка Filler; оно открывает Filler на телефоне и показывает значок при запуске."
+        ],
+        "2.61.1272.253": [
+          "Первый выпуск для телефонов и планшетов Android и часов Wear OS.",
+          "Заполнение свободного места временными файлами и их последующее удаление.",
+          "Настройка резерва, который остаётся свободным, и запуски по расписанию.",
+          "Цветовые темы и встроенная справка.",
+          "13 языков, без доступа в интернет."
+        ]
+      }
+    },
+    "uk": {
+      "title": "Filler - Що нового",
+      "heading": "Що нового у Filler",
+      "lead": "Зміни в кожному опублікованому випуску Filler для Android і Wear OS.",
+      "link": "Випуск на GitHub",
+      "items": {
+        "2.61.2032.158": [
+          "Розклади отримали час початку, інтервал повтору та власний резерв.",
+          "Віджет на головному екрані зі змінним розміром показує розклади й уміє запустити або призупинити всі одразу.",
+          "Новий екран налаштувань: мова, колірна тема, екран не гасне, діагностичні журнали та відомості про застосунок.",
+          "Довідка відкривається офлайн-сторінками з оглядом клавіатурних скорочень.",
+          "Застосунок для годинника перероблено: колірні теми, налаштування та плитка Filler; він відкриває Filler на телефоні й показує значок під час запуску."
+        ],
+        "2.61.1272.253": [
+          "Перший випуск для телефонів і планшетів Android та годинників Wear OS.",
+          "Заповнення вільного місця тимчасовими файлами та їх подальше видалення.",
+          "Налаштування резерву, що лишається вільним, і запуски за розкладом.",
+          "Колірні теми та вбудована довідка.",
+          "13 мов, без доступу до інтернету."
+        ]
+      }
+    },
+    "de": {
+      "title": "Filler - Neuigkeiten",
+      "heading": "Neues in Filler",
+      "lead": "Die Änderungen jeder veröffentlichten Version von Filler für Android und Wear OS.",
+      "link": "Version auf GitHub",
+      "items": {
+        "2.61.2032.158": [
+          "Zeitpläne haben eine Startzeit, ein Wiederholungsintervall und eine eigene Reserve.",
+          "Ein in der Größe änderbares Startbildschirm-Widget zeigt die Zeitpläne und kann alle starten oder pausieren.",
+          "Ein neuer Einstellungsbildschirm enthält Sprache, Farbschema, Bildschirm eingeschaltet lassen, Diagnoseprotokolle und Info.",
+          "Die Hilfe öffnet sich als Offline-Seiten mit einer Übersicht der Tastenkürzel.",
+          "Die Uhren-App ist neu aufgebaut, mit Farbschemas, Einstellungen und einer Filler-Kachel; sie öffnet Filler auf dem Telefon und zeigt beim Start ihr Symbol."
+        ],
+        "2.61.1272.253": [
+          "Erste Version für Android-Telefone, Tablets und Wear-OS-Uhren.",
+          "Freien Speicher mit temporären Dateien füllen und diese danach löschen.",
+          "Die freizuhaltende Reserve festlegen und automatische Läufe planen.",
+          "Farbschemas wechseln und die integrierte Hilfe nutzen.",
+          "13 Sprachen, kein Internetzugriff."
+        ]
+      }
+    },
+    "it": {
+      "title": "Filler - Novità",
+      "heading": "Novità di Filler",
+      "lead": "Le modifiche di ogni versione pubblicata di Filler per Android e Wear OS.",
+      "link": "Versione su GitHub",
+      "items": {
+        "2.61.2032.158": [
+          "Le pianificazioni hanno un'ora di inizio, un intervallo di ripetizione e una propria riserva.",
+          "Un widget ridimensionabile nella schermata Home elenca le pianificazioni e può avviarle o sospenderle tutte.",
+          "Una nuova schermata Impostazioni raccoglie lingua, tema colori, schermo sempre acceso, registri diagnostici e informazioni.",
+          "La guida si apre come pagine offline con un riepilogo delle scorciatoie da tastiera.",
+          "L'app per l'orologio è stata rifatta, con temi colori, impostazioni e un riquadro Filler; apre Filler sul telefono e mostra la sua icona all'avvio."
+        ],
+        "2.61.1272.253": [
+          "Prima versione per telefoni e tablet Android e orologi Wear OS.",
+          "Riempire lo spazio libero con file temporanei e poi eliminarli.",
+          "Impostare la riserva da lasciare libera e pianificare esecuzioni automatiche.",
+          "Cambiare tema colori e usare la guida integrata.",
+          "13 lingue, nessun accesso a Internet."
+        ]
+      }
+    },
+    "es": {
+      "title": "Filler - Novedades",
+      "heading": "Novedades de Filler",
+      "lead": "Los cambios de cada versión publicada de Filler para Android y Wear OS.",
+      "link": "Versión en GitHub",
+      "items": {
+        "2.61.2032.158": [
+          "Las programaciones tienen hora de inicio, intervalo de repetición y su propia reserva.",
+          "Un widget redimensionable en la pantalla de inicio muestra las programaciones y puede ejecutarlas o pausarlas todas.",
+          "Una nueva pantalla de ajustes reúne idioma, tema de color, pantalla siempre encendida, registros de diagnóstico y Acerca de.",
+          "La ayuda se abre como páginas sin conexión con un resumen de atajos de teclado.",
+          "La app del reloj se ha rehecho con temas de color, ajustes y un mosaico de Filler; abre Filler en el teléfono y muestra su icono al iniciarse."
+        ],
+        "2.61.1272.253": [
+          "Primera versión para teléfonos y tabletas Android y relojes Wear OS.",
+          "Llenar el espacio libre con archivos temporales y borrarlos después.",
+          "Definir la reserva que queda libre y programar ejecuciones automáticas.",
+          "Cambiar de tema de color y usar la ayuda integrada.",
+          "13 idiomas, sin acceso a internet."
+        ]
+      }
+    },
+    "fr": {
+      "title": "Filler - Nouveautés",
+      "heading": "Nouveautés de Filler",
+      "lead": "Les changements de chaque version publiée de Filler pour Android et Wear OS.",
+      "link": "Version sur GitHub",
+      "items": {
+        "2.61.2032.158": [
+          "Les planifications ont une heure de début, un intervalle de répétition et leur propre réserve.",
+          "Un widget redimensionnable sur l'écran d'accueil liste les planifications et peut toutes les lancer ou les suspendre.",
+          "Un nouvel écran Réglages regroupe la langue, le thème de couleurs, l'écran toujours allumé, les journaux de diagnostic et À propos.",
+          "L'aide s'ouvre sous forme de pages hors ligne avec un récapitulatif des raccourcis clavier.",
+          "L'application pour montre a été refaite, avec des thèmes de couleurs, des réglages et une tuile Filler ; elle ouvre Filler sur le téléphone et affiche son icône au démarrage."
+        ],
+        "2.61.1272.253": [
+          "Première version pour téléphones et tablettes Android et montres Wear OS.",
+          "Remplir l'espace libre avec des fichiers temporaires, puis les supprimer.",
+          "Définir la réserve à garder libre et planifier des exécutions automatiques.",
+          "Changer de thème de couleurs et utiliser l'aide intégrée.",
+          "13 langues, aucun accès à Internet."
+        ]
+      }
+    },
+    "pt": {
+      "title": "Filler - Novidades",
+      "heading": "Novidades do Filler",
+      "lead": "As mudanças de cada versão publicada do Filler para Android e Wear OS.",
+      "link": "Versão no GitHub",
+      "items": {
+        "2.61.2032.158": [
+          "Os agendamentos têm horário de início, intervalo de repetição e reserva própria.",
+          "Um widget redimensionável na tela inicial lista os agendamentos e pode executar ou pausar todos.",
+          "Uma nova tela de Configurações reúne idioma, tema de cores, tela sempre ligada, registros de diagnóstico e Sobre.",
+          "A ajuda abre como páginas off-line com um resumo dos atalhos de teclado.",
+          "O app do relógio foi refeito, com temas de cores, configurações e um bloco do Filler; ele abre o Filler no telefone e mostra o ícone ao iniciar."
+        ],
+        "2.61.1272.253": [
+          "Primeira versão para telefones e tablets Android e relógios Wear OS.",
+          "Preencher o espaço livre com arquivos temporários e apagá-los depois.",
+          "Definir a reserva que fica livre e agendar execuções automáticas.",
+          "Trocar o tema de cores e usar a ajuda integrada.",
+          "13 idiomas, sem acesso à internet."
+        ]
+      }
+    },
+    "ar": {
+      "title": "Filler - ما الجديد",
+      "heading": "ما الجديد في Filler",
+      "lead": "التغييرات في كل إصدار منشور من Filler لنظامي Android وWear OS.",
+      "link": "الإصدار على GitHub",
+      "items": {
+        "2.61.2032.158": [
+          "أصبح للجداول وقت بدء وفاصل تكرار واحتياطي خاص بها.",
+          "أداة قابلة لتغيير الحجم على الشاشة الرئيسية تعرض الجداول ويمكنها تشغيلها كلها أو إيقافها مؤقتًا.",
+          "شاشة إعدادات جديدة تضم اللغة وسمة الألوان وإبقاء الشاشة مضاءة وسجلات التشخيص وقسم «حول».",
+          "تفتح المساعدة كصفحات تعمل دون اتصال مع ملخص لاختصارات لوحة المفاتيح.",
+          "أعيد بناء تطبيق الساعة بسمات ألوان وإعدادات ومربع Filler؛ وهو يفتح Filler على الهاتف ويعرض أيقونته أثناء بدء التشغيل."
+        ],
+        "2.61.1272.253": [
+          "الإصدار الأول لهواتف Android وأجهزته اللوحية وساعات Wear OS.",
+          "ملء المساحة الفارغة بملفات مؤقتة ثم حذفها.",
+          "تحديد الاحتياطي الذي يبقى فارغًا وجدولة التشغيل التلقائي.",
+          "تبديل سمات الألوان واستخدام المساعدة المدمجة.",
+          "13 لغة دون أي وصول إلى الإنترنت."
+        ]
+      }
+    },
+    "hi": {
+      "title": "Filler - नया क्या है",
+      "heading": "Filler में नया क्या है",
+      "lead": "Android और Wear OS के लिए Filler के हर प्रकाशित रिलीज़ के बदलाव।",
+      "link": "GitHub पर रिलीज़",
+      "items": {
+        "2.61.2032.158": [
+          "शेड्यूल में अब शुरू होने का समय, दोहराने का अंतराल और अपना रिज़र्व है।",
+          "होम स्क्रीन का आकार बदलने योग्य विजेट शेड्यूल दिखाता है और सबको चला या रोक सकता है।",
+          "नई सेटिंग स्क्रीन में भाषा, रंग थीम, स्क्रीन चालू रखना, निदान लॉग और परिचय हैं।",
+          "सहायता ऑफ़लाइन पृष्ठों के रूप में खुलती है, जिसमें कीबोर्ड शॉर्टकट की सूची है।",
+          "घड़ी का ऐप रंग थीम, सेटिंग और Filler टाइल के साथ दोबारा बनाया गया है; यह फ़ोन पर Filler खोलता है और शुरू होते समय अपना आइकन दिखाता है।"
+        ],
+        "2.61.1272.253": [
+          "Android फ़ोन, टैबलेट और Wear OS घड़ियों के लिए पहला रिलीज़।",
+          "खाली जगह को अस्थायी फ़ाइलों से भरें और बाद में उन्हें हटाएँ।",
+          "खाली रहने वाला रिज़र्व तय करें और अपने आप चलने का शेड्यूल बनाएँ।",
+          "रंग थीम बदलें और अंतर्निहित सहायता का उपयोग करें।",
+          "13 भाषाएँ, इंटरनेट की कोई पहुँच नहीं।"
+        ]
+      }
+    },
+    "bn": {
+      "title": "Filler - নতুন কী",
+      "heading": "Filler-এ নতুন কী",
+      "lead": "Android ও Wear OS-এর জন্য Filler-এর প্রতিটি প্রকাশিত রিলিজের পরিবর্তন।",
+      "link": "GitHub-এ রিলিজ",
+      "items": {
+        "2.61.2032.158": [
+          "শিডিউলে এখন শুরুর সময়, পুনরাবৃত্তির বিরতি ও নিজস্ব রিজার্ভ আছে।",
+          "হোম স্ক্রিনের আকার বদলানো যায় এমন উইজেট শিডিউলগুলো দেখায় এবং সবগুলো চালাতে বা থামাতে পারে।",
+          "নতুন সেটিংস স্ক্রিনে আছে ভাষা, রঙের থিম, স্ক্রিন জ্বালিয়ে রাখা, ডায়াগনস্টিক লগ ও পরিচিতি।",
+          "সহায়তা অফলাইন পৃষ্ঠা হিসেবে খোলে, সঙ্গে কীবোর্ড শর্টকাটের তালিকা।",
+          "ঘড়ির অ্যাপ রঙের থিম, সেটিংস ও Filler টাইল সহ নতুন করে তৈরি; এটি ফোনে Filler খোলে এবং চালুর সময় নিজের আইকন দেখায়।"
+        ],
+        "2.61.1272.253": [
+          "Android ফোন, ট্যাবলেট ও Wear OS ঘড়ির জন্য প্রথম রিলিজ।",
+          "অস্থায়ী ফাইল দিয়ে খালি জায়গা ভরুন এবং পরে সেগুলো মুছুন।",
+          "যে রিজার্ভ খালি থাকবে তা ঠিক করুন এবং স্বয়ংক্রিয় চালনার শিডিউল দিন।",
+          "রঙের থিম বদলান এবং অন্তর্নির্মিত সহায়তা ব্যবহার করুন।",
+          "13টি ভাষা, ইন্টারনেট অ্যাক্সেস নেই।"
+        ]
+      }
+    },
+    "ur": {
+      "title": "Filler - نیا کیا ہے",
+      "heading": "Filler میں نیا کیا ہے",
+      "lead": "Android اور Wear OS کے لیے Filler کی ہر شائع شدہ ریلیز کی تبدیلیاں۔",
+      "link": "GitHub پر ریلیز",
+      "items": {
+        "2.61.2032.158": [
+          "شیڈولز میں اب آغاز کا وقت، دہرانے کا وقفہ اور اپنا ریزرو ہے۔",
+          "ہوم اسکرین کا سائز بدلنے والا ویجیٹ شیڈولز دکھاتا ہے اور سب کو چلا یا روک سکتا ہے۔",
+          "نئی سیٹنگز اسکرین میں زبان، رنگوں کی تھیم، اسکرین آن رکھنا، تشخیصی لاگز اور تعارف شامل ہیں۔",
+          "مدد آف لائن صفحات کی صورت میں کھلتی ہے، ساتھ کی بورڈ شارٹ کٹس کا خلاصہ۔",
+          "گھڑی کی ایپ رنگوں کی تھیمز، سیٹنگز اور Filler ٹائل کے ساتھ نئے سرے سے بنائی گئی ہے؛ یہ فون پر Filler کھولتی ہے اور شروع ہوتے وقت اپنا آئیکن دکھاتی ہے۔"
+        ],
+        "2.61.1272.253": [
+          "Android فون، ٹیبلٹ اور Wear OS گھڑیوں کے لیے پہلی ریلیز۔",
+          "خالی جگہ کو عارضی فائلوں سے بھریں اور بعد میں انہیں حذف کریں۔",
+          "خالی رہنے والا ریزرو طے کریں اور خودکار اجرا شیڈول کریں۔",
+          "رنگوں کی تھیمز بدلیں اور ایپ میں موجود مدد استعمال کریں۔",
+          "13 زبانیں، انٹرنیٹ تک کوئی رسائی نہیں۔"
+        ]
+      }
+    },
+    "zh": {
+      "title": "Filler - 新功能",
+      "heading": "Filler 有哪些新功能",
+      "lead": "Android 和 Wear OS 版 Filler 每个已发布版本的变化。",
+      "link": "GitHub 上的版本",
+      "items": {
+        "2.61.2032.158": [
+          "定时任务现在有开始时间、重复间隔和各自的预留空间。",
+          "可调整大小的主屏幕小部件列出定时任务，并可全部运行或全部暂停。",
+          "新的设置界面包含语言、颜色主题、保持屏幕常亮、诊断日志和关于。",
+          "帮助以离线页面打开，并附键盘快捷键一览。",
+          "手表应用已重新构建，提供颜色主题、设置和 Filler 卡片；它可在手机上打开 Filler，启动时显示应用图标。"
+        ],
+        "2.61.1272.253": [
+          "首个版本，支持 Android 手机、平板电脑和 Wear OS 手表。",
+          "用临时文件填满可用空间，之后将其删除。",
+          "设置要保留的空闲空间，并安排自动运行。",
+          "切换颜色主题，使用内置帮助。",
+          "支持 13 种语言，不访问互联网。"
+        ]
+      }
+    }
+  }
+}

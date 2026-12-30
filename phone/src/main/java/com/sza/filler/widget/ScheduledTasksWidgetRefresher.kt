@@ -4,7 +4,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import com.sza.filler.FillerApplication
-import com.sza.filler.R
 import com.sza.filler.core.logging.AppLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -12,7 +11,9 @@ import kotlinx.coroutines.withContext
 
 // Ported from FastMediaSorter (widget/ScheduledTasksWidgetRefresher.kt, S0353, S0870; FILLER-0086).
 // Deliberate differences:
-// - adds refreshAsync() for synchronous language-switch callers on applicationScope; logs via AppLog.
+// - adds refreshAsync() for synchronous language-switch callers on applicationScope; logs via AppLog;
+// - (FILLER-0232) skips a duplicate notifyAppWidgetViewDataChanged() because updateAppWidget() handles
+//   synchronous RemoteCollectionItems on API 31+ and notifies once on API 24-30.
 
 /**
  * Pushes an immediate refresh to every placed Scheduled Tasks widget instance (S0353).
@@ -33,8 +34,6 @@ object ScheduledTasksWidgetRefresher {
             for (id in ids) {
                 ScheduledTasksWidgetProvider.updateAppWidget(context, manager, id)
             }
-            @Suppress("DEPRECATION")
-            manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_scheduled_list)
         } catch (e: Exception) {
             AppLog.e(TAG, "ScheduledTasksWidgetRefresher: refresh failed", e)
         }

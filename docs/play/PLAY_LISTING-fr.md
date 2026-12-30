@@ -33,6 +33,10 @@ Enregistrez une planification et Filler remplit un dossier à l'heure de début 
 Tout appareil, et la montre
 Filler fonctionne au toucher, au clavier, à la souris et au D-pad, en portrait et en paysage, sur les téléphones, les tablettes et d'autres appareils Android, ainsi que sur les montres Wear OS.
 
+Sur les montres Wear OS, la tuile Filler affiche l'espace libre, la réserve cible et l'état actuel d'exécution ou de nettoyage, et ouvre Filler d'un geste.
+
+Une complication de cadran Wear OS affiche l'espace libre sur la montre (texte court ou arc) et ouvre Filler d'un toucher.
+
 Confidentialité
 Filler n'a aucun accès à internet : pas de compte, pas d'analyse d'audience, pas de publicité, pas de pistage. Rien ne quitte votre appareil.
 
@@ -40,4 +44,4 @@ L'interface de l'application Android est disponible en 13 langues.
 
 ## What's new
 
-Les planifications ont désormais heure de début, intervalle de répétition et réserve propre ; un widget redimensionnable les affiche avec « Tout exécuter » et « Tout mettre en pause ». Nouveaux Paramètres : langue, thème, « Garder l'écran allumé », journaux de diagnostic et À propos. L'aide s'ouvre hors ligne avec un récapitulatif des raccourcis clavier. L'app pour montre est refaite avec thèmes, paramètres et tuile Filler, ouvre Filler sur le téléphone et affiche son icône au démarrage.
+Fonctionne dès Android 7.0. Écran principal, options de remplissage, planifications et widget plus clairs. Un remplissage interrompu s'affiche en haut avec sa taille ; effacer l'historique demande confirmation. La reprise garde votre limite et la réserve. Le nettoyage aboutit même si le dossier choisi a été supprimé. Meilleure mise en page avec une grande police et de droite à gauche. Montre : écran et tuile plus clairs, reprise, meilleur contraste.

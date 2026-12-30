@@ -24,11 +24,11 @@
 <p class="lead">Filler riempie lo spazio libero di un dispositivo di archiviazione locale con file temporanei e poi elimina ogni file scritto, lasciando intatti i tuoi file. Questa schermata esegue riempimenti manuali su richiesta, recupera esecuzioni interrotte e apre Operazioni programmate e Impostazioni.</p>
 <h2>In questo ordine</h2>
 <ol class="order">
-<li>Controlla la destinazione selezionata <a class="ref" href="#place">1</a> o tocca Scegli cartella <a class="ref" href="#choose-folder">2</a> per concedere l'accesso alla memoria interna o a una scheda di memoria tramite il selettore cartelle di Android.</li>
-<li>Leggi lo spazio libero misurato <a class="ref" href="#free-space">3</a> e regola il cursore riserva a 7 livelli <a class="ref" href="#reserve">4</a> se vuoi lasciare meno di 1 GiB libero (fino al minimo di 10 MiB).</li>
-<li>Tocca Avvia riempimento <a class="ref" href="#start">5</a> e conferma la finestra di riepilogo <span class="nb"><a class="ref" href="#confirmation">6</a>.</span></li>
-<li>Tieni aperta l'app <a class="ref" href="#keep-open">8</a> mentre vengono scritti i byte <a class="ref" href="#progress">7</a>, oppure tocca Ferma ed elimina i file <a class="ref" href="#stop">9</a> per annullare e pulire subito.</li>
-<li>Se un riempimento precedente si è fermato prima del completamento, usa Riempi il resto <a class="ref" href="#resume">10</a> o Elimina i file rimanenti <span class="nb"><a class="ref" href="#cleanup">11</a>.</span></li>
+<li>Controlla la destinazione selezionata o tocca Scegli cartella per concedere l'accesso alla memoria interna o a una scheda di memoria tramite il selettore cartelle di Android.</li>
+<li>Controlla lo spazio libero misurato e regola il cursore di riserva se vuoi lasciare meno di 1 GB predefinito (circa 1,1 GB) libero, fino a 10 MB.</li>
+<li>Tocca Avvia riempimento e conferma la finestra di riepilogo.</li>
+<li>Tieni aperta l'app mentre vengono scritti i byte, oppure tocca Ferma ed elimina i file per annullare e pulire subito.</li>
+<li>Se un riempimento precedente si è fermato prima del completamento, usa Riempi il resto o Elimina i file rimanenti.</li>
 </ol>
 <h2>Gli elementi</h2>
 <div class="elements">
@@ -41,9 +41,9 @@
 </div>
 </details>
 <details class="el" id="choose-folder">
-<summary><span class="mk">2</span><span><span class="name">Scegli cartella</span><span class="one">Concede l'accesso SAF a una cartella nella memoria interna o su una scheda di memoria.</span></span></summary>
+<summary><span class="mk">2</span><span><span class="name">Scegli cartella</span><span class="one">Apre il selettore cartelle di sistema di Android per la memoria interna o una scheda di memoria.</span></span></summary>
 <div class="full">
-<p>Apre il selettore di cartelle Android per concedere accesso in scrittura a una cartella locale specifica tramite Storage Access Framework (SAF). I provider remoti o cloud vengono rifiutati perché Filler scrive solo su memoria locale del dispositivo. Disattivato durante un riempimento.</p>
+<p>Apre il selettore cartelle di sistema di Android per scegliere una cartella locale e concedere a Filler il permesso di scrivervi. I provider remoti o cloud vengono rifiutati perché Filler scrive solo sulla memoria locale del dispositivo. Disabilitato mentre è in corso un riempimento.</p>
 </div>
 </details>
 <details class="el" id="use-app-folder">
@@ -56,12 +56,19 @@
 <summary><span class="mk">3</span><span><span class="name">Spazio libero</span><span class="one">Mostra lo spazio libero attualmente misurato sullo spazio di destinazione.</span></span></summary>
 <div class="full">
 <p>Filler misura lo spazio disponibile sul volume selezionato prima di avviare. I file temporanei vengono scritti in questo spazio libero meno la riserva mantenuta libera per il sistema.</p>
+<p>Sotto questa riga una barra sottile mostra la capacità dell'archiviazione: la parte già usata, la parte che l'esecuzione scriverà e la parte lasciata libera per il sistema, seguite dalle dimensioni totale, usato, da riempire e libero. La barra si muove con il cursore della riserva e resta nascosta finché lo spazio libero non può essere misurato.</p>
 </div>
 </details>
 <details class="el" id="reserve">
-<summary><span class="mk">4</span><span><span class="name">Spazio riservato al sistema</span><span class="one">Cursore a 7 livelli da 10 MiB fino alla riserva predefinita di 1 GiB.</span></span></summary>
+<summary><span class="mk">4</span><span><span class="name">Spazio riservato al sistema</span><span class="one">Cursore da 10 MB fino alla riserva predefinita di 1 GB (circa 1,1 GB).</span></span></summary>
 <div class="full">
-<p>Il cursore offre 7 posizioni fisse (10 MiB, 50 MiB, 100 MiB, 250 MiB, 500 MiB, 750 MiB e 1 GiB). L'ultima posizione (1 GiB) è la consueta riserva sicura per la prossima esecuzione. Ridurla riempie più vicino alla capacità ma lascia meno margine al sistema durante la scrittura; la scelta vale solo per il prossimo riempimento manuale. Nascosto durante un'esecuzione attiva.</p>
+<p>Sposta il cursore tra le riserve preimpostate da 10 MB fino al valore predefinito di 1 GB (10 MB, 25 MB, 50 MB, 100 MB, 250 MB, 500 MB e 1 GB; la formattazione decimale di Android può mostrarlo come circa 1,1 GB). Questo è lo spazio lasciato libero per il sistema, separato dagli importi di riempimento in Opzioni di riempimento. Ridurlo riempie più spazio ma lascia meno margine al sistema e alle altre app durante l'esecuzione; la scelta vale solo per il prossimo avvio manuale. Nascosto durante un'esecuzione attiva.</p>
+</div>
+</details>
+<details class="el" id="fill-options">
+<summary><span class="mk">4.1</span><span><span class="name">Opzioni di riempimento</span><span class="one">Numero facoltativo di passaggi (da 1 a 3) e quantità per passaggio.</span></span></summary>
+<div class="full">
+<p>Tocca Opzioni di riempimento per aprire due controlli facoltativi. Passaggi esegue 1, 2 o 3 riempimenti di seguito; i file di ogni passaggio vengono eliminati prima del successivo e la schermata mostra Passaggio 2 di 3. Quantità scrive tutto lo spazio libero sopra la parte riservata, oppure 1 GB, 5 GB, 10 GB, 25 GB o un valore in GB per passaggio; se non entra, viene ridotta a ciò che entra. La conferma indica passaggi e quantità e avverte che i passaggi in più aumentano l'usura della memoria flash. Interrompi elimina i file del passaggio corrente e non ne parte un altro. I riempimenti pianificati e l'orologio fanno sempre un solo passaggio.</p>
 </div>
 </details>
 <h3>Esecuzione manuale e recupero</h3>
@@ -71,16 +78,23 @@
 <p>Abilitato quando è selezionata una cartella locale, il suo spazio libero supera la riserva scelta e non ci sono file residui di un'esecuzione precedente in attesa di pulizia.</p>
 </div>
 </details>
+<details class="el" id="history">
+<summary><span class="mk">5.1</span><span><span class="name">Cronologia esecuzioni</span><span class="one">Apre l'elenco delle ultime esecuzioni manuali salvate su questo telefono.</span></span></summary>
+<div class="full">
+<p>Mostra fino a 50 esecuzioni manuali, dalla più recente: data e ora, cartella e archiviazione, quantità scritta, durata, velocità media e come è terminata ogni esecuzione, compreso se i suoi file temporanei sono stati eliminati. Cancella svuota l'elenco. L'elenco resta su questo telefono e le esecuzioni pianificate hanno una cronologia propria in Pianificazioni.</p>
+</div>
+</details>
 <details class="el" id="confirmation">
 <summary><span class="mk">6</span><span><span class="name">Conferma</span><span class="one">Mostra byte pianificati, cartella di destinazione e riserva mantenuta prima della scrittura.</span></span></summary>
 <div class="full">
-<p>Prima di scrivere dati, una richiesta di conferma mostra quanti dati verranno scritti, cartella e volume e quanto spazio resta libero. Se hai ridotto la riserva sotto 1 GiB, un ulteriore avviso te lo ricorda. Confermando inizia la scrittura; Annulla non modifica nulla.</p>
+<p>Prima di scrivere qualsiasi dato, una finestra di conferma mostra quanti dati verranno scritti, la cartella e il volume, e quanto spazio resta libero. Se hai abbassato la riserva sotto il valore predefinito di 1 GB (circa 1,1 GB), un avviso aggiuntivo ricorda che il sistema e le altre app hanno meno spazio. Confermando inizia la scrittura; Annulla non cambia nulla.</p>
 </div>
 </details>
 <details class="el" id="progress">
 <summary><span class="mk">7</span><span><span class="name">Avanzamento</span><span class="one">Mostra byte scritti, percentuale completata e tempo rimanente stimato.</span></span></summary>
 <div class="full">
 <p>Visibile durante la scrittura o l'eliminazione di file temporanei. Mostra la barra di avanzamento, i byte scritti rispetto a quelli pianificati, la percentuale e la stima in tempo reale del tempo residuo.</p>
+<p>Sotto la percentuale e il tempo rimasto viene mostrata la velocità di scrittura. Nei primi secondi indica che è in calcolo, poi segue la velocità dell'archiviazione.</p>
 </div>
 </details>
 <details class="el" id="keep-open">
@@ -114,6 +128,7 @@
 <summary><span class="mk">12</span><span><span class="name">Risultato</span><span class="one">Segnala come si è concluso l'ultimo riempimento o la pulizia ed eventuali passi successivi.</span></span></summary>
 <div class="full">
 <p>Mostra il totale di byte scritti ed eliminati, la conferma di annullamento o indicazioni sull'accesso alla memoria in caso di errore.</p>
+<p>Dopo un'esecuzione indica anche il tempo trascorso e la velocità media di scrittura e, per un'esecuzione interrotta o non riuscita, la quantità scritta.</p>
 </div>
 </details>
 <h3>Barra degli strumenti e app orologio</h3>

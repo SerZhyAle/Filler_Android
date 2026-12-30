@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Row of the colour theme picker (FILLER-0256): the swatch is set by ColorThemePickerAdapter. -->
+<CheckedTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/text1"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:checkMark="?android:attr/listChoiceIndicatorSingle"
+    android:checkMarkTint="@color/filler_picker_radio"
+    android:drawablePadding="@dimen/filler_spacing_16"
+    android:ellipsize="marquee"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/token_touch_target_min"
+    android:paddingStart="?attr/dialogPreferredPadding"
+    android:paddingTop="@dimen/filler_spacing_8"
+    android:paddingEnd="?attr/dialogPreferredPadding"
+    android:paddingBottom="@dimen/filler_spacing_8"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    android:textColor="?attr/colorOnSurface" />

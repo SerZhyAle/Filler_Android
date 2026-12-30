@@ -22,6 +22,8 @@ JDK और Android SDK इंस्टॉल होने पर, `./gradlew :ph
 
 Google Play के बाहर प्रकाशित, साइन किए हुए फ़ोन और घड़ी के APK के कारण Android एक स्रोत से अज्ञात ऐप की अनुमति माँगता है और डेवलपर के बारे में Play Protect की सूचना भी दिखा सकता है। हर संदेश क्या है, क्यों दिखता है और ठीक-ठीक किस पर टैप करना है, यह [इंस्टॉल गाइड](docs/INSTALL_TRUST-hi.md) में है। Google Play पर यही ऐप Play App Signing से साइन होता है और उसमें इनमें से कोई संदेश नहीं आता।
 
+[Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.sza.filler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FSerZhyAle%2FFiller_Android%22%2C%22author%22%3A%22SerZhyAle%22%2C%22name%22%3A%22Filler%3A%20Fill%20Storage%20Space%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Efiller-phone-.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%7D%22%7D) के साथ GitHub Releases के साइन किए हुए फ़ोन APK को अपने आप ट्रैक करने के लिए, APK फ़िल्टर `^filler-phone-.*\.apk$` (या Wear OS पर `^filler-wear-.*\.apk$`) के साथ `https://github.com/SerZhyAle/Filler_Android` जोड़ें। Android के अज्ञात ऐप और Play Protect संदेशों के लिए [इंस्टॉल गाइड](docs/INSTALL_TRUST-hi.md) देखें।
+
 ## संपर्क
 
 ईमेल [sza@ukr.net](mailto:sza@ukr.net), GitHub [SerZhyAle](https://github.com/SerZhyAle)। सवाल और बग रिपोर्ट [GitHub issues](https://github.com/SerZhyAle/Filler_Android/issues) के रूप में भेज सकते हैं।

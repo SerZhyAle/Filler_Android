@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Deliberate difference from the source (FILLER-0160): this app keeps its own wording and keys for the app-folder
+         place and confirmation (filler_location_app_folder, filler_confirm_message_app_folder), the write-speed line
+         (filler_speed_line) and the keep-open line (filler_keep_open), in every language. -->
     <string name="filler_intro">Fills the free space of a storage device with temporary files, then deletes them. Your own files stay as they are.</string>
     <string name="filler_choose_folder">Choose folder</string>
     <string name="filler_use_app_folder">Use app folder</string>
     <string name="filler_no_folder">No folder chosen. Choose a folder on built-in storage or on a memory card.</string>
     <string name="filler_location">Folder %1$s on %2$s</string>
+    <string name="filler_location_app_folder">App folder (%1$s)</string>
     <string name="filler_volume_internal">Internal shared storage</string>
     <string name="filler_free_space">Free space: %1$s</string>
     <string name="filler_free_space_unknown">Free space: not measured</string>
@@ -17,11 +21,16 @@
     <string name="filler_keep_open">Keep the app open while filling runs. If the app closes, the fill stops and the files stay until the app is opened again.</string>
     <string name="filler_confirm_title">Fill free space?</string>
     <string name="filler_confirm_message">About %1$s of temporary files will be written to the folder %2$s on %3$s, and %4$s stays free. The files are deleted when filling finishes or stops.</string>
+    <string name="filler_confirm_message_app_folder">About %1$s of temporary files will be written to the app folder (%2$s), and %3$s stays free. The files are deleted when filling finishes or stops.</string>
     <string name="filler_confirm_positive">Fill</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
     <string name="filler_resume">Fill the rest</string>
     <string name="filler_retry_cleanup">Delete remaining files</string>
-    <string name="filler_pending_cleanup">Temporary files from an earlier run are still on %1$s. Connect that storage, then tap Delete remaining files before filling again.</string>
-    <string name="filler_pending_resume">The last fill on %1$s did not finish, and its temporary files are still there. Fill the rest, or tap Delete remaining files.</string>
+    <string name="filler_pending_title">Unfinished fill left temporary files</string>
+    <string name="filler_pending_cleanup">Temporary files from an earlier run remain (%1$s). Connect that storage, then tap Delete remaining files before filling again.</string>
+    <string name="filler_pending_resume">The last fill did not finish (%1$s), and its temporary files are still there. Delete remaining files, or fill the rest.</string>
+    <string name="filler_pending_resume_sized">About %1$s of temporary files remain from an unfinished fill (%2$s). Delete remaining files to free that space, or fill the rest.</string>
     <string name="filler_result_done">Done: %1$s written and deleted again.</string>
     <string name="filler_result_cancelled">Filling stopped. The temporary files were deleted.</string>
     <string name="filler_result_failed">Writing stopped because the storage reported an error. The temporary files were deleted.</string>
@@ -34,6 +43,26 @@
     <string name="filler_result_busy">Filling is already running.</string>
     <string name="filler_reserve_slider_description">Space kept free for the system</string>
     <string name="filler_confirm_reserve_lowered">This is less than the usual %1$s, so the system and other apps have less room while the run lasts.</string>
+    <string name="filler_gauge_total">Total %1$s</string>
+    <string name="filler_gauge_used">used %1$s</string>
+    <string name="filler_gauge_fill">to fill %1$s</string>
+    <string name="filler_gauge_kept">kept free %1$s</string>
+    <string name="filler_speed_line">Write speed: %1$s</string>
+    <string name="filler_speed_calculating">Write speed: calculating..</string>
+    <string name="filler_speed_value">%1$s/s</string>
+    <string name="filler_speed_none">not measured</string>
+    <string name="filler_run_stats_time">Time: %1$s, average speed: %2$s.</string>
+    <string name="filler_run_stats">Written %1$s in %2$s, average speed: %3$s.</string>
+    <string name="filler_history">Run history</string>
+    <string name="filler_history_empty">No manual runs recorded yet</string>
+    <string name="filler_history_clear">Clear</string>
+    <string name="filler_history_clear_title">Clear run history?</string>
+    <string name="filler_history_clear_message">Removes all recorded manual fills from history. Your storage files stay as they are.</string>
+    <string name="filler_history_head">%1$s - %2$s</string>
+    <string name="filler_history_outcome_done">Finished, temporary files deleted</string>
+    <string name="filler_history_outcome_stopped">Stopped, temporary files deleted</string>
+    <string name="filler_history_outcome_failed">Write error, temporary files deleted</string>
+    <string name="filler_history_outcome_cleanup">Some temporary files not deleted yet</string>
     <string name="help">Help</string>
     <string name="help_with_key">Help (F1)</string>
     <!-- Color theme picker (FILLER-0067). -->
@@ -69,4 +98,22 @@
     <string name="filler_about_license">License (MIT)</string>
     <string name="filler_about_source">Source code</string>
     <string name="filler_about_support">Support</string>
+    <string name="filler_options">Fill options</string>
+    <string name="filler_passes">Passes: %1$d</string>
+    <string name="filler_passes_slider_description">Number of fill passes</string>
+    <string name="filler_amount_all">Fill amount: all free space</string>
+    <string name="filler_amount_value">Fill amount: %1$s per pass</string>
+    <string name="filler_amount_custom">Fill amount: custom</string>
+    <string name="filler_amount_slider_description">Amount to fill</string>
+    <string name="filler_amount_label_all">All</string>
+    <string name="filler_amount_label_custom">Custom</string>
+    <string name="filler_amount_custom_hint">Amount in GB</string>
+    <string name="filler_amount_capped">Only %1$s fits above the kept-free space, so each pass writes about %1$s.</string>
+    <string name="filler_amount_invalid">Enter an amount above zero.</string>
+    <string name="filler_pass_progress">Pass %1$d of %2$d</string>
+    <string name="filler_confirm_message_multipass">%1$d passes of about %2$s each (about %3$s total) will be written to the folder %4$s on %5$s, and %6$s stays free. The files are deleted after each pass and when filling stops.</string>
+    <string name="filler_confirm_message_app_folder_multipass">%1$d passes of about %2$s each (about %3$s total) will be written to the app folder (%4$s), and %5$s stays free. The files are deleted after each pass and when filling stops.</string>
+    <string name="filler_size_bytes">%1$d B</string>
+    <string name="filler_result_done_passes">Done: %1$s written across %2$d passes and deleted again.</string>
+    <string name="filler_confirm_wear">Every extra pass writes the flash memory again and adds to its wear.</string>
 </resources>

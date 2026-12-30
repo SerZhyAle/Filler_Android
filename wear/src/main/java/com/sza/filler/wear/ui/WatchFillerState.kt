@@ -42,8 +42,12 @@ data class WatchFillerState(
     val pending: Boolean = false,
     /** True when the pending session's storage target is mounted and writable for resume (FILLER-0049 / FILLER-0088). */
     val pendingAccessible: Boolean = false,
+    /** Bytes already written on disk by the pending session's recorded files; 0 when none are pending or measurable (FILLER-0246). */
+    val pendingWrittenBytes: Long = 0L,
     val outcome: WatchFillerOutcome? = null,
     val reserveBytes: Long = FILLER_RESERVE_BYTES,
+    /** True once [WatchFillerController] has completed at least one storage measurement pass (FILLER-0117). */
+    val measured: Boolean = false,
 ) {
     /** Unknown free space (null) never starts a run, exactly as on the phone. */
     val canStart: Boolean

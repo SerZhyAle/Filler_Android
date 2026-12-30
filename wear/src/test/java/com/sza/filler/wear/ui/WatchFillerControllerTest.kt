@@ -17,8 +17,10 @@ import com.sza.filler.wear.registerFreeBytes
 import com.sza.filler.wear.run.FillerRunService
 import com.sza.filler.wear.runWatchTest
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
@@ -43,6 +45,7 @@ import org.robolectric.shadows.ShadowStatFs
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 
 // The watch flow controller (S0029). Its phone counterparts are FillerViewModelReserveTest (the reserve and the start
 // rule) and FillerViewModelStartFlowTest; the source of the port has no test of its screen model, so these cases are
@@ -562,6 +565,61 @@ class WatchFillerControllerTest {
         assertFalse(controller.state.value.running)
     }
 
+    @Test
+    fun `resume honors persisted reserve and counts existing session bytes`() = runWatchTest {
+        val persistedReserve = 100L shl 20
+        val priorWritten = 50L shl 20
+        registerFreeBytes(downloads, 2L shl 30)
+        engineStorage.available = 300L shl 20
+        engineStorage.existingSessionBytes = priorWritten
+        engineJournal.sessions += FillerSession(
+            UUID.randomUUID().toString(),
+            FillerTarget(LOCATION, PRIMARY),
+            reserveBytes = persistedReserve,
+        )
+        refreshed()
+
+        // Default reserve on screen is 1 GiB, but persisted session reserve (100 MiB) wins.
+        assertTrue(controller.resume())
+        assertEquals(priorWritten, controller.state.value.writtenBytes)
+        requireNotNull(controller.runIn(scope)).join()
+
+        val after = controller.state.value
+        assertEquals(WatchFillerOutcome.DONE, after.outcome)
+        assertEquals(200L shl 20, engineStorage.appendedBytes)
+        assertEquals(priorWritten + (200L shl 20), after.writtenBytes)
+    }
+
+    @Test
+    fun `refresh exposes pendingWrittenBytes for accessible pending sessions and clears it after cleanup`() = runWatchTest {
+        val leftoverBytes = 130L shl 20
+        registerFreeBytes(downloads, 2L shl 30)
+        engineStorage.existingSessionBytes = leftoverBytes
+        engineJournal.sessions += pendingSession()
+
+        val pendingState = refreshed()
+        assertTrue(pendingState.pending)
+        assertTrue(pendingState.pendingAccessible)
+        assertEquals(leftoverBytes, pendingState.pendingWrittenBytes)
+
+        ShadowEnvironment.setExternalStorageState(downloads, Environment.MEDIA_UNMOUNTED)
+        val unmountedState = refreshed()
+        assertTrue(unmountedState.pending)
+        assertFalse(unmountedState.pendingAccessible)
+        assertEquals(0L, unmountedState.pendingWrittenBytes)
+
+        ShadowEnvironment.setExternalStorageState(downloads, Environment.MEDIA_MOUNTED)
+        registerFreeBytes(downloads, 2L shl 30)
+        refreshed()
+        controller.retryCleanup()
+        settle()
+
+        val cleanedState = controller.state.value
+        assertFalse(cleanedState.pending)
+        assertEquals(0L, cleanedState.pendingWrittenBytes)
+        assertEquals(WatchFillerOutcome.CLEANUP_DONE, cleanedState.outcome)
+    }
+
     /** Measures the place again, as the screen does whenever it becomes visible, and waits for the result. */
     private suspend fun refreshed(): WatchFillerState {
         controller.refresh()
@@ -572,6 +630,70 @@ class WatchFillerControllerTest {
     /** Waits for every job the controller launched in the test's scope. */
     private suspend fun settle() {
         scope.coroutineContext.job.children.toList().joinAll()
+    }
+
+    @Test
+    fun `refresh dispatches watch surface updates onto surfaceUpdateDispatcher`() = runWatchTest {
+        val dispatched = CopyOnWriteArrayList<Runnable>()
+        val recordingDispatcher = object : CoroutineDispatcher() {
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+                dispatched += block
+            }
+        }
+        var surfaceUpdates = 0
+        val asyncController = WatchFillerController(
+            context = host,
+            engine = FillerEngine(engineStorage, engineJournal),
+            storage = storage,
+            scope = scope,
+            surfaceUpdateDispatcher = recordingDispatcher,
+            onRequestWatchSurfacesUpdate = { surfaceUpdates++ },
+        )
+
+        asyncController.refresh()
+        val deadline = System.nanoTime() + 2_000_000_000L
+        while ((!asyncController.state.value.measured || dispatched.isEmpty()) && System.nanoTime() < deadline) {
+            Thread.sleep(5)
+        }
+        assertTrue(asyncController.state.value.measured)
+        assertEquals(0, surfaceUpdates)
+        assertTrue(dispatched.isNotEmpty())
+
+        dispatched.forEach { it.run() }
+        assertEquals(1, surfaceUpdates)
+    }
+
+    @Test
+    fun `running progress requests an immediate surface update on the first non-zero percent`() = runWatchTest {
+        val updates = mutableListOf<Pair<Boolean, Int>>()
+        lateinit var trackedController: WatchFillerController
+        trackedController = WatchFillerController(
+            context = host,
+            engine = FillerEngine(engineStorage, engineJournal),
+            storage = storage,
+            scope = scope,
+            surfaceUpdateDispatcher = Dispatchers.Unconfined,
+            onRequestWatchSurfacesUpdate = {
+                val snapshot = trackedController.state.value
+                updates += snapshot.running to snapshot.percentDone
+            },
+        )
+
+        registerFreeBytes(downloads, 2L shl 30)
+        engineStorage.available = 2L shl 30
+        trackedController.refresh()
+        settle()
+        updates.clear()
+
+        assertTrue(trackedController.start())
+        // Only the latest request matters here: a late one of the preceding refresh may still arrive first.
+        assertEquals(true to 0, updates.last())
+
+        requireNotNull(trackedController.runIn(scope)).join()
+        assertTrue(
+            "Expected an immediate mid-run surface refresh after leaving 0%, got $updates",
+            updates.any { (running, percent) -> running && percent in 1..99 },
+        )
     }
 
     /** A measured place with the reserve at 250 MiB, so that the run may start on the 500 MiB the place reports. */
@@ -595,6 +717,7 @@ class WatchFillerControllerTest {
     private class FakeStorage(availableBytes: Long) : FillerStorage {
         private val initial = availableBytes
         var available: Long? = availableBytes
+        var existingSessionBytes = 0L
         var valid = true
         var cleanupResult = true
         var failAppend = false
@@ -623,6 +746,7 @@ class WatchFillerControllerTest {
             return cleanupResult
         }
         override suspend fun discardPendingCreate(session: FillerSession) = true
+        override suspend fun writtenBytes(session: FillerSession): Long = existingSessionBytes
     }
 
     private class FakeJournal : FillerJournal {

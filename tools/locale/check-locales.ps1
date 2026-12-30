@@ -25,15 +25,65 @@ param(
     [switch]$SkipDocuments
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '..\filedo-cli.ps1')
 $utf8 = [System.Text.UTF8Encoding]::new($false)
 $findings = [System.Collections.Generic.List[string]]::new()
 function Add-Finding([string]$Class, [string]$Message) { $findings.Add("${Class}: $Message") }
 function Stop-Unverified([string]$Message) { Write-Output "locales: COULD NOT VERIFY ($Message)"; exit 2 }
+$pathKindCache = [System.Collections.Generic.Dictionary[string, object]]::new([StringComparer]::OrdinalIgnoreCase)
+$textCache = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
+function Warm-PathKinds([string[]]$Paths) {
+    $missing = [System.Collections.Generic.List[string]]::new()
+    $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($p in $Paths) {
+        if (-not $p) { continue }
+        $full = ConvertTo-FileDoFullPath $p
+        if (-not $pathKindCache.ContainsKey($full) -and $seen.Add($full)) { $missing.Add($full) }
+    }
+    if ($missing.Count -gt 0) {
+        foreach ($info in (Get-FileDoPathInfo -Path $missing.ToArray())) { $pathKindCache[$info.Path] = $info }
+    }
+}
+function Get-PathKind([string]$Path) {
+    $full = ConvertTo-FileDoFullPath $Path
+    if (-not $pathKindCache.ContainsKey($full)) { Warm-PathKinds @($full) }
+    return $pathKindCache[$full]
+}
+function Warm-FileTexts([string[]]$Paths) {
+    $missing = [System.Collections.Generic.List[string]]::new()
+    $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($p in $Paths) {
+        if (-not $p) { continue }
+        $full = ConvertTo-FileDoFullPath $p
+        if (-not $textCache.ContainsKey($full) -and $seen.Add($full)) { $missing.Add($full) }
+    }
+    if ($missing.Count -gt 0) {
+        foreach ($item in (Get-FileDoText -Path $missing.ToArray())) { $textCache[$item.Path] = $item.Text }
+    }
+}
+function Get-CachedText([string]$Path) {
+    $full = ConvertTo-FileDoFullPath $Path
+    if (-not $textCache.ContainsKey($full)) { Warm-FileTexts @($full) }
+    return $textCache[$full]
+}
 function Read-Text([string]$Rel) {
     $path = Join-Path $Root $Rel
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { Stop-Unverified "$Rel is missing" }
-    return [IO.File]::ReadAllText($path, $utf8)
+    if ((Get-PathKind $path).Kind -ne 'file') { Stop-Unverified "$Rel is missing" }
+    return Get-CachedText $path
 }
+
+$staticRels = @(
+    'tools/locale/locales.json',
+    'phone/src/main/res/xml/locales_config.xml',
+    'phone/src/main/AndroidManifest.xml',
+    'wear/src/main/res/xml/locales_config.xml',
+    'wear/src/main/AndroidManifest.xml',
+    'filler-core/src/main/java/com/sza/filler/about/FillerProductLinks.kt'
+)
+$staticPaths = @($staticRels | ForEach-Object { Join-Path $Root $_ })
+Warm-PathKinds ($staticPaths + @((Join-Path $Root 'phone/src/main/res/values'), (Join-Path $Root 'wear/src/main/res/values')))
+$existingStatic = @($staticPaths | Where-Object { (Get-PathKind $_).Kind -eq 'file' })
+if ($existingStatic.Count -gt 0) { try { Warm-FileTexts $existingStatic } catch { } }
 
 $languages = @(((Read-Text 'tools/locale/locales.json') | ConvertFrom-Json).languages)
 if ($languages.Count -lt 2) { Stop-Unverified 'tools/locale/locales.json names fewer than two languages' }
@@ -42,11 +92,11 @@ $translated = @($languages | Where-Object { $_.code -ne 'en' })
 # ---- the app strings ------------------------------------------------------------------------------------------------
 $formatRx = [regex]::new('%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]')
 function Get-Arguments([string]$Text) { return (@($formatRx.Matches($Text) | ForEach-Object { $_.Value } | Sort-Object) -join ' ') }
-function Get-Entries([string]$Folder) {
+function Get-Entries([object[]]$Files) {
     # name -> @{ Kind; Translatable; Texts }
     $map = [System.Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
-    foreach ($f in Get-ChildItem -LiteralPath $Folder -Filter '*.xml' -File) {
-        try { $x = [xml][IO.File]::ReadAllText($f.FullName, $utf8) } catch { Stop-Unverified "$($f.FullName) is not XML" }
+    foreach ($f in $Files) {
+        try { $x = [xml](Get-CachedText $f.FullName) } catch { Stop-Unverified "$($f.FullName) is not XML" }
         foreach ($node in $x.SelectNodes('/resources/string | /resources/plurals | /resources/string-array')) {
             # the outer array keeps one string an array: an if block would unroll it into the string itself
             $texts = @(if ($node.LocalName -eq 'string') { $node.InnerText } else { $node.SelectNodes('item') | ForEach-Object { $_.InnerText } })
@@ -58,14 +108,44 @@ function Get-Entries([string]$Folder) {
 $checked = 0
 foreach ($module in @('phone', 'wear')) {
     $res = Join-Path $Root "$module/src/main/res"
-    if (-not (Test-Path -LiteralPath (Join-Path $res 'values') -PathType Container)) { Stop-Unverified "$module/src/main/res/values is missing" }
-    $english = Get-Entries (Join-Path $res 'values')
+    $valuesDir = Join-Path $res 'values'
+    $langDirs = @($translated | ForEach-Object { Join-Path $res $_.android })
+    Warm-PathKinds (@($valuesDir) + $langDirs)
+    if ((Get-PathKind $valuesDir).Kind -ne 'folder') { Stop-Unverified "$module/src/main/res/values is missing" }
+    $declared = @($languages | ForEach-Object { $_.android })
+    $extraDirs = @(Get-FileDoDirectories -Path $res -Filter 'values-*' | Where-Object { $declared -notcontains $_.Name })
+    $xmlByDir = @{}
+    $allXml = [System.Collections.Generic.List[string]]::new()
+    # One listing per module, grouped by folder name: a listing per values folder is a process each.
+    $filesByDirName = @{}
+    foreach ($f in @(Get-FileDoList -Path $res -Filter '*.xml' -Type file -Recurse)) {
+        $dirName = $f.Directory.Name
+        if (-not $filesByDirName.ContainsKey($dirName)) { $filesByDirName[$dirName] = [System.Collections.Generic.List[object]]::new() }
+        $filesByDirName[$dirName].Add($f)
+    }
+    $englishFiles = @(if ($filesByDirName.ContainsKey('values')) { $filesByDirName['values'] })
+    $xmlByDir[$valuesDir] = $englishFiles
+    foreach ($f in $englishFiles) { $allXml.Add($f.FullName) }
+    foreach ($lang in $translated) {
+        $folder = Join-Path $res $lang.android
+        if ((Get-PathKind $folder).Kind -ne 'folder') { continue }
+        $files = @(if ($filesByDirName.ContainsKey($lang.android)) { $filesByDirName[$lang.android] })
+        $xmlByDir[$folder] = $files
+        foreach ($f in $files) { $allXml.Add($f.FullName) }
+    }
+    foreach ($d in $extraDirs) {
+        $files = @(if ($filesByDirName.ContainsKey($d.Name)) { $filesByDirName[$d.Name] })
+        $xmlByDir[$d.FullName] = $files
+        foreach ($f in $files) { $allXml.Add($f.FullName) }
+    }
+    if ($allXml.Count -gt 0) { Warm-FileTexts $allXml.ToArray() }
+    $english = Get-Entries $englishFiles
     $wanted = @($english.Keys | Where-Object { $english[$_].Translatable })
     if ($wanted.Count -eq 0) { Stop-Unverified "$module has no translatable string" }
     foreach ($lang in $translated) {
         $folder = Join-Path $res $lang.android
-        if (-not (Test-Path -LiteralPath $folder -PathType Container)) { Add-Finding 'strings' "$module/$($lang.android) is missing"; continue }
-        $local = Get-Entries $folder
+        if ((Get-PathKind $folder).Kind -ne 'folder') { Add-Finding 'strings' "$module/$($lang.android) is missing"; continue }
+        $local = Get-Entries $xmlByDir[$folder]
         foreach ($name in $wanted) {
             if (-not $local.ContainsKey($name)) { Add-Finding 'strings' "$module/$($lang.android) lacks $name"; continue }
             $checked++
@@ -87,10 +167,8 @@ foreach ($module in @('phone', 'wear')) {
             if (-not $english.ContainsKey($name) -or -not $english[$name].Translatable) { Add-Finding 'strings' "$module/$($lang.android) adds $name, which English does not translate" }
         }
     }
-    $declared = @($languages | ForEach-Object { $_.android })
-    foreach ($d in Get-ChildItem -LiteralPath $res -Directory -Filter 'values-*') {
-        if ($declared -contains $d.Name) { continue }
-        if (@(Get-ChildItem -LiteralPath $d.FullName -Filter '*.xml' -File | Where-Object { [IO.File]::ReadAllText($_.FullName, $utf8) -match '<(string|plurals|string-array)\b' }).Count) {
+    foreach ($d in $extraDirs) {
+        if (@($xmlByDir[$d.FullName] | Where-Object { (Get-CachedText $_.FullName) -match '<(string|plurals|string-array)\b' }).Count) {
             Add-Finding 'strings' "$module/$($d.Name) carries strings but tools/locale/locales.json does not name it"
         }
     }

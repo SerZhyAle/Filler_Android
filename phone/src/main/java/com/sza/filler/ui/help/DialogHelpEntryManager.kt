@@ -3,13 +3,16 @@ package com.sza.filler.ui.help
 import android.app.Dialog
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.Configuration
 import android.os.SystemClock
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.annotation.IdRes
+import androidx.appcompat.widget.TooltipCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
@@ -18,6 +21,8 @@ import com.sza.filler.databinding.ViewDialogHelpButtonBinding
 import com.sza.filler.ui.common.input.UiSurface
 
 // Ported from FastMediaSorter (ui/common/help/DialogHelpEntryManager.kt, CONTEXT-HELP 0.2 items A & E; FILLER-0087).
+// Deliberate difference (FILLER-0266): omits "(F1)" from the dialog help accessibility label and tooltip unless a
+// hardware keyboard (QWERTY or 12-key) is attached.
 
 /**
  * The help of a dialog (`CONTEXT-HELP` 0.2 items A and E): F1 and the `?` of the title row
@@ -47,9 +52,24 @@ object DialogHelpEntryManager {
         val available = surfaceId != null && HelpOpenManager.hasHelp(dialog.context, surfaceId)
         val button = decor.findHostView(R.id.btnDialogHelp) ?: if (available) appendToTitleRow(decor) else null
         button ?: return
+        applyHelpAccessibilityLabel(button, dialog.context)
         button.visibility = if (available) View.VISIBLE else View.GONE
         val open = debouncedOpener(dialog, surfaceId)
         button.setOnClickListener { open() }
+    }
+
+    /** Returns `Help (F1)` only when a hardware keyboard is attached; plain `Help` otherwise (FILLER-0266). */
+    internal fun resolveHelpLabel(context: Context): String {
+        val keyboard = context.resources.configuration.keyboard
+        val hasHardwareKeyboard = keyboard == Configuration.KEYBOARD_QWERTY || keyboard == Configuration.KEYBOARD_12KEY
+        return context.getString(if (hasHardwareKeyboard) R.string.help_with_key else R.string.help)
+    }
+
+    /** Sets both contentDescription and API-24-compatible tooltip on a dialog help button (FILLER-0266). */
+    internal fun applyHelpAccessibilityLabel(button: View, context: Context) {
+        val label = resolveHelpLabel(context)
+        button.contentDescription = label
+        TooltipCompat.setTooltipText(button, label)
     }
 
     /** [openHelp] behind a short double-tap guard so rapid taps cannot launch two viewer instances. */
@@ -99,7 +119,9 @@ object DialogHelpEntryManager {
         val usable = row != null && row.orientation == LinearLayout.HORIZONTAL && row.isTitleShown()
         if (!usable) return null
         row.findHostView(androidx.appcompat.R.id.alertTitle)?.let { title ->
-            title.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            title.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                gravity = Gravity.CENTER_VERTICAL
+            }
         }
         return ViewDialogHelpButtonBinding.inflate(LayoutInflater.from(row.context), row, true).root
     }

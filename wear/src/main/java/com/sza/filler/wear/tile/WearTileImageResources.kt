@@ -10,8 +10,11 @@ package com.sza.filler.wear.tile
  */
 fun tileImageResourceId(drawableResId: Int): String = "drawable_$drawableResId"
 
-/** Stable clickable ids reported by the Wear OS tile renderer for diagnostics. */
+/** Stable clickable ids reported by the Wear OS tile renderer for actions and diagnostics (FILLER-0089, FILLER-0117). */
 object FillerTileClickIds {
     const val OPEN_FILLER = "open_filler"
+    const val FILL_CONFIRM = "fill_confirm"
+    const val STOP_FILL = "stop_fill"
+    const val CLEANUP_CONFIRM = "cleanup_confirm"
     const val TILE_ROOT = "open_filler_root"
 }

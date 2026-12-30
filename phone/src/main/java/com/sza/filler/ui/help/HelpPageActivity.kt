@@ -2,15 +2,21 @@ package com.sza.filler.ui.help
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Bundle
+import android.util.AndroidRuntimeException
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -26,17 +32,20 @@ import com.sza.filler.utils.getStatusBarHeightSafe
 import com.sza.filler.utils.matchStatusBarIconsToHeader
 import kotlinx.coroutines.launch
 
-// Ported from FastMediaSorter (ui/common/help/HelpPageActivity.kt, S4288; FILLER-0087).
+// Ported from FastMediaSorter (ui/common/help/HelpPageActivity.kt, S4288, FMSAND-6094; FILLER-0087, FILLER-0273).
 // Deliberate differences:
 // - extends Filler's BaseActivity without Hilt;
-// - external links go through HelpExternalLinkHelper (zero INTERNET permission);
+// - external links go through HelpExternalLinkHelper (zero INTERNET permission) with destination URL shown (FILLER-0268);
+// - loads via HelpPageBodyLoader for anchor `#fragment` card auto-expansion in both LTR and RTL (FILLER-0268);
 // - uses AppLog instead of Timber.
+// - preserves titleRow's declared XML top and bottom padding across window-inset dispatches (FILLER-0274).
 
 /**
  * Offline help page viewer (`CONTEXT-HELP` rule 12): loads a bundled `assets/help/<lang>/<page>.html`
- * page into a hardened `WebView` (`javaScriptEnabled = false`, `blockNetworkLoads = true`,
+ * page into a dynamically created hardened `WebView` (`javaScriptEnabled = false`, `blockNetworkLoads = true`,
  * `allowFileAccess = false`, `allowContentAccess = false`), supports RTL body mirroring,
  * provides a keyboard/TV/mouse shortcut sheet button, and confirms before opening browser links.
+ * Without a usable WebView provider the screen shows a fallback message and website link (FMSAND-6094).
  */
 class HelpPageActivity : BaseActivity<ActivityHelpPageBinding>() {
 
@@ -50,10 +59,15 @@ class HelpPageActivity : BaseActivity<ActivityHelpPageBinding>() {
     private val mirrorPageBody: Boolean
         get() = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
 
+    // Null when the system WebView provider is disabled, missing or being updated.
+    private var helpWebView: WebView? = null
+    private var titleRowBaseTopPadding: Int = 0
+    private var titleRowBaseBottomPadding: Int = 0
+
     private val backCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            val webView = binding.helpWebView
-            if (webView.canGoBack()) webView.goBack() else finish()
+            val webView = helpWebView
+            if (webView?.canGoBack() == true) webView.goBack() else finish()
         }
     }
 
@@ -62,18 +76,63 @@ class HelpPageActivity : BaseActivity<ActivityHelpPageBinding>() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         matchStatusBarIconsToHeader()
+        matchNavigationBarIconsToSurface()
     }
 
     override fun setupViews() {
+        titleRowBaseTopPadding = binding.titleRow.paddingTop
+        titleRowBaseBottomPadding = binding.titleRow.paddingBottom
         applyEdgeToEdgeInsets()
         setupHeader()
-        setupWebView()
         onBackPressedDispatcher.addCallback(this, backCallback)
-        if (assetUrl.startsWith(HelpTargetResolver.ASSET_ROOT)) {
-            loadHelpPage()
-        } else {
+        if (!assetUrl.startsWith(HelpTargetResolver.ASSET_ROOT)) {
             AppLog.w(TAG, "Help page: refusing a non-bundled start URL")
             finish()
+            return
+        }
+        val webView = createWebView()
+        if (webView == null) {
+            showWebViewUnavailable()
+            return
+        }
+        setupWebView(webView)
+        loadHelpPage(webView)
+    }
+
+    // The provider failure surfaces from the constructor, so the view cannot be declared in the layout.
+    private fun createWebView(): WebView? {
+        val webView = try {
+            WebView(this)
+        } catch (error: AndroidRuntimeException) {
+            AppLog.w(TAG, "Help page: WebView provider unavailable", error)
+            null
+        } catch (error: UnsupportedOperationException) {
+            AppLog.w(TAG, "Help page: WebView not supported on this device", error)
+            null
+        }
+        webView?.let {
+            it.isFocusable = true
+            it.nextFocusUpId = binding.backButton.id
+            binding.helpWebView.addView(
+                it,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+        }
+        helpWebView = webView
+        return webView
+    }
+
+    private fun showWebViewUnavailable() {
+        setLoadingVisible(false)
+        binding.webUnavailableGroup.isVisible = true
+        val canOpenSite = siteUrl.isNotBlank()
+        binding.btnWebUnavailableOpen.isVisible = canOpenSite
+        if (canOpenSite) {
+            binding.btnWebUnavailableOpen.setOnClickListener { HelpExternalLinkHelper.confirmAndOpen(this, siteUrl) }
+            binding.backButton.nextFocusDownId = binding.btnWebUnavailableOpen.id
+            binding.btnKeyboardShortcuts.nextFocusDownId = binding.btnWebUnavailableOpen.id
+            binding.btnOpenOnSite.nextFocusDownId = binding.btnWebUnavailableOpen.id
         }
     }
 
@@ -83,9 +142,20 @@ class HelpPageActivity : BaseActivity<ActivityHelpPageBinding>() {
 
     override fun getInputHelpSurface(): UiSurface? = surface
 
-    override fun getInitialFocusView(): View = binding.helpWebView
+    override fun getInitialFocusView(): View =
+        helpWebView ?: if (siteUrl.isNotBlank()) binding.btnWebUnavailableOpen else binding.backButton
 
-    override fun getMouseScrollTargetView(): View = binding.helpWebView
+    override fun getMouseScrollTargetView(): View? = helpWebView
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                onBackPressedDispatcher.onBackPressed()
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
 
     private fun setupHeader() {
         binding.backButton.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
@@ -103,8 +173,7 @@ class HelpPageActivity : BaseActivity<ActivityHelpPageBinding>() {
         }
     }
 
-    private fun setupWebView() {
-        val webView = binding.helpWebView
+    private fun setupWebView(webView: WebView) {
         webView.setBackgroundColor(MaterialColors.getColor(webView, com.google.android.material.R.attr.colorSurface))
         webView.settings.apply {
             javaScriptEnabled = false
@@ -113,6 +182,22 @@ class HelpPageActivity : BaseActivity<ActivityHelpPageBinding>() {
             allowFileAccess = false
         }
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                setLoadingVisible(true)
+            }
+
+            override fun onPageCommitVisible(view: WebView, url: String?) {
+                setLoadingVisible(false)
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                setLoadingVisible(false)
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (request.isForMainFrame) setLoadingVisible(false)
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url.toString()
                 val external = !url.startsWith(HelpTargetResolver.ASSET_ROOT)
@@ -128,14 +213,14 @@ class HelpPageActivity : BaseActivity<ActivityHelpPageBinding>() {
         }
     }
 
-    private fun loadHelpPage() {
-        val webView = binding.helpWebView
-        if (!mirrorPageBody) {
+    private fun loadHelpPage(webView: WebView) {
+        val hasAnchor = HelpPageBodyLoader.anchorFromUrl(assetUrl) != null
+        if (!mirrorPageBody && !hasAnchor) {
             webView.loadUrl(assetUrl)
             return
         }
         lifecycleScope.launch {
-            val html = HelpPageBodyLoader.load(this@HelpPageActivity, assetUrl, mirrorBody = true)
+            val html = HelpPageBodyLoader.load(this@HelpPageActivity, assetUrl, mirrorBody = mirrorPageBody)
             if (isDestroyed) return@launch
             if (html == null) {
                 webView.loadUrl(assetUrl)
@@ -143,6 +228,16 @@ class HelpPageActivity : BaseActivity<ActivityHelpPageBinding>() {
             }
             webView.loadDataWithBaseURL(assetUrl, html, "text/html", "utf-8", assetUrl)
         }
+    }
+
+    private fun setLoadingVisible(visible: Boolean) {
+        if (!isDestroyed) binding.loadingProgress.isVisible = visible
+    }
+
+    private fun matchNavigationBarIconsToSurface() {
+        val surface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface, Color.WHITE)
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars =
+            MaterialColors.isColorLight(surface)
     }
 
     private fun applyEdgeToEdgeInsets() {
@@ -157,16 +252,23 @@ class HelpPageActivity : BaseActivity<ActivityHelpPageBinding>() {
     private fun applyWindowInsets(insets: WindowInsetsCompat) {
         val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
         val top = maxOf(insets.getStatusBarHeightSafe(resources), safe.top)
-        binding.titleRow.setPadding(safe.left, top, safe.right, binding.titleRow.paddingBottom)
+        binding.titleRow.setPadding(
+            safe.left,
+            titleRowBaseTopPadding + top,
+            safe.right,
+            titleRowBaseBottomPadding,
+        )
         binding.webContainer.setPadding(safe.left, 0, safe.right, safe.bottom)
     }
 
     override fun onDestroy() {
         // BaseActivity.onDestroy nulls the binding, so detach and destroy the WebView first.
-        val webView = binding.helpWebView
-        (webView.parent as? ViewGroup)?.removeView(webView)
-        webView.stopLoading()
-        webView.destroy()
+        helpWebView?.let { webView ->
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            webView.stopLoading()
+            webView.destroy()
+        }
+        helpWebView = null
         super.onDestroy()
     }
 

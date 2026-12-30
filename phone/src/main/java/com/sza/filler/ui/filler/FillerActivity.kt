@@ -5,11 +5,13 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.os.SystemClock
-import android.util.Log
+import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.view.MenuItemCompat
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.slider.Slider
 import com.sza.filler.FillerApplication
 import com.sza.filler.R
@@ -35,6 +37,7 @@ import kotlinx.coroutines.launch
 // - the source registers no help page for this screen (help map form "none"); this app gives it a bundled offline
 //   HTML help page (form "page", FILLER-0087; CONTEXT-HELP rule 4 allows no "none" for a main window), opened by
 //   the "?" action of the toolbar and by F1 through HelpOpenManager;
+// - the Run history button under Start opens the manual fills kept on the phone (FILLER-0114);
 // - the Schedules action of the toolbar opens the scheduled fill (S0025), the Settings action opens SettingsActivity
 //   (language picker, colour theme, keep-awake, notification status, diagnostic logs, About; FILLER-0084), and the
 //   About action opens this app's About window (ABOUT-PAGE, FILLER-0075).
@@ -74,19 +77,47 @@ class FillerActivity : BaseActivity<ActivityFillerBinding>() {
         screen = FillerScreenManager(this, binding)
         binding.btnFillerChooseFolder.setOnClickListener { folderPicker.launch(null) }
         binding.btnFillerUseAppFolder.setOnClickListener {
-            Log.d("Probe", "FILLER-0101: Use app folder selected")
             viewModel.useAppFolder()
         }
         binding.btnFillerStart.setOnClickListener { screen.confirmStart(viewModel.state.value, viewModel::start) }
+        val manualRuns = (application as FillerApplication).manualRuns
+        binding.btnFillerHistory.setOnClickListener { FillerRunHistoryDialogManager(this, manualRuns).show() }
         binding.btnFillerCancel.setOnClickListener { viewModel.cancel() }
-        binding.btnFillerResume.setOnClickListener { viewModel.resume() }
+        binding.btnFillerResume.setOnClickListener { screen.confirmResume(viewModel.state.value, viewModel::resume) }
         binding.btnFillerRetryCleanup.setOnClickListener { viewModel.retryCleanup() }
         val listener = Slider.OnChangeListener { _, stop, fromUser ->
             if (fromUser) FillerUiState.RESERVE_CHOICES_BYTES.getOrNull(stop.toInt())?.let(viewModel::chooseReserve)
         }
         binding.sliderFillerReserve.addOnChangeListener(listener)
         reserveListener = listener
+        setupFillOptions()
     }
+
+    /** The Fill options block (FILLER-0116): its toggle, the pass and amount sliders and the custom GB field. */
+    private fun setupFillOptions() {
+        binding.btnFillerOptions.setOnClickListener {
+            screen.optionsExpanded = !screen.optionsExpanded
+            screen.render(viewModel.state.value)
+        }
+        binding.sliderFillerPasses.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) viewModel.choosePasses(value.toInt())
+        }
+        binding.sliderFillerAmount.addOnChangeListener { _, value, fromUser ->
+            if (!fromUser) return@addOnChangeListener
+            val stop = value.toInt()
+            screen.customChosen = screen.isCustomStop(stop)
+            viewModel.chooseFillLimit(screen.limitForStop(stop, ::customLimit))
+        }
+        // Hint the numeric keyboard without installing a filter that silently turns "0,05" into "005".
+        binding.editFillerCustomAmount.setRawInputType(
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED,
+        )
+        binding.editFillerCustomAmount.doAfterTextChanged {
+            if (screen.customChosen) viewModel.chooseFillLimit(customLimit())
+        }
+    }
+
+    private fun customLimit(): Long = FillerUiState.customLimitBytes(binding.editFillerCustomAmount.text.toString())
 
     override fun observeData() {
         collectOnLifecycle(viewModel.state) { state ->
@@ -124,8 +155,11 @@ class FillerActivity : BaseActivity<ActivityFillerBinding>() {
         R.id.btnFillerUseAppFolder -> "use-app-folder"
         R.id.txtFillerFreeSpace -> "free-space"
         R.id.sliderFillerReserve -> "reserve"
+        R.id.btnFillerOptions, R.id.sliderFillerPasses, R.id.sliderFillerAmount, R.id.editFillerCustomAmount ->
+            "fill-options"
         R.id.btnFillerStart -> "start"
-        R.id.txtFillerProgress -> "progress"
+        R.id.btnFillerHistory -> "history"
+        R.id.txtFillerProgress, R.id.txtFillerSpeed -> "progress"
         R.id.txtFillerKeepOpen -> "keep-open"
         R.id.btnFillerCancel -> "stop"
         R.id.btnFillerResume -> "resume"
@@ -178,7 +212,8 @@ class FillerActivity : BaseActivity<ActivityFillerBinding>() {
         HelpToolbarEntryManager.tintHelpAction(binding.toolbar)
         val hasKeyboard = resources.configuration.keyboard != Configuration.KEYBOARD_NOKEYS
         binding.toolbar.menu.findItem(R.id.action_help)?.let { item ->
-            item.tooltipText = getString(if (hasKeyboard) R.string.help_with_key else R.string.help)
+            val tooltip = getString(if (hasKeyboard) R.string.help_with_key else R.string.help)
+            MenuItemCompat.setTooltipText(item, tooltip)
         }
     }
 

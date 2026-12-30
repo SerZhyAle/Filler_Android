@@ -4,6 +4,7 @@
     <string name="help_back">Retour</string>
     <string name="help_keyboard_shortcuts">Tous les raccourcis</string>
     <string name="help_open_on_site">Ouvrir dans le navigateur sur le site</string>
+    <string name="help_webview_unavailable">Impossible d\'accéder au mode lecture. Veuillez réessayer.</string>
     <string name="help_external_link_title">Ouvrir dans le navigateur?</string>
     <string name="help_external_link_message">Ce lien mène hors de l\'application et s\'ouvre dans votre navigateur.</string>
     <string name="help_action_open">Ouvrir</string>
@@ -26,7 +27,7 @@
     <string name="kbm_help_gamepad_right_stick">Faire défiler l\'écran</string>
     <string name="kbm_help_gamepad_shoulders">Défiler d\'une page vers le haut / bas</string>
     <string name="kbm_help_mouse_wheel">Faire défiler l\'écran ou la liste</string>
-    <string name="kbm_help_mouse_back">Revenir à l\'écran précédent</string>
+    <string name="kbm_help_mouse_back">Revenir à l\'écran précédent (bouton latéral Retour)</string>
     <string name="kbm_help_mouse_context">Ouvrir l\'action contextuelle sur la commande ciblée</string>
 
     <string name="kbm_help_main_reserve">Régler l\'espace réservé libre sur le curseur</string>

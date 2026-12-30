@@ -28,7 +28,7 @@ import com.sza.filler.databinding.ItemSearchableLanguageBinding
 import com.sza.filler.ui.help.DialogHelpEntryManager
 import java.util.Locale
 
-// Ported from FastMediaSorter (ui/dialog/SearchableLanguagePickerDialog.kt, S1190, S1214, S4708; FILLER-0084).
+// Ported from FastMediaSorter (ui/dialog/SearchableLanguagePickerDialog.kt, S1190, S1214, S4708; FILLER-0084, FILLER-0119).
 // Deliberate differences:
 // - restricted to UI_LANGUAGE mode (Filler has no translation/OCR language lists);
 // - handles Escape dismiss directly on the Dialog without FastMediaSorter's DialogKeyboardDelegate.
@@ -129,12 +129,17 @@ class SearchableLanguagePickerDialog : DialogFragment() {
             },
         )
 
+        val listLayoutManager = LinearLayoutManager(requireContext())
         binding.recyclerLanguages.apply {
-            layoutManager = LinearLayoutManager(requireContext())
+            layoutManager = listLayoutManager
             adapter = languageAdapter
             isFocusable = true
         }
         languageAdapter.submit(languages)
+        val selectedIndex = languages.indexOfFirst { it.code == selectedCode }
+        if (selectedIndex > 0) {
+            listLayoutManager.scrollToPositionWithOffset(selectedIndex, 0)
+        }
 
         binding.editLanguageSearch.doOnTextChanged { text, _, _, _ ->
             languageAdapter.filter(text?.toString().orEmpty()) { isEmpty ->
@@ -319,6 +324,7 @@ class SearchableLanguagePickerDialog : DialogFragment() {
                 binding.tvLanguageName.text = if (item.glyph.isBlank()) name else "${item.glyph} $name"
                 binding.root.isSelected = selected
                 binding.root.isActivated = selected
+                binding.ivLanguageSelected.isVisible = selected
                 binding.root.contentDescription = if (selected) {
                     "$name, ${binding.root.context.getString(R.string.settings_selected_label)}"
                 } else {

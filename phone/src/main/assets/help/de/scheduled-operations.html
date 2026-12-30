@@ -24,11 +24,11 @@
 <p class="lead">Geplante Füllungen führen Filler zu den von Ihnen festgelegten Zeiten und Intervallen im Hintergrund aus, auch bei geschlossener App und nach einem Neustart. Dieser Bildschirm schaltet Zeitpläne um, öffnet den Zeitplan-Editor, startet oder pausiert Aufträge und prüft den Ausführungsverlauf.</p>
 <h2>In dieser Reihenfolge</h2>
 <ol class="order">
-<li>Schalten Sie Geplante Füllungen verwenden ein <span class="nb"><a class="ref" href="#master">1</a>.</span> Falls unter Android 13 oder neuer sichtbar, tippen Sie auf Benachrichtigungen erlauben <a class="ref" href="#notifications">2</a>, damit Hintergrundläufe Statushinweise anzeigen können.</li>
-<li>Tippen Sie auf Hinzufügen <a class="ref" href="#add">3</a>, um den modalen Zeitplan-Editor <a class="ref" href="#editor">9</a> zu öffnen und Ordner, Startzeit, Wiederholungsintervall, Reserve und Lautlos-Modus festzulegen.</li>
-<li>Prüfen Sie Ihre gespeicherte Karte in der Zeitplanliste <span class="nb"><a class="ref" href="#schedules">8</a>.</span> Nutzen Sie ihren Schalter für diesen einzelnen Zeitplan oder tippen Sie auf Jetzt ausführen für einen sofortigen Test.</li>
-<li>Öffnen Sie den Kartenverlauf oder das obere Verlaufsfeld <a class="ref" href="#log">6</a>, um erfasste Ergebnisse und technische Details zu prüfen <span class="nb"><a class="ref" href="#run-history">10</a>.</span></li>
-<li>Nutzen Sie Alle pausieren <a class="ref" href="#pause-all">5</a>, um alle Zeitpläne vorübergehend anzuhalten, oder Alle jetzt ausführen <a class="ref" href="#run-all">4</a>, um jeden aktivierten Zeitplan sofort einmalig zu starten.</li>
+<li>Schalten Sie Geplante Füllungen verwenden ein. Falls unter Android 13 oder neuer sichtbar, tippen Sie auf Benachrichtigungen erlauben, damit Hintergrundläufe Statushinweise anzeigen können.</li>
+<li>Tippen Sie auf Hinzufügen, um den modalen Zeitplan-Editor zu öffnen und Ordner, Startzeit, Wiederholungsintervall, Reserve und Lautlos-Modus festzulegen.</li>
+<li>Prüfen Sie Ihre gespeicherte Karte in der Zeitplanliste. Nutzen Sie ihren Schalter für diesen einzelnen Zeitplan oder tippen Sie auf Jetzt ausführen für einen sofortigen Test.</li>
+<li>Öffnen Sie den Kartenverlauf oder das obere Verlaufsfeld, um erfasste Ergebnisse und technische Details zu prüfen.</li>
+<li>Nutzen Sie Alle pausieren, um alle Zeitpläne vorübergehend anzuhalten, oder Alle jetzt ausführen, um jeden aktivierten Zeitplan sofort einmalig zu starten.</li>
 </ol>
 <h2>Die Elemente</h2>
 <div class="elements">
@@ -49,7 +49,7 @@
 <details class="el" id="add">
 <summary><span class="mk">3</span><span><span class="name"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Hinzufügen</span><span class="one">Öffnet den modalen Zeitplan-Editor zum Erstellen einer neuen geplanten Füllung.</span></span></summary>
 <div class="full">
-<p>Erstellt einen neuen Hintergrund-Füllzeitplan für ein bekanntes Volume oder einen per SAF gewählten Ordner. Siehe <a href="#editor">Zeitplan-Editor</a> weiter unten für jedes Feld des modalen Formulars.</p>
+<p>Erstellt einen neuen Hintergrund-Füllzeitplan für einen bekannten Ordner oder einen über die System-Ordnerauswahl von Android gewählten Ordner. Siehe <a href="#editor">Zeitplan-Editor</a> weiter unten für jedes Feld des Formulars.</p>
 </div>
 </details>
 <details class="el" id="run-all">
@@ -89,14 +89,14 @@
 <details class="el" id="editor">
 <summary><span class="mk">9</span><span><span class="name">Zeitplan-Editor</span><span class="one">Modaler Dialog für Ordner, Startzeit HH:MM, Intervall, Reserve und Lautlos-Modus.</span></span></summary>
 <div class="full">
-<p>Wählen Sie aus der Auswahlliste einen bekannten Speicherordner oder tippen Sie auf Lokaler Ordner, um einen neuen Ordner per SAF freizugeben. Legen Sie die Startzeit mit HH:MM-Feldern oder der Zeitauswahl fest und stellen Sie das Wiederholungsintervall in Stunden und Minuten ein (mit dem 15-Minuten-Minimum von WorkManager), während sich die Live-Vorschau Nächste Ausführung automatisch aktualisiert. Wählen Sie eine Reserve pro Zeitplan am 7-stufigen Schieberegler, aktivieren Sie bei Bedarf Benachrichtigungen unterdrücken und tippen Sie auf Vorgang speichern, um die Schreibbarkeit zu prüfen und zu übernehmen.</p>
+<p>Wählen Sie aus der Liste einen bekannten Speicherordner oder tippen Sie auf Ordner wählen.., um einen lokalen Ordner in der System-Ordnerauswahl von Android auszuwählen und Schreibzugriff zu erteilen. Legen Sie die Startzeit mit HH:MM-Feldern oder der Zeitauswahl fest und stellen Sie das Wiederholungsintervall in Stunden und Minuten ein (mindestens 15 Minuten), während sich die Live-Vorschau Nächste Ausführung automatisch aktualisiert. Stellen Sie den für das System freigehaltenen Platz am Reserve-Schieberegler ein (von 10 MB bis zum Standard von etwa 1,1 GB, getrennt von den Füllmengen), aktivieren Sie bei Bedarf Benachrichtigungen unterdrücken und tippen Sie auf Speichern, um die Schreibbarkeit zu prüfen und zu bestätigen.</p>
 <p>In einem neuen Zeitplan ist der auf dem Filler-Bildschirm gewählte Ordner bereits ausgewählt. Ist dort kein Ordner gewählt oder ist er gerade nicht beschreibbar, wird stattdessen der App-Ordner ausgewählt.</p>
 </div>
 </details>
 <details class="el" id="run-history">
 <summary><span class="mk">10</span><span><span class="name">Ausführungsverlauf und Details</span><span class="one">Kartenbezogenes Laufprotokoll, Dialog Letzter Lauf und Detailansicht.</span></span></summary>
 <div class="full">
-<p>Tippen auf Verlauf auf einer Karte öffnet die erfassten Läufe dieses Zeitplans (OK, Übersprungen oder Fehlgeschlagen). Tippen auf ein Warn- oder Fehlerabzeichen öffnet Letzter Lauf mit der Begründung sowie einem direkten Sprung zum vollständigen Verlauf. Einträge mit Verzögerungshinweisen oder technischen Fehlertexten bieten eine Details-Schaltfläche.</p>
+<p>Tippen auf Verlauf auf einer Karte öffnet die erfassten Läufe dieses Zeitplans (OK, Übersprungen, Gestoppt oder Fehlgeschlagen). Tippen auf ein Warn- oder Fehlerabzeichen öffnet Letzter Lauf mit der Begründung sowie einem direkten Sprung zum vollständigen Verlauf. Einträge mit Verzögerungshinweisen oder technischen Fehlertexten bieten eine Details-Schaltfläche.</p>
 </div>
 </details>
 <details class="el" id="widget">

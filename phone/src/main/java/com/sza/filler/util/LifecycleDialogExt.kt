@@ -13,13 +13,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.sza.filler.R
 import com.sza.filler.core.ui.DialogAccessibilityHelper
+import com.sza.filler.ui.common.dialog.DialogOverflowHelper
 
 // Ported from FastMediaSorter (util/LifecycleDialogExt.kt and util/DestructiveDialogFocus.kt, S1447, S1456, S2276,
 // S4051; FILLER-0082). Deliberate differences:
 // - no Fragment overloads (this app uses Activity hosts directly);
 // - uses android.util.Log instead of Timber;
 // - applies DialogAccessibilityHelper.applyInitialFocus alongside focusSafeButtonIfDestructive so every bound
-//   dialog gets TalkBack button focus and safe-button default focus on destructive confirmations.
+//   dialog gets TalkBack button focus and safe-button default focus on destructive confirmations;
+// - applies DialogOverflowHelper.applyTo on shown AlertDialogs so overflowing lists/messages show persistent
+//   scroll cues and stacked button bars are not clipped (FILLER-0274).
 
 private const val TAG = "LifecycleDialogExt"
 
@@ -49,6 +52,7 @@ fun AlertDialog.Builder.showBoundToHost(context: Context): AlertDialog? {
     if (owner == null) {
         Log.w(TAG, "showBoundToHost: no LifecycleOwner behind ${context.javaClass.simpleName}, dialog stays unbound")
         return show().also {
+            DialogOverflowHelper.applyTo(it)
             it.focusSafeButtonIfDestructive()
             DialogAccessibilityHelper.applyInitialFocus(it)
         }
@@ -64,6 +68,7 @@ fun AlertDialog.showBoundToHost(context: Context): AlertDialog? {
     if (owner == null) {
         Log.w(TAG, "showBoundToHost: no LifecycleOwner behind ${context.javaClass.simpleName}, dialog stays unbound")
         show()
+        DialogOverflowHelper.applyTo(this)
         focusSafeButtonIfDestructive()
         DialogAccessibilityHelper.applyInitialFocus(this)
         return this
@@ -140,6 +145,9 @@ internal fun Context.findLifecycleOwner(): LifecycleOwner? {
 }
 
 internal fun <T : Dialog> T.bindTo(owner: LifecycleOwner): T {
+    if (this is AlertDialog) {
+        DialogOverflowHelper.applyTo(this)
+    }
     focusSafeButtonIfDestructive()
     DialogAccessibilityHelper.applyInitialFocus(this)
     val lifecycle = owner.lifecycle
@@ -167,6 +175,22 @@ internal fun Dialog.focusSafeButtonIfDestructive() {
     }
     if (safeButton != null && safeButton.visibility == View.VISIBLE) {
         safeButton.makeDefaultFocus()
+    }
+}
+
+/**
+ * Non-destructive confirmation dialogs (such as permission explanations) open with default focus on
+ * the positive CTA so TV and D-pad users see an immediate action without an initial arrow press.
+ */
+internal fun AlertDialog.focusPositiveButtonByDefault() {
+    val positive = getButton(AlertDialog.BUTTON_POSITIVE)
+    if (positive != null && positive.visibility == View.VISIBLE) {
+        positive.makeDefaultFocus()
+        positive.post {
+            if (isShowing && positive.visibility == View.VISIBLE && !positive.isInTouchMode) {
+                positive.requestFocus()
+            }
+        }
     }
 }
 

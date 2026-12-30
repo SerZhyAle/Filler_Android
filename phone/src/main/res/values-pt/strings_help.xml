@@ -4,6 +4,7 @@
     <string name="help_back">Voltar</string>
     <string name="help_keyboard_shortcuts">Todos os atalhos</string>
     <string name="help_open_on_site">Abrir no navegador no site</string>
+    <string name="help_webview_unavailable">Não foi possível acessar o modo de leitura. Tente novamente.</string>
     <string name="help_external_link_title">Abrir no navegador?</string>
     <string name="help_external_link_message">Este link leva para fora do aplicativo e será aberto no navegador.</string>
     <string name="help_action_open">Abrir</string>
@@ -26,7 +27,7 @@
     <string name="kbm_help_gamepad_right_stick">Rolar a tela</string>
     <string name="kbm_help_gamepad_shoulders">Rolar uma página acima / abaixo</string>
     <string name="kbm_help_mouse_wheel">Rolar a tela ou lista</string>
-    <string name="kbm_help_mouse_back">Voltar à tela anterior</string>
+    <string name="kbm_help_mouse_back">Voltar à tela anterior (botão lateral Voltar)</string>
     <string name="kbm_help_mouse_context">Abrir ação contextual no controle em foco</string>
 
     <string name="kbm_help_main_reserve">Ajustar o espaço livre reservado no controle deslizante</string>

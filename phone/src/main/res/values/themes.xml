@@ -10,9 +10,15 @@
         <item name="colorPrimary">@color/blue_500</item>
         <item name="colorPrimaryVariant">@color/blue_700</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/theme_light_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_light_blue_on_primary_container</item>
         <item name="colorSecondary">@color/teal_700</item>
         <item name="colorSecondaryVariant">@color/teal_700</item>
         <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/theme_light_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_light_blue_on_secondary_container</item>
+        <item name="colorTertiaryContainer">@color/theme_light_blue_primary_container</item>
+        <item name="colorOnTertiaryContainer">@color/theme_light_blue_on_primary_container</item>
         <item name="android:colorBackground">@color/white</item>
         <item name="colorSurface">@color/white</item>
         <item name="colorOnBackground">@color/black</item>
@@ -25,11 +31,17 @@
         <item name="colorOutline">#FF6F6875</item>
         <item name="colorOutlineVariant">#FF8A8391</item>
         <item name="android:windowBackground">@color/white</item>
+        <!-- FILLER-0257: deliberate difference from FastMediaSorter (its themes set no light-bar flag, and neither
+             do the Material3/AppCompat parents): the startup window and the API 31+ splash draw the near-white
+             startup background, so the light status bar flag makes the system status marks dark on it; the screens
+             after startup set the same shade themselves, so the hand-off shows no flip. -->
+        <item name="android:windowLightStatusBar">true</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Filler.MaterialAlertDialog</item>
         <item name="actionButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
         <item name="android:actionButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
         <item name="toolbarNavigationButtonStyle">@style/Widget.Filler.Toolbar.ActionButton</item>
         <item name="actionOverflowButtonStyle">@style/Widget.Filler.Toolbar.OverflowButton</item>
+        <item name="sliderStyle">@style/Widget.Filler.Slider</item>
     </style>
 
     <style name="Theme.Filler" parent="Base.Theme.Filler" />
@@ -218,6 +230,24 @@
         <item name="buttonBarNeutralButtonStyle">@style/Widget.Filler.Button.DialogCancel</item>
     </style>
 
-    <!-- Base AppWidget theme for API 26-30; API 31+ overrides with dynamic colors in values-v31/themes.xml (FILLER-0086). -->
+    <!-- FILLER-0256: the colour theme picker applies on a row tap, so its only button is a neutral text Cancel. -->
+    <style name="ThemeOverlay.Filler.MaterialAlertDialog.Picker" parent="ThemeOverlay.Filler.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.Filler</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Filler.Button.DialogPickerCancel</item>
+    </style>
+
+    <!-- FILLER-0226: list/info dialog whose neutral button starts a destructive action (e.g. Clear in Run history). -->
+    <style name="ThemeOverlay.Filler.MaterialAlertDialog.NeutralDestructive" parent="ThemeOverlay.Filler.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.Filler</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Filler.Button.DialogDestructiveNeutral</item>
+    </style>
+
+    <!-- FILLER-0230: info dialog whose neutral button navigates to another view (e.g. History in Last run). -->
+    <style name="ThemeOverlay.Filler.MaterialAlertDialog.NeutralSecondary" parent="ThemeOverlay.Filler.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.Filler</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Filler.Button.DialogNeutral</item>
+    </style>
+
+    <!-- Base AppWidget theme for API 24-30; API 31+ overrides with dynamic colors in values-v31/themes.xml (FILLER-0086). -->
     <style name="Widget.Filler" parent="@android:style/Theme.DeviceDefault" />
 </resources>

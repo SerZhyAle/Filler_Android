@@ -22,6 +22,8 @@ Der Entwickler erhält keine Ihrer Daten: kein Konto, keine Analyse, keine Werbu
 
 Die außerhalb von Google Play veröffentlichten signierten APKs für Telefon und Uhr bringen Android dazu, nach der Erlaubnis für unbekannte Apps aus einer Quelle zu fragen, und können einen Play Protect-Hinweis zum Entwickler anzeigen. Was jeder Hinweis ist, warum er erscheint und worauf genau Sie tippen, steht in der [Installationsanleitung](docs/INSTALL_TRUST-de.md). Dieselbe App bei Google Play ist durch Play App Signing signiert und löst keinen dieser Hinweise aus.
 
+Um signierte Telefon-APKs aus GitHub Releases automatisch mit [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.sza.filler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FSerZhyAle%2FFiller_Android%22%2C%22author%22%3A%22SerZhyAle%22%2C%22name%22%3A%22Filler%3A%20Fill%20Storage%20Space%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Efiller-phone-.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%7D%22%7D) zu verfolgen, fügen Sie `https://github.com/SerZhyAle/Filler_Android` mit dem APK-Filter `^filler-phone-.*\.apk$` hinzu (oder `^filler-wear-.*\.apk$` unter Wear OS). Hinweise zu den Android-Abfragen zu unbekannten Apps und Play Protect stehen in der [Installationsanleitung](docs/INSTALL_TRUST-de.md).
+
 ## Kontakt
 
 E-Mail [sza@ukr.net](mailto:sza@ukr.net), GitHub [SerZhyAle](https://github.com/SerZhyAle). Fragen und Fehlerberichte sind als [GitHub-Issues](https://github.com/SerZhyAle/Filler_Android/issues) willkommen.

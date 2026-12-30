@@ -4,6 +4,7 @@
     <string name="help_back">Indietro</string>
     <string name="help_keyboard_shortcuts">Tutte le scorciatoie</string>
     <string name="help_open_on_site">Apri nel browser sul sito web</string>
+    <string name="help_webview_unavailable">Impossibile accedere alla visualizzazione di lettura. Riprova.</string>
     <string name="help_external_link_title">Aprire nel browser?</string>
     <string name="help_external_link_message">Questo collegamento porta fuori dall\'app e si apre nel browser.</string>
     <string name="help_action_open">Apri</string>
@@ -26,7 +27,7 @@
     <string name="kbm_help_gamepad_right_stick">Scorri schermata</string>
     <string name="kbm_help_gamepad_shoulders">Scorri di una pagina su / giù</string>
     <string name="kbm_help_mouse_wheel">Scorri schermata o elenco</string>
-    <string name="kbm_help_mouse_back">Torna alla schermata precedente</string>
+    <string name="kbm_help_mouse_back">Torna alla schermata precedente (pulsante laterale Indietro)</string>
     <string name="kbm_help_mouse_context">Apri azione contestuale sul controllo attivo</string>
 
     <string name="kbm_help_main_reserve">Regola lo spazio mantenuto libero sul cursore</string>

@@ -24,11 +24,11 @@
 <p class="lead">Los llenados programados ejecutan Filler en segundo plano a las horas e intervalos que configures, incluso cuando la app está cerrada y tras reiniciar el dispositivo. Esta pantalla activa la programación, abre el editor, ejecuta o pausa tareas y consulta el historial.</p>
 <h2>En este orden</h2>
 <ol class="order">
-<li>Activa Usar llenados programados <span class="nb"><a class="ref" href="#master">1</a>.</span> En Android 13 o posterior, pulsa Permitir notificaciones <a class="ref" href="#notifications">2</a> si aparece visible para que las ejecuciones en segundo plano muestren notificaciones de estado.</li>
-<li>Pulsa Añadir <a class="ref" href="#add">3</a> para abrir el editor modal de programación <a class="ref" href="#editor">9</a> y elegir carpeta, hora de inicio, intervalo de repetición, reserva y modo silencioso.</li>
-<li>Revisa tu tarjeta guardada en la lista de programaciones <span class="nb"><a class="ref" href="#schedules">8</a>.</span> Usa su interruptor para activar o desactivar esa programación individual o pulsa Ejecutar ahora para probarla de inmediato.</li>
-<li>Abre el Historial de la tarjeta o el panel superior Historial <a class="ref" href="#log">6</a> para revisar los resultados registrados y detalles técnicos <span class="nb"><a class="ref" href="#run-history">10</a>.</span></li>
-<li>Usa Pausar todo <a class="ref" href="#pause-all">5</a> para detener temporalmente todas las programaciones, o Ejecutar todo ahora <a class="ref" href="#run-all">4</a> para iniciar una vez cada programación activada al instante.</li>
+<li>Activa Usar llenados programados. En Android 13 o posterior, pulsa Permitir notificaciones si aparece visible para que las ejecuciones en segundo plano muestren notificaciones de estado.</li>
+<li>Pulsa Añadir para abrir el editor modal de programación y elegir carpeta, hora de inicio, intervalo de repetición, reserva y modo silencioso.</li>
+<li>Revisa tu tarjeta guardada en la lista de programaciones. Usa su interruptor para activar o desactivar esa programación individual o pulsa Ejecutar ahora para probarla de inmediato.</li>
+<li>Abre el Historial de la tarjeta o el panel superior Historial para revisar los resultados registrados y detalles técnicos.</li>
+<li>Usa Pausar todo para detener temporalmente todas las programaciones, o Ejecutar todo ahora para iniciar una vez cada programación activada al instante.</li>
 </ol>
 <h2>Los elementos</h2>
 <div class="elements">
@@ -49,7 +49,7 @@
 <details class="el" id="add">
 <summary><span class="mk">3</span><span><span class="name"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Añadir</span><span class="one">Abre el editor modal de programación para crear un nuevo llenado programado.</span></span></summary>
 <div class="full">
-<p>Crea una nueva programación en segundo plano para un volumen conocido o una carpeta concedida mediante SAF. Consulta <a href="#editor">Editor de programación</a> más abajo para conocer cada campo del formulario modal.</p>
+<p>Crea una nueva programación de llenado en segundo plano para una carpeta conocida o una elegida en el selector de carpetas del sistema de Android. Consulta <a href="#editor">Editor de programación</a> más abajo para ver cada campo del formulario.</p>
 </div>
 </details>
 <details class="el" id="run-all">
@@ -89,14 +89,14 @@
 <details class="el" id="editor">
 <summary><span class="mk">9</span><span><span class="name">Editor de programación</span><span class="one">Cuadro modal para carpeta, hora de inicio HH:MM, intervalo, reserva y modo silencioso.</span></span></summary>
 <div class="full">
-<p>Elige una carpeta de almacenamiento conocida en el desplegable o selecciona Carpeta local para conceder una nueva carpeta mediante SAF. Ajusta la hora de inicio en los campos HH:MM o con el selector de hora y define el intervalo de repetición en horas y minutos (respetando el mínimo de 15 minutos de WorkManager) mientras ves actualizarse en vivo la vista previa Próxima ejecución. Elige la reserva de la programación en el control de 7 pasos, activa opcionalmente Silenciar notificaciones y pulsa Guardar operación para verificar escritura y confirmar.</p>
+<p>Elige una carpeta de almacenamiento conocida de la lista o toca Elegir una carpeta.. para seleccionar una carpeta local en el selector de carpetas del sistema de Android y conceder acceso de escritura. Define la hora de inicio con los campos HH:MM o el selector de hora y el intervalo de repetición en horas y minutos (mínimo 15 minutos) mientras la vista previa Próxima ejecución se actualiza automáticamente. Ajusta el espacio reservado para el sistema en el control deslizante (de 10 MB hasta el valor predeterminado de aproximadamente 1,1 GB, independiente de las cantidades de llenado), activa opcionalmente Suprimir notificaciones y toca Guardar para verificar la escritura y confirmar.</p>
 <p>Una programación nueva se abre con la carpeta elegida en la pantalla de Filler ya seleccionada. Si allí no hay ninguna carpeta elegida, o ahora no se puede escribir en ella, se selecciona la carpeta de la app.</p>
 </div>
 </details>
 <details class="el" id="run-history">
 <summary><span class="mk">10</span><span><span class="name">Historial de ejecuciones y detalles</span><span class="one">Registro de ejecución por tarjeta, cuadro Última ejecución y desglose Detalles.</span></span></summary>
 <div class="full">
-<p>Pulsar Historial en una tarjeta abre las ejecuciones registradas de esa programación (Correcto, Omitido o Fallido). Pulsar una insignia de advertencia o error en una tarjeta abre Última ejecución explicando por qué la última ejecución se omitió o falló, con acceso al historial completo. Las entradas con notas de retraso o texto técnico de error ofrecen el botón Detalles.</p>
+<p>Pulsar Historial en una tarjeta abre las ejecuciones registradas de esa programación (Correcto, Omitido, Detenido o Fallido). Pulsar una insignia de advertencia o error en una tarjeta abre Última ejecución explicando por qué la última ejecución se omitió o falló, con acceso al historial completo. Las entradas con notas de retraso o texto técnico de error ofrecen el botón Detalles.</p>
 </div>
 </details>
 <details class="el" id="widget">

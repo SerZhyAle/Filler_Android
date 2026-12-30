@@ -2,10 +2,11 @@ package com.sza.filler.wear.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import com.sza.filler.wear.domain.model.WearAnimationPalette
 import com.sza.filler.wear.domain.model.WearBackground
 import com.sza.filler.wear.domain.model.WearBackgroundMode
-import com.sza.filler.wear.domain.model.WearColorScheme
+import com.sza.ui.wear.WearColorScheme
+import com.sza.ui.wear.backdrop.WearAnimationPalette
+import com.sza.ui.wear.paletteFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

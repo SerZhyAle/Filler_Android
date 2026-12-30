@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ported from FastMediaSorter (layout-land/activity_scheduled_operations.xml, S3365; FILLER-0085):
-     landscape layout keeping horizontal clearance while preserving every control and RecyclerView list. -->
+<!-- Ported from FastMediaSorter (layout-land/activity_scheduled_operations.xml, S3365, S5341; FILLER-0085, FILLER-0120):
+     S5341 two-pane landscape layout placing the master switch and labeled actions in a start pane and the run log
+     plus RecyclerView list at full height beside them; omits upstream-only cardAutoSortRules.
+     Deliberate difference (FILLER-0276): wraps the left controls pane in paneScheduledControls with a fading-edge
+     NestedScrollView (scrollScheduledControls) holding the master toggle (compact 4dp vertical padding), full-width
+     notification permission button, and 2x2 secondary action grid, while pinning primary btnAddScheduledOp below
+     the scroll view so it stays visible above the fold at font_scale=2.0x. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/scheduleRoot"
@@ -18,171 +23,250 @@
         app:stbTitleIcon="@drawable/ic_app_schedule"
         app:title="@string/schedule_title" />
 
+    <!-- S5341: a sideways phone is too short for the header above the list, so the controls take a
+         start pane and the operation list gets the full height beside them. -->
     <LinearLayout
         android:id="@+id/containerScheduledOpsContent"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/filler_content_padding_horizontal_land"
-        android:paddingEnd="@dimen/filler_content_padding_horizontal_land"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margin_small"
+        android:paddingEnd="@dimen/margin_small"
         android:paddingBottom="@dimen/margin_small">
 
-        <com.sza.filler.ui.common.widget.SettingsToggleRow
-            android:id="@+id/rowScheduledOpsEnabled"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_tiny"
-            app:str_icon="@drawable/ic_app_schedule"
-            app:str_subtitle="@string/scheduled_ops_toggle_hint"
-            app:str_title="@string/scheduled_ops_toggle" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnScheduledNotificationPermission"
-            style="@style/Widget.Filler.SettingsButton.Outlined"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="@dimen/margin_tiny"
-            android:text="@string/schedule_notifications_enable"
-            android:textAppearance="@style/TextAppearance.Filler.Item.Subtitle"
-            android:visibility="gone"
-            app:icon="@drawable/ic_system_notification" />
-
         <LinearLayout
-            android:id="@+id/layoutScheduledOpsActions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_tiny"
-            android:gravity="end"
-            android:orientation="horizontal">
+            android:id="@+id/paneScheduledControls"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:orientation="vertical">
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/scrollScheduledControls"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:fadeScrollbars="false"
+                android:fadingEdgeLength="@dimen/scroll_fade_length"
+                android:overScrollMode="ifContentScrolls"
+                android:paddingBottom="@dimen/margin_small"
+                android:requiresFadingEdge="vertical"
+                android:scrollbars="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.sza.filler.ui.common.widget.SettingsToggleRow
+                        android:id="@+id/rowScheduledOpsEnabled"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nextFocusRight="@+id/btnAddScheduledOp"
+                        android:paddingStart="@dimen/token_spacing_8"
+                        android:paddingTop="@dimen/margin_small"
+                        android:paddingEnd="@dimen/token_spacing_8"
+                        android:paddingBottom="@dimen/margin_small"
+                        app:str_icon="@drawable/ic_app_schedule"
+                        app:str_subtitle="@string/scheduled_ops_toggle_hint"
+                        app:str_title="@string/scheduled_ops_toggle" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnScheduledNotificationPermission"
+                        style="@style/Widget.Filler.SettingsButton.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/margin_tiny"
+                        android:text="@string/schedule_notifications_enable"
+                        android:textAppearance="@style/TextAppearance.Filler.Item.Subtitle"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_system_notification"
+                        app:iconGravity="textStart" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutScheduledOpsActions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/margin_tiny"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnRunAllScheduled"
+                                style="@style/Widget.Filler.SettingsButton.TextIcon"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:text="@string/scheduled_ops_action_run_all"
+                                android:textColor="?attr/colorOnSurface"
+                                app:icon="@drawable/ic_action_run_all"
+                                app:iconGravity="textStart"
+                                app:iconTint="?attr/colorOnSurface" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTogglePauseScheduled"
+                                style="@style/Widget.Filler.SettingsButton.TextIcon"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/margin_tiny"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:text="@string/scheduled_ops_action_pause_all"
+                                android:textColor="?attr/colorOnSurface"
+                                app:icon="@drawable/ic_media_pause"
+                                app:iconGravity="textStart"
+                                app:iconTint="?attr/colorOnSurface" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnScheduledLog"
+                                style="@style/Widget.Filler.SettingsButton.TextIcon"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:text="@string/scheduled_ops_btn_log"
+                                android:textColor="?attr/colorOnSurface"
+                                app:icon="@drawable/ic_history"
+                                app:iconGravity="textStart"
+                                app:iconTint="?attr/colorOnSurface" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnClearAllScheduled"
+                                style="@style/Widget.Filler.SettingsButton.TextIcon"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/margin_tiny"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:text="@string/scheduled_ops_btn_clear_all"
+                                android:textColor="?attr/colorError"
+                                app:icon="@drawable/ic_action_clear_all"
+                                app:iconGravity="textStart"
+                                app:iconTint="?attr/colorError" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAddScheduledOp"
-                style="@style/Widget.Material3.Button.IconButton.Outlined"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:contentDescription="@string/scheduled_ops_btn_add"
-                android:focusable="true"
-                app:icon="@drawable/ic_action_add"
-                app:iconTint="?attr/colorOnSurface" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRunAllScheduled"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:contentDescription="@string/scheduled_ops_action_run_all"
-                android:focusable="true"
-                app:icon="@drawable/ic_action_run"
-                app:iconTint="?attr/colorOnSurface" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnTogglePauseScheduled"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:contentDescription="@string/scheduled_ops_action_pause_all"
-                android:focusable="true"
-                app:icon="@drawable/ic_media_pause"
-                app:iconTint="?attr/colorOnSurface" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnScheduledLog"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:contentDescription="@string/scheduled_ops_btn_log"
-                android:focusable="true"
-                app:icon="@drawable/ic_history"
-                app:iconTint="?attr/colorOnSurface" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnClearAllScheduled"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:contentDescription="@string/scheduled_ops_btn_clear_all"
-                android:focusable="true"
-                app:icon="@drawable/ic_action_clear_all"
-                app:iconTint="?attr/colorError" />
-        </LinearLayout>
-
-        <!-- Run log panel (S3365): structured view over the persisted run history -->
-        <LinearLayout
-            android:id="@+id/containerScheduledHistory"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_small"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <LinearLayout
+                style="@style/Widget.Filler.SettingsButton.OutlinedIcon"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/margin_small"
+                android:clickable="true"
+                android:focusable="true"
+                android:text="@string/scheduled_ops_btn_add"
+                android:textColor="?attr/colorOnSurface"
+                app:icon="@drawable/ic_action_add"
+                app:iconGravity="textStart"
+                app:iconTint="?attr/colorOnSurface" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/margin_small"
+            android:layout_weight="3"
+            android:orientation="vertical">
+
+            <!-- Run log panel (S3365, FILLER-0230): structured view over the persisted run history -->
+            <LinearLayout
+                android:id="@+id/containerScheduledHistory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/padding_normal"
+                android:paddingTop="@dimen/padding_small"
+                android:paddingEnd="@dimen/padding_normal"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:accessibilityHeading="true"
+                        android:text="@string/scheduled_ops_history_title"
+                        android:textAppearance="@style/TextAppearance.Filler.Item.Subtitle" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnScheduledHistoryClear"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:text="@string/scheduled_ops_log_clear" />
+                </LinearLayout>
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:id="@+id/tvScheduledHistoryEmpty"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:accessibilityHeading="true"
-                    android:text="@string/scheduled_ops_history_title"
-                    android:textAppearance="@style/TextAppearance.Filler.Item.Subtitle" />
+                    android:gravity="center"
+                    android:padding="@dimen/margin_medium"
+                    android:text="@string/scheduled_ops_history_empty"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:visibility="gone" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnScheduledHistoryClear"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
+                <androidx.core.widget.NestedScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:id="@+id/containerScheduledHistoryRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </androidx.core.widget.NestedScrollView>
+
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:text="@string/scheduled_ops_log_clear" />
+                    android:layout_marginTop="@dimen/token_spacing_8"
+                    android:layout_marginBottom="@dimen/margin_small" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tvScheduledHistoryEmpty"
+                android:id="@+id/tvNoScheduledOps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:padding="@dimen/margin_medium"
-                android:text="@string/scheduled_ops_history_empty"
+                android:text="@string/scheduled_ops_screen_empty"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:visibility="gone" />
 
-            <androidx.core.widget.NestedScrollView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvScheduledOps"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:id="@+id/containerScheduledHistoryRows"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-            </androidx.core.widget.NestedScrollView>
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:descendantFocusability="afterDescendants" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvNoScheduledOps"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="@dimen/margin_medium"
-            android:text="@string/scheduled_ops_screen_empty"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:visibility="gone" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvScheduledOps"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:descendantFocusability="afterDescendants" />
     </LinearLayout>
 </LinearLayout>

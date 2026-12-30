@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 <#
 .SYNOPSIS
     The facts gate of the site (S0039): the facts the pages and the store texts type by hand, compared with their sources, as
@@ -42,20 +42,40 @@
 param(
     [string]$Root = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
     [ValidateSet('all', 'public')]
-    [string]$Scope = 'all'
+    [string]$Scope = 'all',
+    # Release mode: documentation debt (permissions, languages, pages) fails; between releases it is only counted.
+    [switch]$Release
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '..\filedo-cli.ps1')
+$releaseMode = $Release -or $env:FILLER_TIER -ieq 'Release'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $androidNs = 'http://schemas.android.com/apk/res/android'
 $toolsNs = 'http://schemas.android.com/tools'
 
 $findings = [System.Collections.Generic.List[string]]::new()
 $unverified = [System.Collections.Generic.List[string]]::new()
+$pathKinds = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
+$textCache = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
+function Warm-PathKinds([string[]]$Paths) {
+    $need = @($Paths | Where-Object { $_ } | ForEach-Object { ConvertTo-FileDoFullPath $_ } | Where-Object { -not $pathKinds.ContainsKey($_) } | Sort-Object -Unique)
+    if ($need.Count -eq 0) { return }
+    foreach ($info in @(Get-FileDoPathInfo -Path $need)) { $pathKinds[$info.Path] = $info.Kind }
+}
+function Warm-FileTexts([string[]]$Paths) {
+    $fulls = @($Paths | Where-Object { $_ } | ForEach-Object { ConvertTo-FileDoFullPath $_ } | Sort-Object -Unique)
+    Warm-PathKinds $fulls
+    $need = @($fulls | Where-Object { $pathKinds[$_] -eq 'file' -and -not $textCache.ContainsKey($_) })
+    if ($need.Count -eq 0) { return }
+    foreach ($item in @(Get-FileDoText -Path $need)) { $textCache[$item.Path] = $item.Text }
+}
 function Add-Finding([string]$Class, [string]$Message) { $findings.Add("${Class}: $Message") }
 function Read-Text([string]$Rel) {
-    $path = Join-Path $Root $Rel
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { $unverified.Add("$Rel is missing"); return $null }
-    return [IO.File]::ReadAllText($path, $utf8)
+    $path = ConvertTo-FileDoFullPath (Join-Path $Root $Rel)
+    Warm-PathKinds @($path)
+    if ($pathKinds[$path] -ne 'file') { $unverified.Add("$Rel is missing"); return $null }
+    if (-not $textCache.ContainsKey($path)) { $textCache[$path] = (Get-FileDoText -Path $path).Text }
+    return $textCache[$path]
 }
 function Get-Permissions([string]$Rel) {
     $text = Read-Text $Rel
@@ -66,10 +86,11 @@ function Get-Permissions([string]$Rel) {
         })
 }
 function Get-Locales([string]$ResRel) {
-    $dir = Join-Path $Root $ResRel
-    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { $unverified.Add("$ResRel is missing"); return $null }
+    $dir = ConvertTo-FileDoFullPath (Join-Path $Root $ResRel)
+    Warm-PathKinds @($dir)
+    if ($pathKinds[$dir] -ne 'folder') { $unverified.Add("$ResRel is missing"); return $null }
     $set = [System.Collections.Generic.List[string]]::new()
-    foreach ($d in Get-ChildItem -LiteralPath $dir -Directory) {
+    foreach ($d in Get-FileDoDirectories -Path $dir) {
         if ($d.Name -eq 'values') { $set.Add('default'); continue }
         if ($d.Name -match '^values-((?:[a-z]{2,3}(?:-r[A-Z]{2})?)|(?:b\+[A-Za-z]{2,3}(?:\+[A-Za-z0-9]+)*))$') { $set.Add($Matches[1]) }
     }
@@ -84,6 +105,9 @@ function Get-AppId([string]$Rel) {
 }
 
 # ---- the sources ----
+$sourceFiles = @('phone/src/main/AndroidManifest.xml', 'wear/src/main/AndroidManifest.xml', 'phone/build.gradle.kts', 'wear/build.gradle.kts', 'site/sitemap.xml')
+Warm-PathKinds (@($sourceFiles + @('phone/src/main/res', 'wear/src/main/res', 'site', 'docs/play')) | ForEach-Object { Join-Path $Root $_ })
+Warm-FileTexts @($sourceFiles | ForEach-Object { Join-Path $Root $_ })
 $phonePerms = Get-Permissions 'phone/src/main/AndroidManifest.xml'
 $wearPerms = Get-Permissions 'wear/src/main/AndroidManifest.xml'
 $phoneLocales = Get-Locales 'phone/src/main/res'
@@ -92,8 +116,8 @@ $phoneId = Get-AppId 'phone/build.gradle.kts'
 $wearId = Get-AppId 'wear/build.gradle.kts'
 $sitemap = Read-Text 'site/sitemap.xml'
 $sitemapPages = if ($null -ne $sitemap) { [regex]::Matches($sitemap, '<loc>([^<]+)</loc>').Count } else { $null }
-# a locale variant carries the suffix -<code>; the pages of the primary language carry none (SITE-STRUCTURE section 9 item C)
-$primaryPages = if ($null -ne $sitemap) { @([regex]::Matches($sitemap, '<loc>([^<]+)</loc>') | Where-Object { $_.Groups[1].Value -notmatch '-[a-z]{2}\.html$' }).Count } else { $null }
+# a locale variant carries the suffix -<code>; the pages of the primary language carry none, and CONTEXT-HELP pages do not count (SITE-STRUCTURE section 9 item C)
+$primaryPages = if ($null -ne $sitemap) { @([regex]::Matches($sitemap, '<loc>([^<]+)</loc>') | Where-Object { $_.Groups[1].Value -notmatch '-[a-z]{2}\.html$' -and $_.Groups[1].Value -notmatch '/help(?:-[a-z-]+)?\.html$' }).Count } else { $null }
 if ($unverified.Count -gt 0) {
     foreach ($r in $unverified) { Write-Output "COULD NOT VERIFY - $r" }
     Write-Output "site-facts: COULD NOT VERIFY ($($unverified.Count) input(s) missing or unreadable)"
@@ -149,17 +173,17 @@ $claims = @(
     @{ Class = 'permissions'; File = 'site/privacy-uk.html'; Lang = 'uk'; Block = $privacyBlockRx; Rx = 'Жоден із (\S+) не'; Expect = $perm }
     @{ Class = 'permissions'; File = 'docs/play/PLAY_DATA_SAFETY.md'; Lang = 'en'; Rx = 'the (\w+) of the scheduled fill'; Expect = @('phonePermissions') }
     @{ Class = 'permissions'; File = 'docs/play/PLAY_DATA_SAFETY.md'; Lang = 'en'; Rx = 'the (\w+) of the watch run'; Expect = @('watchPermissions') }
-    @{ Class = 'permissions'; File = 'docs/contracts/SITE-REPRESENTATION.md'; Lang = 'en'; Rx = 'AndroidManifest\.xml` \((\w+)[\s)]'; Expect = $perm; Local = $true }
-    @{ Class = 'permissions'; File = 'docs/contracts/SITE-REPRESENTATION.md'; Lang = 'en'; Rx = '\((\w+) permissions on the phone, (\w+) on the watch'; Expect = $perm; Local = $true }
+    @{ Class = 'permissions'; File = 'dev/contracts/SITE-REPRESENTATION.md'; Lang = 'en'; Rx = 'AndroidManifest\.xml` \((\w+)[\s)]'; Expect = $perm; Local = $true }
+    @{ Class = 'permissions'; File = 'dev/contracts/SITE-REPRESENTATION.md'; Lang = 'en'; Rx = '\((\w+) permissions on the phone, (\w+) on the watch'; Expect = $perm; Local = $true }
     @{ Class = 'languages'; File = 'site/index.html'; Lang = 'en'; Rx = 'interface is in (\d+) languages'; Expect = @('phoneLocales') }
     @{ Class = 'languages'; File = 'site/index-ru.html'; Lang = 'ru'; Rx = 'Интерфейс приложения для Android доступен на (\d+) языках'; Expect = @('phoneLocales') }
     @{ Class = 'languages'; File = 'site/index-uk.html'; Lang = 'uk'; Rx = 'Інтерфейс застосунку для Android доступний (\d+) мовами'; Expect = @('phoneLocales') }
     @{ Class = 'languages'; File = 'docs/play/PLAY_LISTING.md'; Lang = 'en'; Rx = 'interface is in (\d+) languages'; Expect = @('phoneLocales') }
     @{ Class = 'languages'; File = 'docs/play/PLAY_LISTING-ru.md'; Lang = 'ru'; Rx = 'Интерфейс приложения для Android доступен на (\d+) языках'; Expect = @('phoneLocales') }
     @{ Class = 'languages'; File = 'docs/play/PLAY_LISTING-uk.md'; Lang = 'uk'; Rx = 'Інтерфейс застосунку для Android доступний (\d+) мовами'; Expect = @('phoneLocales') }
-    @{ Class = 'pages'; File = 'docs/contracts/SITE-STRUCTURE.md'; Lang = 'en'; Rx = '\((\w+) pages in the primary language against the threshold'; Expect = @('primaryPages'); Local = $true }
-    @{ Class = 'pages'; File = 'docs/contracts/SITE-STRUCTURE.md'; Lang = 'en'; Rx = 'lists exactly the (\w+) pages'; Expect = @('sitemapPages'); Local = $true }
-    @{ Class = 'pages'; File = 'docs/contracts/SITE-STRUCTURE.md'; Lang = 'en'; Rx = 'the sitemap and the (\w+) files agree'; Expect = @('sitemapPages'); Local = $true }
+    @{ Class = 'pages'; File = 'dev/contracts/SITE-STRUCTURE.md'; Lang = 'en'; Rx = '\((\w+) pages in the primary language against the threshold'; Expect = @('primaryPages'); Local = $true }
+    @{ Class = 'pages'; File = 'dev/contracts/SITE-STRUCTURE.md'; Lang = 'en'; Rx = 'lists exactly the (\w+) pages'; Expect = @('sitemapPages'); Local = $true }
+    @{ Class = 'pages'; File = 'dev/contracts/SITE-STRUCTURE.md'; Lang = 'en'; Rx = 'the sitemap and the (\w+) files agree'; Expect = @('sitemapPages'); Local = $true }
 )
 # REPO-LAYOUT 0.12 rule 8 (FILLER-0071): the two SITE-* contract pointers are local-only and gitignored, so a fresh
 # clone carries no copy. The default scope declares their five patterns like any other input - a fresh clone is exit 2
@@ -169,6 +193,16 @@ $scoped = @($claims | Where-Object { $Scope -eq 'all' -or -not $_.Local })
 if ($scoped.Count -lt $claims.Count) {
     Write-Output "site-facts: scope public, $($claims.Count - $scoped.Count) local-only pattern(s) with a gitignored source not declared in this run"
 }
+$typedIn = [System.Collections.Generic.List[string]]::new()
+foreach ($rel in @('README.md', 'tools/site/check-site.ps1')) { $typedIn.Add($rel) }
+foreach ($d in @(@('site', '*.html'), @('docs/play', '*.md'))) {
+    $dir = ConvertTo-FileDoFullPath (Join-Path $Root $d[0])
+    Warm-PathKinds @($dir)
+    if ($pathKinds[$dir] -eq 'folder') { foreach ($f in Get-FileDoList -Path $dir -Filter $d[1] -Type 'file') { $typedIn.Add("$($d[0])/$($f.Name)") } }
+    else { $unverified.Add("$($d[0]) is missing") }
+}
+$batchRels = @(@($scoped | ForEach-Object { $_.File }) + @($typedIn) + @('site/index.html', 'site/index-ru.html', 'site/index-uk.html') | Sort-Object -Unique)
+Warm-FileTexts @($batchRels | ForEach-Object { Join-Path $Root $_ })
 $checked = 0
 foreach ($c in $scoped) {
     $text = Read-Text $c.File
@@ -198,13 +232,6 @@ foreach ($c in $scoped) {
 # ---- the application id ----
 $idRx = [regex]::new('(?<![A-Za-z0-9_.])com\.sza\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*')
 $playRx = [regex]::new('play\.google\.com/store/apps/details\?id=([A-Za-z0-9_.]+)')
-$typedIn = [System.Collections.Generic.List[string]]::new()
-foreach ($rel in @('README.md', 'tools/site/check-site.ps1')) { $typedIn.Add($rel) }
-foreach ($d in @(@('site', '*.html'), @('docs/play', '*.md'))) {
-    $dir = Join-Path $Root $d[0]
-    if (Test-Path -LiteralPath $dir -PathType Container) { foreach ($f in Get-ChildItem -LiteralPath $dir -Filter $d[1] -File) { $typedIn.Add("$($d[0])/$($f.Name)") } }
-    else { $unverified.Add("$($d[0]) is missing") }
-}
 $idStatements = 0
 foreach ($rel in $typedIn) {
     $text = Read-Text $rel
@@ -232,7 +259,11 @@ if ($unverified.Count -gt 0) {
     Write-Output "site-facts: COULD NOT VERIFY ($($unverified.Count) input(s) missing or unreadable)"
     exit 2
 }
-foreach ($f in $findings) { Write-Output "FAIL: $f" }
-if ($findings.Count -gt 0) { Write-Output "site-facts: FAIL ($($findings.Count) finding(s))"; exit 1 }
+$debt = @($findings | Where-Object { -not $releaseMode -and $_ -match '^(permissions|languages|pages):' })
+$fatal = @($findings | Where-Object { $_ -notin $debt })
+foreach ($f in $debt) { Write-Output "DEBT: $f" }
+if ($debt.Count -gt 0) { Write-Output "documentation debt: $($debt.Count) (settled at release preparation)" }
+foreach ($f in $fatal) { Write-Output "FAIL: $f" }
+if ($fatal.Count -gt 0) { Write-Output "site-facts: FAIL ($($fatal.Count) finding(s))"; exit 1 }
 Write-Output "site-facts: PASS ($checked statement(s) of $($scoped.Count) pattern(s); phone $($declared.phone.Count) and watch $($declared.wear.Count) permission(s), $($phoneLocales.Count) phone locale(s), $($wearLocales.Count) watch locale(s), $sitemapPages page(s), $idStatements application id statement(s), id $appId)"
 exit 0

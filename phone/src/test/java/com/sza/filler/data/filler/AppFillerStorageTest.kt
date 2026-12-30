@@ -58,6 +58,7 @@ class AppFillerStorageTest {
         assertNotNull(storage.defaultLocation())
         val place = requireNotNull(storage.place())
         assertEquals(storage.defaultLocation(), place.target.location)
+        assertTrue(place.isAppFolder)
         assertTrue(storage.validate(place.target))
     }
 
@@ -81,6 +82,24 @@ class AppFillerStorageTest {
         assertTrue(storage.cleanup(session))
         journal.finish(session)
         assertTrue(journal.pendingSessions().isEmpty())
+    }
+
+    @Test
+    fun `writtenBytes sums recorded owned files and ignores unrelated files`() = runTest {
+        val target = requireNotNull(storage.place()).target
+        val session = journal.begin(target, reserveBytes = 100L shl 20, limitBytes = 150_000_000L)
+        journal.prepareCreate(session, 0)
+        val first = storage.create(session, 0)
+        journal.recordCreated(session, 0, first)
+        storage.append(first, 128)
+        journal.prepareCreate(session, 1)
+        val second = storage.create(session, 1)
+        journal.recordCreated(session, 1, second)
+        storage.append(second, 256)
+        val directory = File(requireNotNull(journal.entry(session).directory))
+        File(directory, "user-file.txt").writeText("ignored")
+
+        assertEquals(384L, storage.writtenBytes(session))
     }
 
     @After

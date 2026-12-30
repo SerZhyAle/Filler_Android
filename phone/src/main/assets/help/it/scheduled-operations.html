@@ -24,11 +24,11 @@
 <p class="lead">Le operazioni programmate eseguono Filler in background agli orari e agli intervalli configurati, anche quando l'app è chiusa e dopo il riavvio del dispositivo. Questa schermata attiva le pianificazioni, apre l'editor, avvia o mette in pausa i lavori e mostra la cronologia.</p>
 <h2>In questo ordine</h2>
 <ol class="order">
-<li>Attiva Usa operazioni programmate <span class="nb"><a class="ref" href="#master">1</a>.</span> Su Android 13 e versioni successive, tocca Consenti notifiche <a class="ref" href="#notifications">2</a> se visibile così le esecuzioni in background possono mostrare notifiche di stato.</li>
-<li>Tocca Aggiungi <a class="ref" href="#add">3</a> per aprire l'Editor pianificazione modale <a class="ref" href="#editor">9</a> e scegliere cartella, ora di avvio, intervallo di ripetizione, riserva e modalità silenziosa.</li>
-<li>Controlla la scheda salvata nell'elenco pianificazioni <span class="nb"><a class="ref" href="#schedules">8</a>.</span> Usa il suo interruttore per abilitare o disabilitare quella singola pianificazione oppure tocca Esegui ora per provarla subito.</li>
-<li>Apri la Cronologia della scheda o il pannello superiore Cronologia <a class="ref" href="#log">6</a> per controllare gli esiti registrati e i dettagli tecnici <span class="nb"><a class="ref" href="#run-history">10</a>.</span></li>
-<li>Usa Metti tutto in pausa <a class="ref" href="#pause-all">5</a> per sospendere temporaneamente tutte le pianificazioni, oppure Esegui tutto ora <a class="ref" href="#run-all">4</a> per avviare subito una volta ogni pianificazione abilitata.</li>
+<li>Attiva Usa operazioni programmate. Su Android 13 e versioni successive, tocca Consenti notifiche se visibile così le esecuzioni in background possono mostrare notifiche di stato.</li>
+<li>Tocca Aggiungi per aprire l'Editor pianificazione modale e scegliere cartella, ora di avvio, intervallo di ripetizione, riserva e modalità silenziosa.</li>
+<li>Controlla la scheda salvata nell'elenco pianificazioni. Usa il suo interruttore per abilitare o disabilitare quella singola pianificazione oppure tocca Esegui ora per provarla subito.</li>
+<li>Apri la Cronologia della scheda o il pannello superiore Cronologia per controllare gli esiti registrati e i dettagli tecnici.</li>
+<li>Usa Metti tutto in pausa per sospendere temporaneamente tutte le pianificazioni, oppure Esegui tutto ora per avviare subito una volta ogni pianificazione abilitata.</li>
 </ol>
 <h2>Gli elementi</h2>
 <div class="elements">
@@ -49,7 +49,7 @@
 <details class="el" id="add">
 <summary><span class="mk">3</span><span><span class="name"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Aggiungi</span><span class="one">Apre l'editor modale di pianificazione per creare una nuova operazione programmata.</span></span></summary>
 <div class="full">
-<p>Crea una nuova pianificazione in background per un volume noto o una cartella concessa tramite SAF. Vedi <a href="#editor">Editor pianificazione</a> qui sotto per ogni campo del modulo modale.</p>
+<p>Crea una nuova pianificazione di riempimento in background per una cartella nota o una scelta nel selettore cartelle di sistema di Android. Vedi <a href="#editor">Editor pianificazione</a> qui sotto per ogni campo del modulo.</p>
 </div>
 </details>
 <details class="el" id="run-all">
@@ -89,14 +89,14 @@
 <details class="el" id="editor">
 <summary><span class="mk">9</span><span><span class="name">Editor pianificazione</span><span class="one">Finestra modale per cartella, ora di avvio HH:MM, intervallo, riserva e modalità silenziosa.</span></span></summary>
 <div class="full">
-<p>Scegli una cartella di archiviazione nota dal menu a discesa oppure tocca Cartella locale per concedere una nuova cartella tramite SAF. Imposta l'ora di avvio nei campi HH:MM o col selettore orario e imposta l'intervallo di ripetizione in ore e minuti (rispettando il minimo di 15 minuti di WorkManager) osservando l'anteprima in tempo reale Prossima esecuzione aggiornarsi automaticamente. Scegli una riserva sul cursore a 7 livelli, attiva se vuoi Disattiva notifiche e tocca Salva operazione per verificare la scrivibilità e confermare.</p>
+<p>Scegli una cartella di archiviazione nota dall'elenco oppure tocca Scegli una cartella.. per selezionare una cartella locale nel selettore cartelle di sistema di Android e concedere l'accesso in scrittura. Imposta l'ora di inizio con i campi HH:MM o il selettore orario e l'intervallo di ripetizione in ore e minuti (minimo 15 minuti) mentre l'anteprima Prossima esecuzione si aggiorna automaticamente. Imposta lo spazio lasciato libero per il sistema con il cursore di riserva (da 10 MB fino al valore predefinito di circa 1,1 GB, separato dagli importi di riempimento), attiva eventualmente Disattiva le notifiche e tocca Salva per verificare la scrittura e confermare.</p>
 <p>Una nuova programmazione si apre con la cartella scelta nella schermata Filler già selezionata. Se lì non è scelta alcuna cartella, o al momento non vi si può scrivere, viene selezionata la cartella dell'app.</p>
 </div>
 </details>
 <details class="el" id="run-history">
 <summary><span class="mk">10</span><span><span class="name">Cronologia esecuzioni e dettagli</span><span class="one">Registro di esecuzione della scheda, finestra Ultima esecuzione e approfondimento Dettagli.</span></span></summary>
 <div class="full">
-<p>Toccando Cronologia su una scheda si aprono le esecuzioni registrate (OK, Saltata o Fallita). Toccando un badge di avviso o errore si apre Ultima esecuzione con il motivo e un collegamento diretto alla cronologia completa. Le voci con note di ritardo o testo tecnico di errore offrono il pulsante Dettagli.</p>
+<p>Toccando Cronologia su una scheda si aprono le esecuzioni registrate (OK, Saltata, Interrotta o Fallita). Toccando un badge di avviso o errore si apre Ultima esecuzione con il motivo e un collegamento diretto alla cronologia completa. Le voci con note di ritardo o testo tecnico di errore offrono il pulsante Dettagli.</p>
 </div>
 </details>
 <details class="el" id="widget">

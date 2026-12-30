@@ -28,7 +28,8 @@ object HelpToolbarEntryManager {
         tintHelpAction(toolbar)
         val hasKeyboard = activity.resources.configuration.keyboard != Configuration.KEYBOARD_NOKEYS
         toolbar.menu.findItem(R.id.action_help)?.let { item ->
-            item.tooltipText = activity.getString(if (hasKeyboard) R.string.help_with_key else R.string.help)
+            val tooltip = activity.getString(if (hasKeyboard) R.string.help_with_key else R.string.help)
+            MenuItemCompat.setTooltipText(item, tooltip)
         }
         var lastOpenAt = 0L
         toolbar.setOnMenuItemClickListener { item: MenuItem ->

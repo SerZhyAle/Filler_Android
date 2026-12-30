@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ICON-SET glyph system.notification-shade: the path of the catalog file glyphs/system.notification-shade.svg,
-     24 x 24 grid. Notification permission prompt action on the schedule screen (FILLER-0067). The fill is a
-     placeholder: the colour comes from the theme (ICON-RENDER rule 2). -->
+<!-- Material notifications bell glyph, 24 x 24 grid. Notification permission prompt action on the schedule
+     screen and Notifications row in Settings (FILLER-0067, FILLER-0230). The fill is a placeholder: the colour
+     comes from the theme (ICON-RENDER rule 2). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -10,5 +10,5 @@
     android:viewportHeight="24">
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M4,3h16c1.1,0 2,0.9 2,2v2H2V5c0,-1.1 0.9,-2 2,-2zM13,10v5h3l-4,6 -4,-6h3v-5z" />
+        android:pathData="M12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.89,2 2,2zM18,16v-5c0,-3.07 -1.64,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5s-1.5,0.67 -1.5,1.5v0.68C7.63,5.36 6,7.92 6,11v5l-2,2v1h16v-1l-2,-2z" />
 </vector>

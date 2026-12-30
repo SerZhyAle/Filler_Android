@@ -1,8 +1,17 @@
 package com.sza.filler.wear.ui.common
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.sza.filler.wear.core.util.WearLanguageCatalog
 import com.sza.filler.wear.data.power.resolveWearPowerPolicyLevel
-import com.sza.filler.wear.ui.brand.BrandFrameGuard
+import com.sza.ui.wear.RotaryStepAccumulator
+import com.sza.ui.wear.WearListPosition
+import com.sza.ui.wear.WearListPositionStore
+import com.sza.ui.wear.WearRotaryFocusStack
+import com.sza.ui.wear.backdrop.AnimationIntent
+import com.sza.ui.wear.backdrop.BrandFrameGuard
+import com.sza.ui.wear.backdrop.PowerPolicyLevel
+import com.sza.ui.wear.backdrop.WearPowerPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -63,14 +72,6 @@ class WearUiPrimitivesLogicTest {
     }
 
     @Test
-    fun `wave particle edge reflects overshoot and points velocity inward`() {
-        assertEquals(5f, WaveParticleEdge.inward(-2f, -5f, 100f), 0.001f)
-        assertEquals(2f, WaveParticleEdge.reflect(-2f, 100f), 0.001f)
-        assertEquals(-5f, WaveParticleEdge.inward(104f, 5f, 100f), 0.001f)
-        assertEquals(96f, WaveParticleEdge.reflect(104f, 100f), 0.001f)
-    }
-
-    @Test
     fun `rotary step accumulator emits whole steps and resets residue on reversal`() {
         val acc = RotaryStepAccumulator(stepPixels = 48f)
         val steps = mutableListOf<Int>()
@@ -127,11 +128,7 @@ class WearUiPrimitivesLogicTest {
     }
 
     @Test
-    fun `sagitta and settings row packing follow geometry contracts`() {
-        assertEquals(0f, sagitta(100f, 0f), 0.001f)
-        assertEquals(100f, sagitta(100f, 100f), 0.001f)
-        assertEquals(100f, sagitta(100f, 150f), 0.001f)
-
+    fun `settings row packing follows column rules`() {
         val items = listOf(WearSettingsItem {}, WearSettingsItem(fullWidth = true) {}, WearSettingsItem {})
         assertEquals(3, packSettingsRows(items, columns = 1).size)
         assertEquals(3, packSettingsRows(items, columns = 2).size)
@@ -149,120 +146,62 @@ class WearUiPrimitivesLogicTest {
 
     @Test
     fun `brand frame guard marks process cold start once`() {
-        BrandFrameGuard.resetForTest()
+        BrandFrameGuard.reset()
         assertFalse(BrandFrameGuard.hasShownThisProcess)
         BrandFrameGuard.markShown()
         assertTrue(BrandFrameGuard.hasShownThisProcess)
-        BrandFrameGuard.resetForTest()
+        BrandFrameGuard.reset()
     }
 
     @Test
-    fun `clock at rest stays visible at top on 227 dp regardless of item 1 height and before layout`() {
-        assertTrue(
-            isWearClockAtRest(
-                totalItemsCount = 0,
-                hasVisibleItems = false,
-                firstItemUnadjustedOffsetPx = null,
-                firstItemUnadjustedSizePx = 0,
-                viewportHeightPx = 454,
-                beforeContentPaddingPx = 45,
-                anchorIsItemStart = false,
-                slopPx = 4f,
-            ),
+    fun `branded scrim uses strong scheme-tinted veil in light palettes and stronger black veil in dark palettes`() {
+        val lightGreenBg = Color(0xFFF1F8E9)
+        assertEquals(lightGreenBg, wearBrandedScrimColor(isLight = true, schemeBackground = lightGreenBg))
+        assertEquals(Color.Black, wearBrandedScrimColor(isLight = false, schemeBackground = Color(0xFF0F1A0F)))
+        assertTrue(wearBrandedScrimAlpha(isLight = true) >= 0.85f)
+        assertTrue(wearBrandedScrimAlpha(isLight = false) >= 0.45f)
+        assertTrue(wearBrandedScrimAlpha(isLight = true) > wearBrandedScrimAlpha(isLight = false))
+    }
+
+    @Test
+    fun `heading veil is transparent on solid themes and tinted translucent over branded waves`() {
+        val lightGreenBg = Color(0xFFF1F8E9)
+        assertEquals(
+            Color.Transparent,
+            wearHeadingVeilColor(isLight = true, schemeBackground = lightGreenBg, hasBrandedBackground = false),
         )
-        assertTrue(
-            isWearClockAtRest(
-                totalItemsCount = 5,
-                hasVisibleItems = false,
-                firstItemUnadjustedOffsetPx = null,
-                firstItemUnadjustedSizePx = 0,
-                viewportHeightPx = 454,
-                beforeContentPaddingPx = 45,
-                anchorIsItemStart = false,
-                slopPx = 4f,
-            ),
+        assertEquals(
+            Color.Transparent,
+            wearHeadingVeilColor(isLight = false, schemeBackground = Color.Black, hasBrandedBackground = false),
         )
-        // 227 dp (454 px) at scroll 0: convertToCenterOffset = 0 - 227 + 45 + 34 = -148.
-        assertTrue(
-            isWearClockAtRest(
-                totalItemsCount = 6,
-                hasVisibleItems = true,
-                firstItemUnadjustedOffsetPx = -148,
-                firstItemUnadjustedSizePx = 68,
-                viewportHeightPx = 454,
-                beforeContentPaddingPx = 45,
-                anchorIsItemStart = false,
-                slopPx = 4f,
-            ),
+        assertEquals(
+            lightGreenBg.copy(alpha = LIGHT_HEADING_VEIL_ALPHA),
+            wearHeadingVeilColor(isLight = true, schemeBackground = lightGreenBg, hasBrandedBackground = true),
         )
-        // ItemStart at scroll 0: convertToCenterOffset = 0 - 227 + 45 = -182.
-        assertTrue(
-            isWearClockAtRest(
-                totalItemsCount = 6,
-                hasVisibleItems = true,
-                firstItemUnadjustedOffsetPx = -182,
-                firstItemUnadjustedSizePx = 68,
-                viewportHeightPx = 454,
-                beforeContentPaddingPx = 45,
-                anchorIsItemStart = true,
-                slopPx = 4f,
-            ),
-        )
-        // Centered list with item 0 below beforeContentPadding (+60 px): -148 + 60 = -88.
-        assertTrue(
-            isWearClockAtRest(
-                totalItemsCount = 2,
-                hasVisibleItems = true,
-                firstItemUnadjustedOffsetPx = -88,
-                firstItemUnadjustedSizePx = 68,
-                viewportHeightPx = 454,
-                beforeContentPaddingPx = 45,
-                anchorIsItemStart = false,
-                slopPx = 4f,
-            ),
+        assertEquals(
+            Color.Black.copy(alpha = DARK_HEADING_VEIL_ALPHA),
+            wearHeadingVeilColor(isLight = false, schemeBackground = Color.Black, hasBrandedBackground = true),
         )
     }
 
     @Test
-    fun `clock at rest respects scroll slop and hides once item 0 scrolls past top`() {
-        // Scrolled up 3 px (within 4 px slop): -148 - 3 = -151.
-        assertTrue(
-            isWearClockAtRest(
-                totalItemsCount = 6,
-                hasVisibleItems = true,
-                firstItemUnadjustedOffsetPx = -151,
-                firstItemUnadjustedSizePx = 68,
-                viewportHeightPx = 454,
-                beforeContentPaddingPx = 45,
-                anchorIsItemStart = false,
-                slopPx = 4f,
-            ),
-        )
-        // Scrolled up 5 px (past 4 px slop): -148 - 5 = -153.
-        assertFalse(
-            isWearClockAtRest(
-                totalItemsCount = 6,
-                hasVisibleItems = true,
-                firstItemUnadjustedOffsetPx = -153,
-                firstItemUnadjustedSizePx = 68,
-                viewportHeightPx = 454,
-                beforeContentPaddingPx = 45,
-                anchorIsItemStart = false,
-                slopPx = 4f,
-            ),
-        )
-        // Item 0 scrolled off-screen while later items remain visible.
-        assertFalse(
-            isWearClockAtRest(
-                totalItemsCount = 6,
-                hasVisibleItems = true,
-                firstItemUnadjustedOffsetPx = null,
-                firstItemUnadjustedSizePx = 0,
-                viewportHeightPx = 454,
-                beforeContentPaddingPx = 45,
-                anchorIsItemStart = false,
-                slopPx = 4f,
-            ),
-        )
+    fun `position indicator and dialog title maintain stronger contrast in light palettes`() {
+        val lightInk = Color(0xFF1B1B1B)
+        val lightColors = wearPositionIndicatorColors(isLight = true, onBackground = lightInk)
+        val darkColors = wearPositionIndicatorColors(isLight = false, onBackground = Color.White)
+        assertEquals(lightInk, lightColors.thumb)
+        assertEquals(Color.White, darkColors.thumb)
+        assertTrue(lightColors.track.alpha > darkColors.track.alpha)
+        // A color keeps its alpha in eight bits, so the constant comes back within one step of 1/255.
+        assertEquals(LIGHT_POSITION_INDICATOR_TRACK_ALPHA, lightColors.track.alpha, 1f / 255f)
+        assertEquals(DARK_POSITION_INDICATOR_TRACK_ALPHA, darkColors.track.alpha, 1f / 255f)
+
+        assertEquals(Color.Black, wearDialogTitleColor(isLight = true, onBackground = lightInk))
+        assertEquals(Color.White, wearDialogTitleColor(isLight = false, onBackground = Color.White))
+    }
+
+    @Test
+    fun `settings title top clearance keeps headers clear of battery bar`() {
+        assertTrue(WEAR_SCREEN_TITLE_TOP_PADDING >= 10.dp)
     }
 }

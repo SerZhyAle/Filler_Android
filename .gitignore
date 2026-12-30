@@ -2,11 +2,13 @@
 .kotlin/
 build/
 **/build/
+# The vendored android-conventions plugin has the group folder `com/sza/build`: a clean checkout needs it.
+!maven-repo/com/sza/build/
 .idea/
 *.iml
 local.properties
 temp/
-DOWNLOADS/
+dist/
 *.apk
 *.aab
 *.jks
@@ -31,20 +33,18 @@ play-service-account*.json
 
 # Local specification workspace and archive.
 /PLAN/
-/PLAN/archive/
+/PLAN/DONE/
 
-# Public-vs-local repository contents boundary (REPO-LAYOUT 0.12 rule 8, owner 2026-11-27, FILLER-0071):
-# agent instructions, agent config, portfolio stamps, contract pointers, the document registry, the release
-# ledger and harness glue stay local; the public remote carries source, site, public docs, CI and channel
-# manifests only. The files below stay on disk, untracked (git rm --cached, no history rewrite).
+# Public-vs-local repository contents boundary (REPO-LAYOUT 0.13 rules 2, 8-9, owner 2026-11-27/12-14, FILLER-0071/0126):
+# agent instructions, agent config, portfolio stamps, local dev glue (contract pointers, document registry,
+# release ledger) and harness glue stay local; the public remote carries source, site, public docs, CI and
+# channel manifests only. The files below stay on disk, untracked (git rm --cached, no history rewrite).
 /CLAUDE.md
 /AGENTS.md
 /.claude/
 /.sza-canon.json
 /.sza-profile.json
-/docs/contracts/
-/docs/DOCUMENT_REGISTRY.jsonl
-/docs/releases/
+/dev/
 /r0.ps1
 /r1.ps1
 /r2.ps1
@@ -53,3 +53,34 @@ play-service-account*.json
 /rs.ps1
 /rw.ps1
 /tools/harness.ps1
+
+# Local-only IDE config, internal engineering/porting docs, and internal dev/release tooling (FILLER-0103):
+# kept on disk for local development and release runs, untracked from the public GitHub remote (no history rewrite).
+/.mcp.json
+/.vscode/
+/docs/AGENT_HOOKS.md
+/docs/PLAN_BOOTSTRAP_HANDOFF.md
+/docs/PLAN_FMS_HANDOFF_NOTE.md
+/docs/PROGRESS_PORT_INTAKE.md
+/docs/RESEARCH_LISTING_BRIEF.md
+/docs/SPECIFICATION_DOC_OVERLAP_MAP.md
+/docs/SPECIFICATION_SYNC_MODEL.md
+/docs/SPECIFICATION_UI_SIZE_PROFILE.md
+/docs/port-ledger.jsonl
+/docs/port-scope.json
+/docs/play/PLAY_RELEASE_RECORD.md
+/tools/builders/
+/tools/docs/
+/tools/help/
+/tools/identity/
+/tools/locale/test-locales.ps1
+/tools/port-ledger/
+/tools/release/
+/tools/site/test-positioning.ps1
+/tools/site/test-site-facts.ps1
+/tools/store/
+/tools/load/
+/tools/promotion/
+/tools/test-filedo-cli.ps1
+/tools/test-filedo-stats.ps1
+/scripts/

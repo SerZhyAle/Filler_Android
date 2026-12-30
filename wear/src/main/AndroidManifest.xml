@@ -53,7 +53,7 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- Quick-access carousel Tile showing watch free space and launching Filler (FILLER-0089). -->
+        <!-- Quick-access carousel Tile showing watch free space and quick actions (FILLER-0089, FILLER-0117). -->
         <service
             android:name=".tile.FillerTileService"
             android:description="@string/wear_tile_filler_description"
@@ -66,6 +66,24 @@
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
                 android:resource="@drawable/tile_preview_filler" />
+        </service>
+
+        <!-- Watch face complication showing free watch storage (short text or ranged arc) and opening Filler (FILLER-0117). -->
+        <service
+            android:name=".complication.FillerComplicationService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_filler"
+            android:label="@string/wear_complication_filler_label"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="RANGED_VALUE,SHORT_TEXT" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="1800" />
         </service>
 
         <!-- Wear Data Layer listener for paired-phone capability and theme/language sync (FILLER-0089). -->

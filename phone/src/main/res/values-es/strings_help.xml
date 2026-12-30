@@ -4,6 +4,7 @@
     <string name="help_back">Atrás</string>
     <string name="help_keyboard_shortcuts">Todos los atajos</string>
     <string name="help_open_on_site">Abrir en el navegador en el sitio web</string>
+    <string name="help_webview_unavailable">No se pudo acceder a la vista de lectura. Inténtalo de nuevo.</string>
     <string name="help_external_link_title">¿Abrir en el navegador?</string>
     <string name="help_external_link_message">Este enlace lleva fuera de la aplicación y se abre en su navegador.</string>
     <string name="help_action_open">Abrir</string>
@@ -26,7 +27,7 @@
     <string name="kbm_help_gamepad_right_stick">Desplazar pantalla</string>
     <string name="kbm_help_gamepad_shoulders">Desplazar una página arriba / abajo</string>
     <string name="kbm_help_mouse_wheel">Desplazar pantalla o lista</string>
-    <string name="kbm_help_mouse_back">Volver a la pantalla anterior</string>
+    <string name="kbm_help_mouse_back">Volver a la pantalla anterior (botón lateral Atrás)</string>
     <string name="kbm_help_mouse_context">Abrir acción contextual en el control enfocado</string>
 
     <string name="kbm_help_main_reserve">Ajustar el espacio libre reservado en el control deslizante</string>

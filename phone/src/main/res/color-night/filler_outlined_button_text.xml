@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night copy of color/filler_outlined_button_text.xml (FILLER-0256): 38% ink is hard to read on a dark
+     background, so the disabled label is drawn at 60%. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.6" android:color="?attr/colorOnSurface" android:state_enabled="false" />
+    <item android:color="?attr/colorPrimary" />
+</selector>

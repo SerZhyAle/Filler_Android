@@ -5,6 +5,7 @@
     <declare-styleable name="StandardToolbar">
         <attr name="stbTitleIcon" format="reference" />
         <attr name="stbTitleIconTint" format="color|reference" />
+        <attr name="stbPrimarySurface" format="boolean" />
     </declare-styleable>
     <!-- Ported from FastMediaSorter (values/attrs.xml, S4051; FILLER-0082): marks a destructive confirmation dialog
          theme overlay so initial keyboard/D-pad focus lands on the safe Cancel button. -->
@@ -34,5 +35,8 @@
         <attr name="ssr_showChevron" format="boolean" />
         <attr name="ssr_inline" format="boolean" />
         <attr name="ssr_navMode" format="boolean" />
+        <attr name="ssr_pinChevronEnd" format="boolean" />
+        <!-- Leading icon takes the switch column of a sibling SettingsToggleRow (FILLER-0251). -->
+        <attr name="ssr_switchAligned" format="boolean" />
     </declare-styleable>
 </resources>

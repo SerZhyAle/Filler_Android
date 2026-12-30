@@ -22,6 +22,8 @@ Filler заповнює вільне місце накопичувача тим�
 
 Підписані APK для телефона та годинника, опубліковані поза Google Play, призводять до того, що Android просить дозволити невідомі застосунки з одного джерела і може показати повідомлення Play Protect про розробника. Що означає кожен запит, чому він з'являється і що саме натиснути, описано в [інструкції зі встановлення](docs/INSTALL_TRUST-uk.md). Той самий застосунок у Google Play підписано через Play App Signing, і жодного з цих запитів він не викликає.
 
+Щоб автоматично відстежувати підписані APK для телефона з GitHub Releases через [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.sza.filler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FSerZhyAle%2FFiller_Android%22%2C%22author%22%3A%22SerZhyAle%22%2C%22name%22%3A%22Filler%3A%20Fill%20Storage%20Space%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Efiller-phone-.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%7D%22%7D), додайте `https://github.com/SerZhyAle/Filler_Android` із фільтром APK `^filler-phone-.*\.apk$` (або `^filler-wear-.*\.apk$` для Wear OS). Що означають запити Android про невідомі застосунки та Play Protect, описано в [інструкції зі встановлення](docs/INSTALL_TRUST-uk.md).
+
 ## Контакти
 
 Пошта [sza@ukr.net](mailto:sza@ukr.net), GitHub [SerZhyAle](https://github.com/SerZhyAle). Запитання та повідомлення про помилки приймаються в [GitHub issues](https://github.com/SerZhyAle/Filler_Android/issues).

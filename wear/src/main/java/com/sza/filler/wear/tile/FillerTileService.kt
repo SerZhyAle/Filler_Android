@@ -3,37 +3,27 @@ package com.sza.filler.wear.tile
 import android.content.Context
 import android.util.Log
 import com.sza.filler.wear.FillerWearApplication
+import com.sza.filler.wear.data.WatchFillerStorage
+import com.sza.filler.wear.ui.WatchFillerState
 
 /**
- * Quick-access Wear OS carousel tile displaying watch storage free space, reserve target, and run state,
- * launching [com.sza.filler.wear.MainActivity] on a single tap (FILLER-0089).
+ * Quick-access Wear OS carousel tile displaying watch storage free space, progress arc, run state,
+ * and context-aware actions (Fill, Stop, Clean up, Open) (FILLER-0089, FILLER-0117).
  */
 class FillerTileService : BaseWearTileService() {
 
+    override suspend fun handleTileAction(clickableId: String) {
+        if (clickableId == FillerTileClickIds.STOP_FILL) {
+            (application as FillerWearApplication).controller.cancel()
+        }
+    }
+
     override suspend fun loadTileContent(): FillerTileContent {
         val app = application as FillerWearApplication
-        val state = app.controller.state.value
-        val place = state.place ?: app.storage.defaultLocation()?.let { app.storage.place(it) }
-        val available = if (state.running && state.availableBytes != null) {
-            state.availableBytes
-        } else {
-            place?.let { app.storage.availableBytes(it.target) } ?: state.availableBytes
-        }
-        val total = if (state.running && state.totalBytes != null) {
-            state.totalBytes
-        } else {
-            place?.let { app.storage.totalBytes(it.target) } ?: state.totalBytes
-        }
-        val pendingCleanup = state.pending || app.engine.pendingSessions().isNotEmpty()
-        return FillerTileContent(
-            availableBytes = available,
-            totalBytes = total,
-            reserveBytes = state.reserveBytes,
-            running = state.running,
-            percentDone = state.percentDone,
-            pendingCleanup = pendingCleanup,
-            lastOutcome = state.outcome,
-            lastWrittenBytes = state.writtenBytes,
+        return resolveTileContent(
+            state = app.controller.state.value,
+            storage = app.storage,
+            hasPendingSessions = { app.engine.pendingSessions().isNotEmpty() },
         )
     }
 
@@ -49,4 +39,30 @@ class FillerTileService : BaseWearTileService() {
             }
         }
     }
+}
+
+/**
+ * Resolves [FillerTileContent] from the current controller snapshot while always measuring live
+ * watch free/total storage on [storage] (even while a fill is running), falling back to [state]
+ * only when live measurement is unavailable (FILLER-0252).
+ */
+internal suspend fun resolveTileContent(
+    state: WatchFillerState,
+    storage: WatchFillerStorage,
+    hasPendingSessions: suspend () -> Boolean,
+): FillerTileContent {
+    val place = state.place ?: storage.defaultLocation()?.let { storage.place(it) }
+    val available = place?.let { storage.availableBytes(it.target) } ?: state.availableBytes
+    val total = place?.let { storage.totalBytes(it.target) } ?: state.totalBytes
+    val pendingCleanup = state.pending || hasPendingSessions()
+    return FillerTileContent(
+        availableBytes = available,
+        totalBytes = total,
+        reserveBytes = state.reserveBytes,
+        running = state.running,
+        percentDone = state.percentDone,
+        pendingCleanup = pendingCleanup,
+        lastOutcome = state.outcome,
+        lastWrittenBytes = state.writtenBytes,
+    )
 }

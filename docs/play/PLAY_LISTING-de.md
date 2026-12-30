@@ -33,6 +33,10 @@ Speichern Sie einen Zeitplan, und Filler füllt einen Ordner zur festgelegten St
 Jedes Gerät, auch die Uhr
 Filler funktioniert mit Touch, Tastatur, Maus und Steuerkreuz, im Hoch- und Querformat, auf Telefonen, Tablets und anderen Android-Geräten sowie auf Wear OS-Uhren.
 
+Auf Wear OS-Uhren zeigt die Filler-Kachel den freien Speicher, die eingestellte Reserve sowie den aktuellen Lauf- oder Bereinigungsstatus an und öffnet Filler mit einem Tippen.
+
+Eine Zifferblatt-Komplikation für Wear OS zeigt den freien Speicher auf der Uhr an (als Kurztext oder Bogen) und öffnet Filler beim Tippen.
+
 Datenschutz
 Filler hat keinen Internetzugriff: kein Konto, keine Analyse, keine Werbung, kein Tracking. Nichts verlässt Ihr Gerät.
 
@@ -40,4 +44,4 @@ Die Oberfläche der Android-App gibt es in 13 Sprachen.
 
 ## What's new
 
-Zeitpläne haben jetzt Startzeit, Wiederholungsintervall und eigene Reserve; ein größenveränderbares Widget zeigt sie mit „Alle ausführen“ und „Alle pausieren“. Neue Einstellungen: Sprache, Farbschema, „Bildschirm aktiv halten“, Diagnoseprotokolle und Info. Die Hilfe öffnet sich offline mit einer Übersicht der Tastenkürzel. Die Uhr-App ist neu aufgebaut, mit Farbschemata, Einstellungen und Filler-Kachel, öffnet Filler auf dem Smartphone und zeigt beim Start ihr Symbol.
+Läuft ab Android 7.0. Übersichtlichere Startansicht, Fülloptionen, Zeitpläne und Widget. Ein unterbrochenes Füllen steht oben mit seiner Größe; das Löschen des Verlaufs fragt erst nach. Ein fortgesetztes Füllen behält dein Mengenlimit und die Reserve. Die Bereinigung endet auch, wenn der gewählte Ordner gelöscht wurde. Bessere Layouts bei großer Schrift und Rechts-nach-links-Sprachen. Uhr: klarere Ansicht und Kachel, Wiederaufnahme, mehr Kontrast im hellen Design.

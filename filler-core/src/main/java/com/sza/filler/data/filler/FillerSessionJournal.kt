@@ -2,11 +2,13 @@ package com.sza.filler.data.filler
 
 import android.content.Context
 import android.util.Log
+import com.sza.filler.domain.filler.FILLER_MIN_RESERVE_BYTES
 import com.sza.filler.domain.filler.FillerFile
 import com.sza.filler.domain.filler.FillerJournal
 import com.sza.filler.domain.filler.FillerPendingCleanup
 import com.sza.filler.domain.filler.FillerSession
 import com.sza.filler.domain.filler.FillerTarget
+import com.sza.filler.domain.filler.UnreadableJournalException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,8 +35,10 @@ import java.util.UUID
 // - resumeIndex, the file index a resumed run writes next (owner decision of 2026-11-16, S0049): the source has
 //   none, and a pending create was discarded before it is asked, so the count recorded so far is the next index;
 // - AtomicStoreFile (java.nio.file.Files.move with REPLACE_EXISTING) in place of android.util.AtomicFile: keeps the
-//   same .new/.bak recovery protocol while allowing overwrites on Windows Robolectric hosts as well as Android.
-// The file name and the JSON shape are the source's, unchanged.
+//   same .new/.bak recovery protocol while allowing overwrites on Windows Robolectric hosts as well as Android;
+// - optional reserveBytes and limitBytes JSON fields on each entry (FILLER-0225): omitted when null and decoded as
+//   null from earlier journals that lack them, so resuming an interrupted run honors its original reserve and cap.
+// The file name and the rest of the JSON shape are the source's, unchanged.
 
 data class FillerJournalEntry(
     val session: FillerSession,
@@ -59,8 +63,6 @@ class FillerSessionJournal(
             mutex.withLock {
                 pending.value = try {
                     load().isNotEmpty()
-                } catch (e: JSONException) {
-                    unreadable(e)
                 } catch (e: IOException) {
                     unreadable(e)
                 }
@@ -70,9 +72,15 @@ class FillerSessionJournal(
 
     override suspend fun pendingSessions(): List<FillerSession> = read { entries -> entries.map { it.session } }
 
-    override suspend fun begin(target: FillerTarget): FillerSession = change { entries ->
+    override suspend fun begin(target: FillerTarget): FillerSession = begin(target, null, null)
+
+    override suspend fun begin(
+        target: FillerTarget,
+        reserveBytes: Long?,
+        limitBytes: Long?,
+    ): FillerSession = change { entries ->
         check(entries.isEmpty())
-        val session = FillerSession(UUID.randomUUID().toString(), target)
+        val session = FillerSession(UUID.randomUUID().toString(), target, reserveBytes, limitBytes)
         entries.add(FillerJournalEntry(session))
         session
     }
@@ -108,6 +116,10 @@ class FillerSessionJournal(
         entries.single { it.session == session }
     }
 
+    suspend fun entryOrNull(session: FillerSession): FillerJournalEntry? = read { entries ->
+        entries.singleOrNull { it.session == session }
+    }
+
     suspend fun setDirectory(session: FillerSession, directory: String?) = change { entries ->
         entries.update(session) { it.copy(directory = directory) }
     }
@@ -140,14 +152,32 @@ class FillerSessionJournal(
         } catch (_: FileNotFoundException) {
             return emptyList()
         }
-        val json = JSONArray(bytes.toString(Charsets.UTF_8))
-        return List(json.length()) { index -> decode(json.getJSONObject(index)) }
+        return try {
+            val json = JSONArray(bytes.toString(Charsets.UTF_8))
+            List(json.length()) { index -> decode(json.getJSONObject(index)) }
+        } catch (e: JSONException) {
+            // An empty list here would let begin() overwrite the only record of files to clean up.
+            pending.value = true
+            throw UnreadableJournalException(e)
+        }
     }
 
     private fun decode(json: JSONObject): FillerJournalEntry {
+        val reserveBytes = if (json.isNull("reserveBytes")) {
+            null
+        } else {
+            json.getLong("reserveBytes").takeIf { it >= FILLER_MIN_RESERVE_BYTES }
+        }
+        val limitBytes = if (json.isNull("limitBytes")) {
+            null
+        } else {
+            json.getLong("limitBytes").takeIf { it > 0L }
+        }
         val session = FillerSession(
             id = json.getString("id"),
             target = FillerTarget(json.getString("location"), json.getString("volume")),
+            reserveBytes = reserveBytes,
+            limitBytes = limitBytes,
         )
         val files = json.getJSONArray("files")
         return FillerJournalEntry(
@@ -161,15 +191,16 @@ class FillerSessionJournal(
     private fun save(entries: List<FillerJournalEntry>) {
         val array = JSONArray()
         entries.forEach { entry ->
-            array.put(
-                JSONObject()
-                    .put("id", entry.session.id)
-                    .put("location", entry.session.target.location)
-                    .put("volume", entry.session.target.volumeId)
-                    .put("directory", entry.directory ?: JSONObject.NULL)
-                    .put("pending", entry.pendingIndex ?: JSONObject.NULL)
-                    .put("files", JSONArray(entry.files)),
-            )
+            val obj = JSONObject()
+                .put("id", entry.session.id)
+                .put("location", entry.session.target.location)
+                .put("volume", entry.session.target.volumeId)
+                .put("directory", entry.directory ?: JSONObject.NULL)
+                .put("pending", entry.pendingIndex ?: JSONObject.NULL)
+                .put("files", JSONArray(entry.files))
+            entry.session.reserveBytes?.let { obj.put("reserveBytes", it) }
+            entry.session.limitBytes?.let { obj.put("limitBytes", it) }
+            array.put(obj)
         }
         file.writeBytes(array.toString().toByteArray(Charsets.UTF_8))
     }

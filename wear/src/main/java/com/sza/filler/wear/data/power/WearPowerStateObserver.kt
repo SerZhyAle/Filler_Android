@@ -11,8 +11,8 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.content.ContextCompat
-import com.sza.filler.wear.ui.common.PowerPolicyLevel
-import com.sza.filler.wear.ui.common.WearPowerPolicy
+import com.sza.ui.wear.backdrop.PowerPolicyLevel
+import com.sza.ui.wear.backdrop.WearPowerPolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

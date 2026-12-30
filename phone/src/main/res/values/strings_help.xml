@@ -4,6 +4,7 @@
     <string name="help_back">Back</string>
     <string name="help_keyboard_shortcuts">All shortcuts</string>
     <string name="help_open_on_site">Open in browser on website</string>
+    <string name="help_webview_unavailable">Couldn\'t access the reading view. Try again.</string>
     <string name="help_external_link_title">Open in the browser?</string>
     <string name="help_external_link_message">This link leads outside the app and opens in your browser.</string>
     <string name="help_action_open">Open</string>
@@ -26,7 +27,7 @@
     <string name="kbm_help_gamepad_right_stick">Scroll screen</string>
     <string name="kbm_help_gamepad_shoulders">Scroll one page up / down</string>
     <string name="kbm_help_mouse_wheel">Scroll screen or list</string>
-    <string name="kbm_help_mouse_back">Return to previous screen</string>
+    <string name="kbm_help_mouse_back">Return to previous screen (side Back button)</string>
     <string name="kbm_help_mouse_context">Open context action on focused control</string>
 
     <string name="kbm_help_main_reserve">Adjust space kept free on reserve slider</string>

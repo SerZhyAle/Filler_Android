@@ -14,7 +14,7 @@ import com.sza.filler.domain.model.StorageVolumeInfo
 // Ported from FastMediaSorter release 48 (data/repository/StorageVolumeSource.kt). Deliberate differences:
 // - no Hilt: the surface constructs one PlatformStorageVolumeSource with the application context;
 // - android.util.Log instead of Timber, which this app does not carry;
-// - the API 23 branches are gone: minSdk is 26 here, so StorageManager.getStorageVolumes() always exists;
+// - the API 23 branches are gone: minSdk is 24 here, so StorageManager.getStorageVolumes() always exists;
 // - the source's mention of its StorageVolumeRepositoryImpl and UriPathResolver consumers is dropped,
 //   neither exists in this app;
 // - primary storage resolves R.string.filler_volume_internal via LocaleHelper.localizedContext so it follows

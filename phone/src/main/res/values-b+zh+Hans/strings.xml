@@ -2,4 +2,5 @@
 <resources>
     <string name="splash_slogan">敌人找不到..</string>
     <string name="background_operation_bar_description">后台操作进行中</string>
+    <string name="toolbar_more_options">更多选项</string>
 </resources>

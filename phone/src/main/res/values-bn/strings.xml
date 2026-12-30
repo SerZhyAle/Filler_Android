@@ -2,4 +2,5 @@
 <resources>
     <string name="splash_slogan">শত্রু খুঁজে পাবে না..</string>
     <string name="background_operation_bar_description">পটভূমিতে কার্যক্রম চলছে</string>
+    <string name="toolbar_more_options">আরও বিকল্প</string>
 </resources>

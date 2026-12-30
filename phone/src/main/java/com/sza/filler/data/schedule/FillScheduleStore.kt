@@ -80,6 +80,28 @@ class FillScheduleStore(
         data.copy(schedules = schedules)
     }
 
+    /**
+     * Atomically applies [transform] to every stored schedule and writes to disk only when at least one
+     * schedule changed. Returns true when any schedule was updated.
+     */
+    suspend fun updateSchedules(transform: (FillSchedule) -> FillSchedule): Boolean = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val loaded = loadOrEmpty()
+            var changed = false
+            val updated = loaded.schedules.map { existing ->
+                val next = transform(existing)
+                if (next != existing) changed = true
+                next
+            }
+            if (changed) {
+                val nextData = loaded.copy(schedules = updated)
+                save(nextData)
+                current.value = nextData
+            }
+            changed
+        }
+    }
+
     /** Removes the schedule; its history stays, so what it did remains readable. */
     suspend fun delete(id: String) = change { data -> data.copy(schedules = data.schedules.filterNot { it.id == id }) }
 
@@ -214,6 +236,8 @@ class FillScheduleStore(
             enabled = json.getBoolean("enabled"),
             silentMode = json.optBoolean("silentMode", false),
             reserveBytes = reserveBytes,
+            onlyWhileCharging = json.optBoolean("onlyWhileCharging", false),
+            skipOnLowBattery = json.optBoolean("skipOnLowBattery", false),
             lastRunAt = json.optNullableLong("lastRunAt"),
             lastSuccessAt = json.optNullableLong("lastSuccessAt"),
             lastRunStatus = json.optNullableString("lastRunStatus"),
@@ -256,6 +280,8 @@ class FillScheduleStore(
                     .put("enabled", schedule.enabled)
                     .put("silentMode", schedule.silentMode)
                     .put("reserveBytes", schedule.reserveBytes)
+                    .put("onlyWhileCharging", schedule.onlyWhileCharging)
+                    .put("skipOnLowBattery", schedule.skipOnLowBattery)
                     .put("lastRunAt", schedule.lastRunAt ?: JSONObject.NULL)
                     .put("lastSuccessAt", schedule.lastSuccessAt ?: JSONObject.NULL)
                     .put("lastRunStatus", schedule.lastRunStatus ?: JSONObject.NULL)

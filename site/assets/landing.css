@@ -22,3 +22,11 @@ details.sec a{overflow-wrap:anywhere}
 /* The kit's overflow policy hides the header commands under 481 px. PAGE-CONTENT asks the documentation link and the
    link to #get to stay in the header at 360 px, so this layer keeps them; the header wraps to a second row instead. */
 @media(max-width:480px){.site-header .btn{display:inline-flex}}
+/* Phone width (FILLER-0211): a tighter header and hero, and a Google Play button under the h1 so that acquisition is on
+   the first screen; on wider screens the header and the #get block carry it. */
+.hero-get{display:none}
+@media(max-width:480px){
+  .site-header{padding-block:.35rem;row-gap:.35rem}
+  .hero{padding-block-start:.5rem}
+  .hero-get{display:flex;margin:0 0 .8rem}
+}

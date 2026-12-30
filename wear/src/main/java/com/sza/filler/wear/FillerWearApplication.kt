@@ -14,10 +14,11 @@ import com.sza.filler.wear.data.wear.WearLogReportClient
 import com.sza.filler.wear.domain.repository.PhoneCompanionRepository
 import com.sza.filler.wear.domain.repository.WearOpenUrlOnPhoneRepository
 import com.sza.filler.wear.ui.WatchFillerController
-import com.sza.filler.wear.ui.common.WearListPositionStore
+import com.sza.ui.wear.WearListPositionStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Holds the process-wide journal, storage adapter, engine, flow controller, preferences repository,
@@ -64,8 +65,9 @@ class FillerWearApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        WearLog.initialize(this)
         WearLog.installCrashHandler(this)
+        WatchPreferencesRepository.preload(this)
+        ioScope.launch { WearLog.initialize(this@FillerWearApplication) }
         registerActivityLifecycleCallbacks(powerStateObserver)
     }
 }

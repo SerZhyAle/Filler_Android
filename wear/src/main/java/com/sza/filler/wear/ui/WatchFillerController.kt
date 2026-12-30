@@ -8,11 +8,14 @@ import com.sza.filler.domain.filler.FillerPlace
 import com.sza.filler.domain.filler.FillerProgressEstimator
 import com.sza.filler.domain.filler.FillerResult
 import com.sza.filler.domain.filler.FillerSession
+import com.sza.filler.wear.complication.FillerComplicationService
 import com.sza.filler.wear.data.WatchFillerStorage
 import com.sza.filler.wear.run.FillerRunService
 import com.sza.filler.wear.tile.FillerTileService
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,12 +48,15 @@ class WatchFillerController(
     private val engine: FillerEngine,
     private val storage: WatchFillerStorage,
     private val scope: CoroutineScope,
+    private val surfaceUpdateDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val onRequestWatchSurfacesUpdate: (Context) -> Unit = ::defaultRequestWatchSurfacesUpdate,
 ) {
     private class PreparedRun(
         val place: FillerPlace,
         val reserveBytes: Long,
         val plannedBytes: Long,
         val resumeSession: FillerSession? = null,
+        val initialWrittenBytes: Long = 0L,
     )
 
     private class SpeedWindow(private val windowMillis: Long = SPEED_WINDOW_MILLIS) {
@@ -86,7 +92,11 @@ class WatchFillerController(
     private var preparedRun: PreparedRun? = null
     private var run: Job? = null
     private var pendingSession: FillerSession? = null
+    private var pendingWrittenBytes = 0L
     private var selectionVersion = 0
+    private var lastSurfaceProgressPercent = -1
+    private var lastSurfaceUpdateMillis = 0L
+    private var surfaceUpdateJob: Job? = null
 
     /** Measures the place again and reads the journal; called whenever the screen becomes visible. */
     fun refresh() {
@@ -140,38 +150,54 @@ class WatchFillerController(
 
     /**
      * Continues an interrupted fill session through [FillerEngine.resume] inside [FillerRunService]
-     * (FILLER-0049 parity on watch, FILLER-0088). Keeps existing session files, writes up to the current
-     * reserve, and cleans up every session file on finish or stop.
+     * (FILLER-0049 parity on watch, FILLER-0088; persisted reserve and prior-byte accounting in FILLER-0225).
+     * Keeps existing session files, writes up to the session's persisted reserve (or the current screen reserve for
+     * legacy sessions) and optional limit, counts already-written bytes in progress, and cleans up on finish or stop.
      */
     fun resume(): Boolean {
         val current = state.value
         val session = pendingSession
         if (!current.canResume || session == null || preparedRun != null || run?.isActive == true) return false
         val place = current.place ?: FillerPlace(session.target, session.target.volumeId, session.target.volumeId)
-        val planned = ((current.availableBytes ?: 0L) - current.reserveBytes).coerceAtLeast(0L)
-        return launchPreparedRun(PreparedRun(place, current.reserveBytes, planned, resumeSession = session))
+        val reserve = session.reserveBytes ?: current.reserveBytes
+        val priorWritten = pendingWrittenBytes.coerceAtLeast(0L)
+        val free = ((current.availableBytes ?: 0L) - reserve).coerceAtLeast(0L)
+        val remainingCap = session.limitBytes?.let { (it - priorWritten).coerceAtLeast(0L) }
+        val additional = remainingCap?.let { minOf(it, free) } ?: free
+        val planned = priorWritten + additional
+        return launchPreparedRun(
+            PreparedRun(
+                place = place,
+                reserveBytes = reserve,
+                plannedBytes = planned,
+                resumeSession = session,
+                initialWrittenBytes = priorWritten,
+            ),
+        )
     }
 
     private fun launchPreparedRun(prepared: PreparedRun): Boolean {
         preparedRun = prepared
         val startMillis = nowMillis()
         estimator.reset()
-        estimator.record(0, startMillis)
+        estimator.record(prepared.initialWrittenBytes, startMillis)
         speedWindow.reset()
-        speedWindow.record(0, startMillis)
+        speedWindow.record(prepared.initialWrittenBytes, startMillis)
         mutableState.update {
             it.copy(
                 running = true,
                 plannedBytes = prepared.plannedBytes,
-                writtenBytes = 0,
+                writtenBytes = prepared.initialWrittenBytes,
                 bytesPerSecond = null,
                 remainingMillis = null,
                 outcome = null,
             )
         }
+        lastSurfaceProgressPercent = mutableState.value.percentDone
+        lastSurfaceUpdateMillis = startMillis
         return try {
             ContextCompat.startForegroundService(context, FillerRunService.startIntent(context))
-            FillerTileService.requestUpdate(context)
+            requestWatchSurfacesUpdate()
             true
         } catch (_: IllegalStateException) {
             // ForegroundServiceStartNotAllowedException is an IllegalStateException; nothing was written yet.
@@ -205,18 +231,19 @@ class WatchFillerController(
                         it.copy(
                             writtenBytes = written,
                             bytesPerSecond = speedWindow.bytesPerSecond(),
-                            remainingMillis = if (prepared.plannedBytes > 0) {
+                            remainingMillis = if (prepared.plannedBytes > prepared.initialWrittenBytes) {
                                 estimator.remainingMillis(prepared.plannedBytes)
                             } else {
                                 null
                             },
                         )
                     }
+                    maybeRequestRunningSurfaceUpdate(mutableState.value.percentDone, now)
                 }
                 val result = if (prepared.resumeSession != null) {
                     engine.resume(prepared.resumeSession, prepared.reserveBytes, onProgress)
                 } else {
-                    engine.run(prepared.place.target, prepared.reserveBytes, onProgress)
+                    engine.run(prepared.place.target, prepared.reserveBytes, onProgress = onProgress)
                 }
                 outcome = outcomeOf(result)
             } finally {
@@ -239,6 +266,7 @@ class WatchFillerController(
                     reserveBytes = FILLER_RESERVE_BYTES,
                 )
             }
+            requestWatchSurfacesUpdate()
             return
         }
         run?.cancel()
@@ -256,7 +284,7 @@ class WatchFillerController(
                 )
             }
             select()
-            FillerTileService.requestUpdate(context)
+            requestWatchSurfacesUpdate()
         }
     }
 
@@ -275,7 +303,7 @@ class WatchFillerController(
             )
         }
         select()
-        FillerTileService.requestUpdate(context)
+        requestWatchSurfacesUpdate()
     }
 
     /** Monotonic, so a wall-clock change during a long run cannot turn the estimate negative. */
@@ -293,8 +321,10 @@ class WatchFillerController(
                         availableBytes = null,
                         totalBytes = null,
                         outcome = it.outcome ?: WatchFillerOutcome.NO_PLACE,
+                        measured = true,
                     )
                 }
+                requestWatchSurfacesUpdate()
             }
             return
         }
@@ -309,15 +339,25 @@ class WatchFillerController(
                 availableBytes = available,
                 totalBytes = total,
                 outcome = it.outcome ?: selectionProblem(accessible, available, it.reserveBytes),
+                measured = true,
             )
         }
+        requestWatchSurfacesUpdate()
     }
 
     private suspend fun refreshPending() {
         val session = engine.pendingSessions().firstOrNull()
         pendingSession = session
         val accessible = session != null && storage.validate(session.target)
-        mutableState.update { it.copy(pending = session != null, pendingAccessible = accessible) }
+        val written = if (accessible) engine.writtenBytes(session).coerceAtLeast(0L) else 0L
+        pendingWrittenBytes = written
+        mutableState.update {
+            it.copy(
+                pending = session != null,
+                pendingAccessible = accessible,
+                pendingWrittenBytes = written,
+            )
+        }
     }
 
     private fun selectionProblem(accessible: Boolean, available: Long?, reserveBytes: Long): WatchFillerOutcome? =
@@ -350,9 +390,35 @@ class WatchFillerController(
             if (result.cleanupComplete) WatchFillerOutcome.FAILED else WatchFillerOutcome.CLEANUP_INCOMPLETE
     }
 
+    private fun maybeRequestRunningSurfaceUpdate(percentDone: Int, nowMillis: Long) {
+        val firstNonZeroProgress = lastSurfaceProgressPercent == 0 && percentDone > 0
+        val percentStepReached = lastSurfaceProgressPercent < 0 ||
+            percentDone - lastSurfaceProgressPercent >= SURFACE_PROGRESS_STEP_PERCENT
+        val intervalReached = nowMillis - lastSurfaceUpdateMillis >= SURFACE_UPDATE_MIN_INTERVAL_MILLIS
+        if (firstNonZeroProgress || (percentStepReached && intervalReached)) {
+            lastSurfaceProgressPercent = percentDone
+            lastSurfaceUpdateMillis = nowMillis
+            requestWatchSurfacesUpdate()
+        }
+    }
+
+    private fun requestWatchSurfacesUpdate() {
+        surfaceUpdateJob?.cancel()
+        surfaceUpdateJob = scope.launch(surfaceUpdateDispatcher) {
+            onRequestWatchSurfacesUpdate(context)
+        }
+    }
+
     private companion object {
         const val SPEED_WINDOW_MILLIS = 15_000L
         const val MIN_SPEED_SPAN_MILLIS = 1_000L
         const val MILLIS_PER_SECOND = 1_000L
+        const val SURFACE_PROGRESS_STEP_PERCENT = 10
+        const val SURFACE_UPDATE_MIN_INTERVAL_MILLIS = 15_000L
+
+        fun defaultRequestWatchSurfacesUpdate(context: Context) {
+            FillerTileService.requestUpdate(context)
+            FillerComplicationService.requestUpdate(context)
+        }
     }
 }

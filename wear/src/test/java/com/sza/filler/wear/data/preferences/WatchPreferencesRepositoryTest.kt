@@ -2,7 +2,7 @@ package com.sza.filler.wear.data.preferences
 
 import android.content.Context
 import com.sza.filler.wear.domain.model.WearBackgroundMode
-import com.sza.filler.wear.domain.model.WearColorScheme
+import com.sza.ui.wear.WearColorScheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -58,5 +58,16 @@ class WatchPreferencesRepositoryTest {
         reader.setAppLanguageTag(null)
         assertNull(reader.appLanguageTag.value)
         assertNull(WatchPreferencesRepository.readStoredLanguageTag(context))
+    }
+
+    @Test
+    fun `preload warms shared preferences without altering fresh defaults`() {
+        WatchPreferencesRepository.preload(context)
+        val repo = WatchPreferencesRepository(context)
+
+        assertEquals(WearColorScheme.DARK, repo.colorScheme.value)
+        assertEquals(WearBackgroundMode.NONE, repo.backgroundMode.value)
+        assertFalse(repo.keepScreenAwake.value)
+        assertNull(repo.appLanguageTag.value)
     }
 }

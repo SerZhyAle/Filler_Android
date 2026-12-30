@@ -1,7 +1,6 @@
 package com.sza.filler.ui.schedule
 
 import android.content.Context
-import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import androidx.activity.ComponentActivity
@@ -10,8 +9,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sza.filler.R
+import com.sza.filler.core.util.AppDateTimeFormatter
 import com.sza.filler.data.schedule.FillHistoryEntry
-import com.sza.filler.data.schedule.FillScheduleSlots
 import com.sza.filler.databinding.DialogScheduledRunHistoryBinding
 import com.sza.filler.domain.filler.ScheduledFillOutcome
 import com.sza.filler.ui.help.DialogHelpEntryManager
@@ -50,14 +49,14 @@ class ScheduledRunHistoryDialogManager(
     }
 
     /**
-     * S4479: explains the newest skipped or failed run on a tap/long-press of a card's status badge,
+     * S4479: explains the newest skipped, stopped, or failed run on a tap/long-press of a card's status badge,
      * with a neutral button jumping straight to the schedule's full history dialog.
      */
-    fun showLastRun(scheduleId: String, scheduleLabel: String, skipped: Boolean) {
+    fun showLastRun(scheduleId: String, scheduleLabel: String, fallbackOutcome: ScheduledFillOutcome) {
         host.lifecycleScope.launch {
             val newest = viewModel.historyFor(scheduleId)
                 .firstOrNull { it.outcome != ScheduledFillOutcome.OK }
-            val outcome = newest?.outcome ?: if (skipped) ScheduledFillOutcome.SKIPPED else ScheduledFillOutcome.ERROR
+            val outcome = newest?.outcome ?: fallbackOutcome
             val sentence = newest?.let { toRow(it).headline }
                 ?: host.getString(ScheduledRunReasonText.of(null, outcome))
             val message = buildString {
@@ -67,7 +66,7 @@ class ScheduledRunHistoryDialogManager(
                 }
             }
             // help-surface: ScheduleLastRunDialog
-            MaterialAlertDialogBuilder(host)
+            MaterialAlertDialogBuilder(host, R.style.ThemeOverlay_Filler_MaterialAlertDialog_NeutralSecondary)
                 .setTitle(R.string.scheduled_op_last_run_title)
                 .setMessage(message)
                 .setPositiveButton(R.string.close, null)
@@ -100,34 +99,25 @@ class ScheduledRunHistoryDialogManager(
                 whenText,
                 reason,
             )
+            ScheduledFillOutcome.STOPPED -> host.getString(
+                R.string.scheduled_op_history_line_stopped,
+                whenText,
+                reason,
+            )
             ScheduledFillOutcome.ERROR -> host.getString(
                 R.string.scheduled_op_history_line_error,
                 whenText,
                 reason,
             )
         }
-        val lateNote = if (entry.dueAt > 0 && entry.startedAt - entry.dueAt > FillScheduleSlots.LATE_AFTER_MILLIS) {
-            val lateMinutes = ((entry.startedAt - entry.dueAt) / MILLIS_PER_MINUTE).toInt()
-            host.getString(R.string.schedule_history_late, lateMinutes)
-        } else {
-            null
-        }
-        val details = listOfNotNull(lateNote, entry.detailMessage, entry.note)
-            .filter { it.isNotBlank() }
-            .joinToString("\n\n")
-            .ifEmpty { null }
+        val details = ScheduledRunDetailsFormatter.format(host, entry)
         return ScheduledRunHistoryRow(entry.startedAt, headline, details)
     }
 
     private companion object {
         const val HISTORY_HELP_SURFACE_ID = "ScheduleRunHistoryDialog"
-        const val MILLIS_PER_MINUTE = 60_000L
 
-        fun formatDateTime(context: Context, at: Long): String = DateUtils.formatDateTime(
-            context,
-            at,
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or
-                DateUtils.FORMAT_ABBREV_WEEKDAY,
-        )
+        fun formatDateTime(context: Context, at: Long): String =
+            AppDateTimeFormatter.formatDateTimeWithWeekday(context, at)
     }
 }

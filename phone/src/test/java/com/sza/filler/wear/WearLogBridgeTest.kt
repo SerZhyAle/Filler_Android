@@ -1,18 +1,20 @@
 package com.sza.filler.wear
 
 import android.content.Context
+import com.sza.core.diagnostics.WearLogReportCodec
+import com.sza.core.diagnostics.WearLogReportParseResult
+import com.sza.core.diagnostics.WearLogReportPayload
+import com.sza.core.diagnostics.WearLogReportRefusalReasons
 import com.sza.filler.companion.WearDataLayerPaths
-import com.sza.filler.companion.WearLogReportCodec
-import com.sza.filler.companion.WearLogReportParseResult
-import com.sza.filler.companion.WearLogReportPayload
-import com.sza.filler.companion.WearLogReportRefusalReasons
 import com.sza.filler.companion.WearSettingsSyncCodec
 import com.sza.filler.companion.WearSettingsSyncPayload
 import com.sza.filler.companion.WearThemeMapper
+import com.sza.filler.core.logging.LogExportHelper
 import com.sza.filler.core.logging.LoggingHelper
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -22,6 +24,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipInputStream
 
 /**
  * Unit tests for shared companion codecs, theme sync mapping, and [WearLogReportReceiver]
@@ -148,5 +153,68 @@ class WearLogBridgeTest {
         assertEquals("req-muted", ack.requestId)
         assertEquals(false, ack.accepted)
         assertEquals(WearLogReportRefusalReasons.NOTIFICATIONS_DISABLED, ack.reason)
+    }
+
+    @Test
+    fun `WearLogReportCodec accepts old minimal payloads and rejects missing version or invalid UTF-8`() {
+        val minimalOld = """{"requestId":"old-1","formatVersion":1,"logText":"ok","legacyExtra":"ignored"}"""
+        val parsed = WearLogReportCodec.parse(minimalOld.toByteArray(Charsets.UTF_8)) as WearLogReportParseResult.Parsed
+        assertEquals("old-1", parsed.payload.requestId)
+        assertEquals("ok", parsed.payload.logText)
+        assertEquals("", parsed.payload.appVersionName)
+        assertEquals(0L, parsed.payload.appVersionCode)
+        assertEquals(0L, parsed.payload.capturedAtEpochMillis)
+
+        val missingVersion = """{"requestId":"old-2","logText":"ok"}"""
+        assertEquals(
+            WearLogReportParseResult.UnsupportedVersion(0),
+            WearLogReportCodec.parse(missingVersion.toByteArray(Charsets.UTF_8)),
+        )
+
+        val invalidUtf8 = byteArrayOf(0x7B, 0xFF.toByte(), 0x7D)
+        assertEquals(WearLogReportParseResult.Malformed, WearLogReportCodec.parse(invalidUtf8))
+    }
+
+    @Test
+    fun `WearLogReportReceiver to LogExportHelper redacts watch credentials in exported ZIP`() = runBlocking {
+        val secret = "WatchTokenSecret77"
+        val receiver = WearLogReportReceiver(
+            context = context,
+            canNotify = { true },
+            postNotification = { _, _ -> },
+            sendAck = { _, _ -> },
+        )
+        val payload = WearLogReportPayload(
+            requestId = "req-redact",
+            appVersionName = "2.61.1201.055",
+            appVersionCode = 261120105L,
+            deviceModel = "Galaxy Watch",
+            androidRelease = "14",
+            capturedAtEpochMillis = 1_700_000_323_456L,
+            logText = "sync token=$secret path=/data/user/0/com.sza.filler/files/watch.log",
+        )
+        receiver.handle("node-1", WearLogReportCodec.serialize(payload))
+
+        val files = LoggingHelper.getExportableLogFiles(context)
+        val out = ByteArrayOutputStream()
+        LogExportHelper.writeArchiveToStream(context, out, files)
+        val watchEntry = readZipEntries(out.toByteArray()).entries.single { (name, _) ->
+            name.startsWith(LoggingHelper.WATCH_LOG_PREFIX)
+        }.value
+        assertFalse(watchEntry.contains(secret))
+        assertTrue(watchEntry.contains("[REDACTED]"))
+        assertTrue(watchEntry.contains("<APP_DATA>"))
+    }
+
+    private fun readZipEntries(bytes: ByteArray): LinkedHashMap<String, String> {
+        val entries = LinkedHashMap<String, String>()
+        ZipInputStream(ByteArrayInputStream(bytes)).use { zis ->
+            while (true) {
+                val entry = zis.nextEntry ?: break
+                entries[entry.name] = zis.readBytes().toString(Charsets.UTF_8)
+                zis.closeEntry()
+            }
+        }
+        return entries
     }
 }

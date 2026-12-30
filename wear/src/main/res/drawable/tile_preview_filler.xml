@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ported from FastMediaSorter (wear/src/main/res/drawable/tile_preview_sections.xml, S2511; FILLER-0089). -->
+<!-- Ported from FastMediaSorter (wear/src/main/res/drawable/tile_preview_sections.xml, S2511; FILLER-0089).
+     Deliberate difference (FILLER-0253): the upstream list-like bars are replaced by a still of Filler's idle
+     tile - the storage arc, placeholders for the header, free space and state lines, and the Fill and Open
+     pills. A vector holds no localized text, so the lines and labels are bars. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="200dp"
     android:height="200dp"
@@ -8,16 +11,41 @@
     <path
         android:fillColor="@color/tile_preview_bg"
         android:pathData="M100,0 A100,100 0 1,1 99.9,0 Z" />
+    <!-- Storage arc: -150 to 150 degrees from 12 o'clock, as the live tile draws it. -->
+    <path
+        android:pathData="M55,177.9 A90,90 0 1,1 145,177.9"
+        android:strokeColor="@color/tile_preview_surface"
+        android:strokeLineCap="round"
+        android:strokeWidth="9" />
+    <path
+        android:pathData="M55,177.9 A90,90 0 0,1 123.3,13.1"
+        android:strokeColor="@color/tile_preview_accent"
+        android:strokeLineCap="round"
+        android:strokeWidth="9" />
+    <!-- Header line (the app name on the live tile). -->
     <path
         android:fillColor="@color/tile_preview_accent"
-        android:pathData="M58,56 h84 v18 h-84 Z" />
+        android:pathData="M82,44 h36 a5,5 0 0,1 0,10 h-36 a5,5 0 0,1 0,-10 Z" />
+    <!-- Free space headline. -->
+    <path
+        android:fillColor="@color/tile_preview_text"
+        android:pathData="M55,70 h90 a7,7 0 0,1 0,14 h-90 a7,7 0 0,1 0,-14 Z" />
+    <!-- State line. -->
+    <path
+        android:fillColor="@color/tile_preview_muted"
+        android:pathData="M70,95 h60 a4,4 0 0,1 0,8 h-60 a4,4 0 0,1 0,-8 Z" />
+    <!-- Fill pill and its label. -->
     <path
         android:fillColor="@color/tile_preview_accent"
-        android:pathData="M58,82 h84 v18 h-84 Z" />
+        android:pathData="M58,118 h24 a16,16 0 0,1 0,32 h-24 a16,16 0 0,1 0,-32 Z" />
     <path
-        android:fillColor="@color/tile_preview_accent"
-        android:pathData="M58,108 h84 v18 h-84 Z" />
+        android:fillColor="@color/tile_preview_on_accent"
+        android:pathData="M61,131 h18 a3,3 0 0,1 0,6 h-18 a3,3 0 0,1 0,-6 Z" />
+    <!-- Open pill and its label. -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M70,142 h60 a9,9 0 0,1 0,18 h-60 a9,9 0 0,1 0,-18 Z" />
+        android:fillColor="@color/tile_preview_surface"
+        android:pathData="M118,118 h24 a16,16 0 0,1 0,32 h-24 a16,16 0 0,1 0,-32 Z" />
+    <path
+        android:fillColor="@color/tile_preview_text"
+        android:pathData="M121,131 h18 a3,3 0 0,1 0,6 h-18 a3,3 0 0,1 0,-6 Z" />
 </vector>

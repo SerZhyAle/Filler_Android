@@ -282,6 +282,18 @@ class WatchFillerStorageTest {
         assertFalse(directory.exists())
     }
 
+    @Test
+    fun `writtenBytes sums recorded owned files and ignores foreign files`() = runWatchTest {
+        val session = journal.begin(target(), reserveBytes = 100L shl 20, limitBytes = null)
+        val first = newFile(session, 0)
+        val second = newFile(session, 1)
+        storage.append(first, 64)
+        storage.append(second, 128)
+        File(sessionDirectory(session), "notes.txt").writeText("ignored")
+
+        assertEquals(192L, storage.writtenBytes(session))
+    }
+
     private suspend fun target(): FillerTarget = requireNotNull(storage.place(LOCATION)).target
 
     private suspend fun sessionDirectory(session: FillerSession): File =

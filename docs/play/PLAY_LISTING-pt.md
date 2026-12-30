@@ -33,6 +33,10 @@ Salve um agendamento e o Filler preenche uma pasta na hora de início e no inter
 Qualquer dispositivo, e o relógio
 O Filler funciona com toque, teclado, mouse e D-pad, na orientação retrato e paisagem, em telefones, tablets e outros dispositivos Android e em relógios Wear OS.
 
+Nos relógios Wear OS, o bloco do Filler mostra o espaço livre, a reserva definida e o status atual de execução ou limpeza, e abre o Filler com um toque.
+
+Uma complicação de mostrador do Wear OS mostra o espaço livre do relógio (texto curto ou arco) e abre o Filler com um toque.
+
 Privacidade
 O Filler não tem acesso à internet: sem conta, sem análise de uso, sem publicidade, sem rastreamento. Nada sai do seu dispositivo.
 
@@ -40,4 +44,4 @@ A interface do app para Android está disponível em 13 idiomas.
 
 ## What's new
 
-Os agendamentos agora têm horário de início, intervalo de repetição e reserva própria; um widget redimensionável os mostra com "Executar tudo" e "Pausar tudo". Novas Configurações: idioma, tema de cores, "Manter tela ativa", registros de diagnóstico e Sobre. A ajuda abre offline com um resumo dos atalhos de teclado. O app do relógio foi refeito com temas de cores, configurações e bloco do Filler, abre o Filler no celular e mostra seu ícone ao iniciar.
+Funciona a partir do Android 7.0. Tela principal, opções de preenchimento, agendamentos e widget mais claros. Um preenchimento interrompido aparece no topo com o tamanho; limpar o histórico pede confirmação. Ao retomar, o limite de quantidade e a reserva são mantidos. A limpeza termina mesmo que a pasta escolhida tenha sido excluída. Layouts melhores com fonte grande e idiomas da direita para a esquerda. Relógio: tela e bloco mais claros, retomada e mais contraste.

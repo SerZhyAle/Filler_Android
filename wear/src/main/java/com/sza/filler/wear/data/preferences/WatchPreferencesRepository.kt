@@ -3,7 +3,7 @@ package com.sza.filler.wear.data.preferences
 import android.content.Context
 import android.content.SharedPreferences
 import com.sza.filler.wear.domain.model.WearBackgroundMode
-import com.sza.filler.wear.domain.model.WearColorScheme
+import com.sza.ui.wear.WearColorScheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -96,6 +96,14 @@ class WatchPreferencesRepository(context: Context) {
         private const val KEY_APP_LANGUAGE = "wear_app_language"
         private const val KEY_SYNC_WITH_PHONE = "wear_sync_with_phone"
         private const val KEY_LAST_SYNC_EPOCH = "wear_last_sync_epoch"
+
+        /**
+         * Triggers Android's asynchronous SharedPreferences XML load early during Application.onCreate
+         * without blocking the main thread on any key read (FILLER-0247).
+         */
+        fun preload(context: Context) {
+            context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        }
 
         /** Lightweight synchronous read used by MainActivity.attachBaseContext on API 28-32. */
         fun readStoredLanguageTag(context: Context): String? =

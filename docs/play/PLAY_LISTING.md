@@ -40,6 +40,10 @@ Save a schedule and Filler fills a folder at the set start time and interval wit
 Any device, and the watch
 Filler works with touch, keyboard, mouse and D-pad, in portrait and landscape, on phones, tablets and other Android devices, and on Wear OS watches.
 
+On Wear OS watches, the Filler tile shows free storage, the reserve target, and current run or cleanup status, and opens Filler in one tap.
+
+A Wear OS watch face complication shows free watch storage (short text or ranged arc) and opens Filler on tap.
+
 Privacy
 Filler has no internet access: no account, no analytics, no advertising, no tracking. Nothing leaves your device.
 
@@ -47,7 +51,7 @@ The Android app's interface is in 13 languages.
 
 ## What's new
 
-Schedules now have a start time, a repeat interval and their own reserve, and a resizable home-screen widget lists them with Run All and Pause All. A new Settings screen holds the language, color theme, Keep screen awake, diagnostic logs and About. Help opens as offline pages with a keyboard shortcut overview. The watch app is rebuilt with color themes, settings and a Filler tile, opens Filler on the phone, and shows its icon while it starts.
+Runs on Android 7.0 and newer. Clearer main screen, fill options, schedules and widget. An interrupted fill is shown at the top with its size; clearing the run history asks first. A resumed fill keeps your amount limit and reserve. Cleanup finishes even when the chosen folder was deleted. Better layouts with large fonts and right-to-left languages. Watch: clearer screen and tile, recovery of an interrupted fill, stronger contrast in light themes.
 
 ## Console fields (2026-11-13)
 
@@ -84,3 +88,14 @@ edited using AI" for the icon and the feature graphic (the owner's answer of 202
 "Upload at least 2 phone/tablet or wear screenshots": the listing stays "Draft" until the screenshot sets above are
 uploaded, and the Dashboard task "Set up your store listing" stays open. Website still empty: the landing answered
 404 on 2026-11-17.
+
+Updated 2026-12-10 (`FILLER-0104`): after the 2026-12-09 `ZLFS` rejection of `261203219` (Play listing description did
+not mention the Wear OS tile feature), added the Wear OS tile paragraph to `Full description` in all 13 `PLAY_LISTING*.md`
+files. Re-entered in Console and sent for review 2026-12-11 (`FILLER-0104`): the 13 full descriptions of release
+`2.61.2032.158` plus the tile paragraph. The "Use app folder" sentence of these files is not in the console: it enters
+with the release that ships the button.
+
+Updated 2026-12-16 (`FILLER-0133`): added the Wear OS watch face complication paragraph (`FillerComplicationService`,
+`FILLER-0117`) to `Full description` in all 13 `PLAY_LISTING*.md` files. At the next Google Play submission, update the
+live listings and verify the description by reading it back through the Play API (`edits.listings`), not only from the
+repository files.

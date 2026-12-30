@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compact narrow/2x1 widget layout (FILLER-0234, FILLER-0275): drops brand icon and tightens controls so localized status text stays readable; shows last-status row only when height allows. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_scheduled_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:background="@drawable/widget_background"
+    android:paddingStart="@dimen/widget_padding_horizontal_compact"
+    android:paddingEnd="@dimen/widget_padding_end_compact">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/widget_header_height"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:id="@+id/widget_scheduled_header_info"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/widget_header_height"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:id="@+id/widget_scheduled_brand"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textSize="@dimen/widget_brand_text_size"
+                android:textColor="@color/widget_secondary_text"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false" />
+
+            <TextView
+                android:id="@+id/widget_scheduled_active_count"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/widget_compact_count_text_size"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                tools:text="2 active" />
+
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/widget_scheduled_run_all"
+            android:layout_width="@dimen/widget_compact_action_width"
+            android:layout_height="@dimen/widget_header_height"
+            android:background="?android:attr/selectableItemBackground"
+            android:scaleType="center"
+            android:src="@drawable/widget_ic_run_all"
+            android:contentDescription="@string/widget_scheduled_run_all"
+            android:focusable="true"
+            android:clickable="true" />
+
+        <ImageButton
+            android:id="@+id/widget_scheduled_toggle_pause"
+            android:layout_width="@dimen/widget_compact_action_width"
+            android:layout_height="@dimen/widget_header_height"
+            android:background="?android:attr/selectableItemBackground"
+            android:scaleType="center"
+            android:src="@drawable/widget_ic_pause"
+            android:contentDescription="@string/widget_scheduled_pause_all"
+            android:focusable="true"
+            android:clickable="true" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_scheduled_last_status_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_tiny"
+        android:paddingEnd="@dimen/margin_small"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/widget_scheduled_last_status_icon"
+            android:layout_width="@dimen/widget_status_icon_size"
+            android:layout_height="@dimen/widget_status_icon_size"
+            android:layout_marginEnd="@dimen/widget_status_icon_gap"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            tools:src="@drawable/widget_ic_status_ok"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/widget_scheduled_last_status"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="@dimen/widget_status_text_size"
+            android:textColor="@color/widget_secondary_text"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            tools:text="Last: OK 14:05" />
+
+    </LinearLayout>
+
+</LinearLayout>

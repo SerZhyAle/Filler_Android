@@ -1,27 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The spacing steps of the ported Filler screen, the values of the source's spacing tokens (S0005). -->
+    <dimen name="filler_gauge_height">10dp</dimen>
     <dimen name="filler_spacing_4">4dp</dimen>
     <dimen name="filler_spacing_8">8dp</dimen>
     <dimen name="filler_spacing_12">12dp</dimen>
     <dimen name="filler_spacing_16">16dp</dimen>
+    <dimen name="filler_slider_tooltip_clearance">36dp</dimen>
     <dimen name="filler_content_padding_horizontal_land">48dp</dimen>
 
     <!-- Ported from FastMediaSorter (values/dimens.xml, S4352 / S0538 / S0684 / S4835; FILLER-0083, FILLER-0085):
          canonical button corner radius (12 dp), 48 dp touch target floor, zero elevation token, orientation-independent
-         dialog horizontal background inset (10 dp), unified DialogConfirm (120 dp x 56 dp) / DialogCancel (48 dp) pair,
+         dialog horizontal background inset (10 dp), unified DialogConfirm (120 dp x 56 dp) / DialogCancel (56 dp) pair,
          and DialogWindowSizer bounds. -->
     <dimen name="token_radius_12">12dp</dimen>
     <dimen name="token_touch_target_min">48dp</dimen>
     <dimen name="dimension_zero">0dp</dimen>
     <dimen name="dialog_background_inset_horizontal">10dp</dimen>
     <dimen name="dialog_action_button_min_height">56dp</dimen>
-    <dimen name="dialog_cancel_button_min_height">48dp</dimen>
     <dimen name="dialog_confirm_button_min_width">120dp</dimen>
     <dimen name="dialog_min_width">280dp</dimen>
     <dimen name="dialog_max_width">480dp</dimen>
-    <dimen name="dialog_wide_max_width">560dp</dimen>
+    <dimen name="dialog_wide_max_width">640dp</dimen>
     <dimen name="dialog_action_button_gap">16dp</dimen>
+    <dimen name="dialog_button_bar_gap">8dp</dimen>
     <dimen name="token_spacing_8">8dp</dimen>
     <dimen name="token_spacing_16">16dp</dimen>
     <dimen name="margin_normal">8dp</dimen>
@@ -45,7 +47,10 @@
     <dimen name="margin_tiny">2dp</dimen>
     <dimen name="margin_medium">12dp</dimen>
     <dimen name="dialog_scroll_max_height">500dp</dimen>
+    <dimen name="scroll_fade_length">16dp</dimen>
     <dimen name="settings_switch_margin_end">10dp</dimen>
+    <!-- Width of the MaterialSwitch track: the leading column shared by switches and row icons. -->
+    <dimen name="settings_leading_slot_width">52dp</dimen>
     <dimen name="settings_help_icon_size">24dp</dimen>
     <dimen name="settings_help_icon_margin">4dp</dimen>
     <dimen name="toggler_title_text_size">14sp</dimen>
@@ -53,6 +58,36 @@
     <dimen name="settings_row_value_text_size">16sp</dimen>
     <dimen name="resource_card_desc_text_size">14sp</dimen>
 
-    <!-- Ported from FastMediaSorter (values/dimens.xml; FILLER-0086): Scheduled Tasks home-screen widget text size. -->
+    <!-- Ported from FastMediaSorter (values/dimens.xml; FILLER-0086, FILLER-0234, FILLER-0275): Scheduled Tasks home-screen widget tokens. -->
     <dimen name="item_subtitle_text_size">14sp</dimen>
+    <!-- Compact 2x1 header row and button size; equals minResizeHeight (40dp), so a 2x1 widget clips no control. -->
+    <dimen name="widget_header_height">40dp</dimen>
+    <dimen name="widget_header_height_comfortable">44dp</dimen>
+    <dimen name="widget_padding_horizontal">12dp</dimen>
+    <dimen name="widget_padding_horizontal_compact">8dp</dimen>
+    <dimen name="widget_padding_end_compact">4dp</dimen>
+    <dimen name="widget_compact_action_width">36dp</dimen>
+    <dimen name="widget_compact_count_text_size">13sp</dimen>
+    <dimen name="widget_padding_vertical">8dp</dimen>
+    <dimen name="widget_brand_icon_size">16dp</dimen>
+    <dimen name="widget_brand_icon_gap">8dp</dimen>
+    <dimen name="widget_brand_text_size">11dp</dimen>
+    <dimen name="widget_status_icon_size">14dp</dimen>
+    <dimen name="widget_status_icon_gap">6dp</dimen>
+    <dimen name="widget_status_text_size">12sp</dimen>
+    <dimen name="widget_status_margin_top">4dp</dimen>
+    <dimen name="widget_list_margin_top">8dp</dimen>
+    <dimen name="widget_item_divider_height">4dp</dimen>
+    <dimen name="widget_item_padding_horizontal">10dp</dimen>
+    <dimen name="widget_item_padding_vertical">6dp</dimen>
+    <dimen name="widget_action_button_gap">4dp</dimen>
+
+    <!-- Ported from FastMediaSorter (values/dimens.xml, S5296; FILLER-0118): 5% TV overscan safe-area insets. -->
+    <dimen name="tv_overscan_horizontal">48dp</dimen>
+    <dimen name="tv_overscan_vertical">27dp</dimen>
+
+    <!-- Ported from FastMediaSorter (values/dimens.xml, S5359; FILLER-0119): SettingsSelectionRow value gap, inline touch-target floor, and language-picker check icon size. -->
+    <dimen name="touch_target_min_height">48dp</dimen>
+    <dimen name="icon_size_small">24dp</dimen>
+    <dimen name="settings_value_gap">12dp</dimen>
 </resources>

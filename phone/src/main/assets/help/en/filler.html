@@ -23,11 +23,11 @@
 <p class="lead">Filler fills the free space of a local storage device with temporary files and then deletes every file it wrote, leaving your own files untouched. This screen runs manual fills on demand, recovers interrupted runs, and opens Schedules and Settings.</p>
 <h2>In this order</h2>
 <ol class="order">
-<li>Check the selected destination <a class="ref" href="#place">1</a> or tap Choose folder <a class="ref" href="#choose-folder">2</a> to grant access to built-in storage or a memory card via the Android folder picker.</li>
-<li>Read the measured free space <a class="ref" href="#free-space">3</a> and adjust the 7-stop reserve slider <a class="ref" href="#reserve">4</a> if you want to leave less than 1 GiB free (down to the 10 MiB floor).</li>
-<li>Tap Start filling <a class="ref" href="#start">5</a> and confirm the summary dialog <span class="nb"><a class="ref" href="#confirmation">6</a>.</span></li>
-<li>Keep the app open <a class="ref" href="#keep-open">8</a> while bytes are written <a class="ref" href="#progress">7</a>, or tap Stop and delete files <a class="ref" href="#stop">9</a> to abort and clean up immediately.</li>
-<li>If a previous fill stopped before completion, use Fill the rest <a class="ref" href="#resume">10</a> or Delete remaining files <span class="nb"><a class="ref" href="#cleanup">11</a>.</span></li>
+<li>Check the selected destination or tap Choose folder to grant access to built-in storage or a memory card via the Android folder picker.</li>
+<li>Read the measured free space and adjust the reserve slider if you want to leave less than the default 1 GB (about 1.1 GB) free, down to 10 MB.</li>
+<li>Tap Start filling and confirm the summary dialog.</li>
+<li>Keep the app open while bytes are written, or tap Stop and delete files to abort and clean up immediately.</li>
+<li>If a previous fill stopped before completion, use Fill the rest or Delete remaining files.</li>
 </ol>
 <h2>The elements</h2>
 <div class="elements">
@@ -40,9 +40,9 @@
 </div>
 </details>
 <details class="el" id="choose-folder">
-<summary><span class="mk">2</span><span><span class="name">Choose folder</span><span class="one">Grants SAF access to a folder on built-in storage or a memory card.</span></span></summary>
+<summary><span class="mk">2</span><span><span class="name">Choose folder</span><span class="one">Opens Android's system folder picker for built-in storage or a memory card.</span></span></summary>
 <div class="full">
-<p>Opens the Android folder picker so you can grant write access to one specific local folder via Storage Access Framework (SAF). Remote or cloud providers are rejected because Filler writes to local device storage only. Disabled while a fill is running.</p>
+<p>Opens Android's system folder picker so you can choose one local folder and grant Filler permission to write there. Remote or cloud providers are rejected because Filler writes to local device storage only. Disabled while a fill is running.</p>
 </div>
 </details>
 <details class="el" id="use-app-folder">
@@ -55,12 +55,19 @@
 <summary><span class="mk">3</span><span><span class="name">Free space</span><span class="one">Displays current measured free space on the target storage.</span></span></summary>
 <div class="full">
 <p>Filler measures available space on the selected volume before starting. Temporary files are written into this free space minus the reserve kept free for the system.</p>
+<p>Under this line a slim bar shows the capacity of the storage: the part already used, the part the fill will write, and the part kept free for the system, followed by the total, used, to-fill and kept-free sizes. The bar moves with the reserve slider and stays hidden while the free space cannot be measured.</p>
 </div>
 </details>
 <details class="el" id="reserve">
-<summary><span class="mk">4</span><span><span class="name">Space kept free for the system</span><span class="one">7-stop slider from 10 MiB up to the 1 GiB default reserve.</span></span></summary>
+<summary><span class="mk">4</span><span><span class="name">Space kept free for the system</span><span class="one">Slider from 10 MB up to the default 1 GB (about 1.1 GB) reserve.</span></span></summary>
 <div class="full">
-<p>The slider offers 7 fixed stops (10 MiB, 50 MiB, 100 MiB, 250 MiB, 500 MiB, 750 MiB, and 1 GiB). The last stop (1 GiB) is the usual safe reserve for the next run. Lowering it fills closer to capacity but leaves the system less room while filling runs; the choice applies to the next manual run only. Hidden during an active run.</p>
+<p>Move the slider between preset reserves from 10 MB up to the default 1 GB (10 MB, 25 MB, 50 MB, 100 MB, 250 MB, 500 MB, and 1 GB, which Android's decimal formatting may show as about 1.1 GB). This is the space kept free for the system, separate from fill amounts under Fill options. Lowering it fills closer to capacity but leaves the system and other apps less room while filling runs; the choice applies to the next manual run only. Hidden during an active run.</p>
+</div>
+</details>
+<details class="el" id="fill-options">
+<summary><span class="mk">4.1</span><span><span class="name">Fill options</span><span class="one">Optional pass count (1 to 3) and an amount to write per pass.</span></span></summary>
+<div class="full">
+<p>Tap Fill options to open two optional controls. Passes runs 1, 2 or 3 fills one after another; the files of each pass are deleted before the next one starts, and the run view shows Pass 2 of 3. Fill amount writes all free space above the kept-free part, or 1 GB, 5 GB, 10 GB, 25 GB or a custom number of GB per pass; a larger amount than fits is cut to what fits. The confirmation names the passes and amount and warns that extra passes add flash wear. Stop deletes the current pass's files and no further pass starts. Scheduled fills and the watch always run one pass.</p>
 </div>
 </details>
 <h3>Manual run and recovery</h3>
@@ -70,16 +77,23 @@
 <p>Enabled when a local folder is selected, its free space exceeds the chosen reserve, and no leftover files from an earlier run are waiting for cleanup.</p>
 </div>
 </details>
+<details class="el" id="history">
+<summary><span class="mk">5.1</span><span><span class="name">Run history</span><span class="one">Opens the list of the last manual fills kept on this phone.</span></span></summary>
+<div class="full">
+<p>Shows up to 50 manual fills, newest first: date and time, folder and storage, amount written, duration, average speed and how each run ended, including whether its temporary files were deleted. Clear empties the list. The list stays on this phone, and scheduled fills keep their own history in Schedules.</p>
+</div>
+</details>
 <details class="el" id="confirmation">
 <summary><span class="mk">6</span><span><span class="name">Confirmation</span><span class="one">Shows planned bytes, destination folder, and kept reserve before writing.</span></span></summary>
 <div class="full">
-<p>Before writing anything, a confirmation prompt shows how much data will be written, the folder and volume, and how much stays free. If you lowered the reserve below 1 GiB, an extra warning paragraph reminds you. Confirming starts writing; Cancel changes nothing.</p>
+<p>Before writing anything, a confirmation prompt shows how much data will be written, the folder and volume, and how much stays free. If you lowered the reserve below the default 1 GB (about 1.1 GB), an extra warning reminds you that the system and other apps have less room. Confirming starts writing; Cancel changes nothing.</p>
 </div>
 </details>
 <details class="el" id="progress">
 <summary><span class="mk">7</span><span><span class="name">Progress</span><span class="one">Shows written bytes, percentage done, and estimated time remaining.</span></span></summary>
 <div class="full">
 <p>Visible while filling or deleting temporary files. Displays the progress bar, written vs planned size, percentage, and live time estimate.</p>
+<p>Under the percentage and time left the write speed is shown. For the first seconds it reads calculating while the speed settles, then it follows the speed of the storage.</p>
 </div>
 </details>
 <details class="el" id="keep-open">
@@ -113,6 +127,7 @@
 <summary><span class="mk">12</span><span><span class="name">Result</span><span class="one">Reports how the last fill or cleanup ended and any next step.</span></span></summary>
 <div class="full">
 <p>Shows total bytes written and deleted, cancellation confirmation, or storage access guidance if an error occurred.</p>
+<p>After a run it also gives the elapsed time and the average write speed, and for a stopped or failed run the amount written.</p>
 </div>
 </details>
 <h3>Toolbar and Watch app</h3>

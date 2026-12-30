@@ -1,0 +1,5 @@
+DIAGNOSTIC-REPORT 0.17 reference fixtures copied verbatim for contract parity tests (FILLER-0260).
+Source contract: DIAGNOSTIC-REPORT 0.17 (diagnostic-report/reference/).
+sha256 archive-layout.json 6e946ea11985b02d6e538e144a9256f25d508c8ace12038bcf5d7de13bc8e192
+sha256 environment-text.json b88383afabaf39c9bbeb19d57c679cb9ba28f0eeac14dc0abe0f661c5444bcaf
+sha256 redaction-lines.json 8482df2bf31adaeee6d984ecd50636cc3c3d4a51e114ca4242c1bb49f6e0a9ca

@@ -36,6 +36,30 @@
       "sha256": "89fed819d137439ebdb4252ce047d4420593cb737dc8b455eb3e9e8c8a3d0036"
     },
     {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/mipmap-anydpi/ic_launcher.xml",
+      "format": "xml",
+      "sha256": "84f8b057e161feacb10cc8eb384659293c0fb934e7a06fc274209d314323a33c"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/mipmap-anydpi/ic_launcher_round.xml",
+      "format": "xml",
+      "sha256": "1becdc53ca801cfdbd388caa0b5471260c0f5226e7846bebf829b2b123acfcd6"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/debug/res/mipmap-anydpi/ic_launcher.xml",
+      "format": "xml",
+      "sha256": "33ef2c3119b08943c25a537ed71c6aa72b8e7be5657054e0eba657015d64e2dc"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/debug/res/mipmap-anydpi/ic_launcher_round.xml",
+      "format": "xml",
+      "sha256": "f1a4ac78bb038c32704a1e20fca905c65fe07d35cd903ce0a3285d1de6c1f76e"
+    },
+    {
       "surface": "app.notification",
       "path": "phone/src/main/res/drawable/ic_stat_filler.xml",
       "format": "xml",

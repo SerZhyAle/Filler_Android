@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ported from FastMediaSorter (layout/activity_help_page.xml, S4288; FILLER-0087):
-     single header row above a full-size WebView that reflows cleanly on rotation. -->
+<!-- Ported from FastMediaSorter (layout/activity_help_page.xml, S4288, FMSAND-6094; FILLER-0087, FILLER-0273):
+     single header row above a FrameLayout hosting a dynamically created WebView (with webUnavailableGroup
+     fallback using @string/help_webview_unavailable, @dimen/token_spacing_16, and Widget.Filler.Button.Filled)
+     that reflows cleanly on rotation. Deliberate difference (FILLER-0274): adds vertical padding to titleRow
+     and titleText so large-font titles never clip descenders against the header border. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -17,7 +20,9 @@
         android:background="?attr/colorPrimary"
         android:elevation="@dimen/dimension_zero"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingTop="@dimen/filler_spacing_4"
+        android:paddingBottom="@dimen/filler_spacing_4">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/backButton"
@@ -37,6 +42,8 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
+            android:paddingTop="@dimen/filler_spacing_4"
+            android:paddingBottom="@dimen/filler_spacing_4"
             android:text="@string/help_page_title"
             android:textAppearance="@style/TextAppearance.Filler.Bar.Title"
             android:textColor="?attr/colorOnPrimary"
@@ -77,12 +84,48 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <WebView
+        <!-- FMSAND-6094 / FILLER-0273: the WebView is created in code, inflating it crashes without a provider. -->
+        <FrameLayout
             android:id="@+id/helpWebView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:focusable="true"
-            android:nextFocusUp="@id/backButton" />
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/webUnavailableGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="@dimen/token_spacing_16"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/help_webview_unavailable"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSurface" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnWebUnavailableOpen"
+                style="@style/Widget.Filler.Button.Filled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_spacing_16"
+                android:nextFocusUp="@id/backButton"
+                android:text="@string/help_open_on_site" />
+
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/loadingProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:visibility="visible" />
 
     </FrameLayout>
 

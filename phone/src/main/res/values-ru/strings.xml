@@ -2,4 +2,5 @@
 <resources>
     <string name="splash_slogan">Враг не найдёт..</string>
     <string name="background_operation_bar_description">Фоновая операция выполняется</string>
+    <string name="toolbar_more_options">Ещё</string>
 </resources>

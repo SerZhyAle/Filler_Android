@@ -1,6 +1,8 @@
 # Proposal - a row for Filler in the family map (`SITE-FAMILY-MAP`)
 
-Prepared under S0016 criterion 3 on 2026-11-13, for the owner of the contract (the sza.od.ua portfolio hub). **Not filed.**
+Prepared under S0016 criterion 3 on 2026-11-13, for the owner of the contract (the sza.od.ua portfolio hub). **Closed
+without filing (2026-12-17):** `SITE-FAMILY-MAP` 1.18 (2026-12-02) already carries the row, so this page is a record of the
+proposal and nothing is left to file. The text below is kept as written on 2026-11-13.
 The catalog's rule is "another product's contract is amended by proposal, not by edit"; this page is the text of that
 proposal, to be placed beside the contract in the catalog when the condition in section 4 is met. Nothing here edits the
 catalog, and the contract is cited by id and section only.

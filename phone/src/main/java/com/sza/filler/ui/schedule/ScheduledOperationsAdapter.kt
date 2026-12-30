@@ -1,8 +1,6 @@
 package com.sza.filler.ui.schedule
 
-import android.content.Context
 import android.content.res.ColorStateList
-import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -14,11 +12,14 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import com.sza.filler.R
+import com.sza.filler.core.util.AppDateTimeFormatter
 import com.sza.filler.data.schedule.FillSchedule
 import com.sza.filler.data.schedule.ScheduledRunStatus
 import com.sza.filler.databinding.ItemFillScheduleBinding
 import com.sza.filler.domain.filler.FILLER_RESERVE_BYTES
-import java.util.Locale
+import com.sza.filler.domain.filler.ScheduledFillOutcome
+import com.sza.filler.ui.common.placeLabel
+import com.sza.filler.ui.common.scheduleTimingSummary
 
 // Ported from FastMediaSorter (ui/scheduledops/ScheduledOperationsAdapter.kt, S0536, S4075, S4479; FILLER-0085).
 
@@ -69,19 +70,27 @@ class ScheduledOperationsAdapter(
             }
 
             b.ivOpTypeIcon.setImageResource(R.drawable.ic_storage)
-            b.tvSourceName.text = ctx.getString(R.string.filler_location, schedule.folderName, schedule.volumeName)
+            b.tvSourceName.text = ctx.placeLabel(schedule.folderName, schedule.volumeName)
 
             bindRunStatus(schedule)
 
-            val hh = String.format(Locale.US, "%02d", schedule.startTimeHour)
-            val mm = String.format(Locale.US, "%02d", schedule.startTimeMinute)
-            val intervalStr = buildIntervalString(ctx, schedule.intervalHours, schedule.intervalMinutes)
-            val baseSummary = ctx.getString(R.string.scheduled_op_schedule_summary, "$hh:$mm", intervalStr)
-            b.tvScheduleInfo.text = if (globallyPaused && schedule.enabled) {
+            val baseSummary = ctx.scheduleTimingSummary(
+                schedule.startTimeHour,
+                schedule.startTimeMinute,
+                schedule.intervalHours,
+                schedule.intervalMinutes,
+            )
+            val summary = if (globallyPaused && schedule.enabled) {
                 "$baseSummary · ${ctx.getString(R.string.schedule_item_paused)}"
             } else {
                 baseSummary
             }
+            val guard = when {
+                schedule.onlyWhileCharging -> R.string.scheduled_op_guard_charging
+                schedule.skipOnLowBattery -> R.string.scheduled_op_guard_battery
+                else -> null
+            }
+            b.tvScheduleInfo.text = if (guard != null) "$summary · ${ctx.getString(guard)}" else summary
 
             val customReserve = schedule.reserveBytes != FILLER_RESERVE_BYTES
             b.tvReserveBadge.isVisible = customReserve
@@ -93,12 +102,7 @@ class ScheduledOperationsAdapter(
             }
 
             b.tvLastSuccess.text = schedule.lastSuccessfulMarkerAt?.let { at ->
-                val formatted = DateUtils.formatDateTime(
-                    ctx,
-                    at,
-                    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or
-                        DateUtils.FORMAT_ABBREV_WEEKDAY,
-                )
+                val formatted = AppDateTimeFormatter.formatDateTimeWithWeekday(ctx, at)
                 ctx.getString(R.string.scheduled_op_last_success, formatted)
             } ?: ctx.getString(R.string.scheduled_op_last_success_never)
 
@@ -110,29 +114,29 @@ class ScheduledOperationsAdapter(
 
         private fun bindRunStatus(schedule: FillSchedule) {
             val badge = b.btnRunStatus
-            val skipped = ScheduledRunStatus.isSkipped(schedule.lastRunStatus)
+            val outcome = ScheduledRunStatus.outcomeOf(schedule.lastRunStatus)
+            val isError = outcome == ScheduledFillOutcome.ERROR
             badge.isVisible = ScheduledRunStatus.needsAttention(schedule.lastRunStatus)
-            badge.setImageResource(if (skipped) R.drawable.ic_app_info else R.drawable.ic_error_outline)
-            val tintAttr = if (skipped) {
-                com.google.android.material.R.attr.colorOnSurfaceVariant
-            } else {
+            badge.setImageResource(if (isError) R.drawable.ic_error_outline else R.drawable.ic_app_info)
+            val tintAttr = if (isError) {
                 androidx.appcompat.R.attr.colorError
+            } else {
+                com.google.android.material.R.attr.colorOnSurfaceVariant
             }
             ImageViewCompat.setImageTintList(badge, ColorStateList.valueOf(MaterialColors.getColor(badge, tintAttr)))
             badge.contentDescription = badge.context.getString(
-                if (skipped) R.string.scheduled_op_badge_skipped else R.string.scheduled_op_badge_error,
+                when (outcome) {
+                    ScheduledFillOutcome.SKIPPED -> R.string.scheduled_op_badge_skipped
+                    ScheduledFillOutcome.STOPPED -> R.string.scheduled_op_badge_stopped
+                    ScheduledFillOutcome.OK,
+                    ScheduledFillOutcome.ERROR -> R.string.scheduled_op_badge_error
+                },
             )
             badge.setOnClickListener { onRunStatus(schedule) }
             badge.setOnLongClickListener {
                 onRunStatus(schedule)
                 true
             }
-        }
-
-        private fun buildIntervalString(ctx: Context, hours: Int, minutes: Int): String = when {
-            hours > 0 && minutes > 0 -> ctx.getString(R.string.scheduled_op_interval_hm, hours, minutes)
-            hours > 0 -> ctx.getString(R.string.scheduled_op_interval_h, hours)
-            else -> ctx.getString(R.string.scheduled_op_interval_m, minutes)
         }
     }
 

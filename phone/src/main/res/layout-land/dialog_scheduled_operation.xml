@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ported from FastMediaSorter (layout-land/dialog_scheduled_operation.xml, FILL_FREE_SPACE fields only; FILLER-0085):
-     form fields in NestedScrollView; btnCancel + btnSave pinned outside scroll so always visible in landscape. -->
+<!-- Ported from FastMediaSorter (layout-land/dialog_scheduled_operation.xml, FILL_FREE_SPACE fields only; S5341;
+     FILLER-0085, FILLER-0120): compact landscape form with persistent scrollbars, horizontal Start time | Interval
+     row, per-schedule reserve slider with stop labels, unified SettingsToggleRow options, and btnCancel + btnSave pinned outside scroll.
+     Deliberate difference (FILLER-0274): adds vertical fading edge, container/field IDs for adaptive stacking and
+     large-font hint caps, compact field padding, and an adaptive single-line action bar. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -8,21 +11,29 @@
     android:orientation="vertical">
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollScheduleForm"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:fadeScrollbars="false"
+        android:fadingEdgeLength="@dimen/scroll_fade_length"
+        android:overScrollMode="ifContentScrolls"
+        android:requiresFadingEdge="vertical"
+        android:scrollbars="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/margin_medium">
+            android:paddingHorizontal="@dimen/margin_medium"
+            android:paddingTop="@dimen/margin_tiny"
+            android:paddingBottom="@dimen/margin_small">
 
             <!-- Title -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/margin_small"
+                android:baselineAligned="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -31,7 +42,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/scheduled_ops_btn_add"
+                    android:text="@string/scheduled_ops_add_title"
                     android:textAppearance="?attr/textAppearanceHeadlineSmall" />
 
                 <include layout="@layout/view_dialog_help_button" />
@@ -59,130 +70,180 @@
                     android:inputType="none" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Start time -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_small"
-                android:alpha="0.7"
-                android:text="@string/scheduled_ops_starting_from"
-                android:textAppearance="?attr/textAppearanceLabelMedium" />
-
+            <!-- Start time | interval (S5341) -->
             <LinearLayout
+                android:id="@+id/layoutTimeAndIntervalRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <LinearLayout
+                    android:id="@+id/layoutStartTimeColumn"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="HH">
+                    android:orientation="vertical">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etStartHour"
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:imeOptions="flagNoExtractUi"
-                        android:inputType="number"
-                        android:maxLength="2" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_marginTop="@dimen/margin_small"
+                        android:alpha="0.7"
+                        android:text="@string/scheduled_ops_starting_from"
+                        android:textAppearance="?attr/textAppearanceLabelMedium" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="4dp"
-                    android:text=":"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilStartHour"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="@string/scheduled_ops_hours_hint">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etStartHour"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="flagNoExtractUi"
+                                android:inputType="number"
+                                android:maxLength="2"
+                                android:paddingStart="@dimen/filler_spacing_8"
+                                android:paddingEnd="@dimen/filler_spacing_8" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/dialog_action_button_min_height"
+                            android:layout_gravity="bottom"
+                            android:layout_marginHorizontal="4dp"
+                            android:gravity="center"
+                            android:text=":"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilStartMinute"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="@string/scheduled_ops_minutes_hint">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etStartMinute"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="flagNoExtractUi"
+                                android:inputType="number"
+                                android:maxLength="2"
+                                android:paddingStart="@dimen/filler_spacing_8"
+                                android:paddingEnd="@dimen/filler_spacing_8" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPickTime"
+                            style="@style/Widget.Filler.Button.Outlined"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:layout_marginStart="@dimen/margin_small"
+                            android:contentDescription="@string/scheduled_ops_starting_from"
+                            android:minWidth="@dimen/token_touch_target_min"
+                            android:minHeight="@dimen/dialog_action_button_min_height"
+                            android:paddingStart="@dimen/dimension_zero"
+                            android:paddingEnd="@dimen/dimension_zero"
+                            app:icon="@drawable/ic_app_schedule"
+                            app:iconGravity="textStart"
+                            app:iconPadding="0dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layoutIntervalColumn"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:hint="MM">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etStartMinute"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:imeOptions="flagNoExtractUi"
-                        android:inputType="number"
-                        android:maxLength="2" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPickTime"
-                    style="@style/Widget.Filler.Button.Outlined"
-                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/margin_small"
-                    android:contentDescription="@string/scheduled_ops_starting_from"
-                    app:icon="@drawable/ic_app_schedule"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp" />
-            </LinearLayout>
-
-            <!-- Interval -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_small"
-                android:alpha="0.7"
-                android:text="@string/scheduled_ops_col_schedule"
-                android:textAppearance="?attr/textAppearanceLabelMedium" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="@string/scheduled_ops_every_hours">
+                    android:orientation="vertical">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etIntervalHours"
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:imeOptions="flagNoExtractUi"
-                        android:inputType="number"
-                        android:maxLength="4" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_marginTop="@dimen/margin_small"
+                        android:alpha="0.7"
+                        android:text="@string/scheduled_ops_repeat_every"
+                        android:textAppearance="?attr/textAppearanceLabelMedium" />
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/margin_tiny"
-                    android:layout_weight="1"
-                    android:hint="@string/scheduled_ops_every_minutes">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etIntervalMinutes"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:imeOptions="flagNoExtractUi"
-                        android:inputType="number"
-                        android:maxLength="2" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:baselineAligned="false"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPickInterval"
-                    style="@style/Widget.Filler.Button.Outlined"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/margin_small"
-                    android:contentDescription="@string/scheduled_ops_col_schedule"
-                    app:icon="@drawable/ic_app_schedule"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp" />
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilIntervalHours"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="@string/scheduled_ops_hours_hint">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etIntervalHours"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="flagNoExtractUi"
+                                android:inputType="number"
+                                android:maxLength="4"
+                                android:paddingStart="@dimen/filler_spacing_8"
+                                android:paddingEnd="@dimen/filler_spacing_8" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilIntervalMinutes"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margin_tiny"
+                            android:layout_weight="1"
+                            android:hint="@string/scheduled_ops_minutes_hint">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etIntervalMinutes"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="flagNoExtractUi"
+                                android:inputType="number"
+                                android:maxLength="2"
+                                android:paddingStart="@dimen/filler_spacing_8"
+                                android:paddingEnd="@dimen/filler_spacing_8" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPickInterval"
+                            style="@style/Widget.Filler.Button.Outlined"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:layout_marginStart="@dimen/margin_small"
+                            android:contentDescription="@string/scheduled_ops_repeat_every"
+                            android:minWidth="@dimen/token_touch_target_min"
+                            android:minHeight="@dimen/dialog_action_button_min_height"
+                            android:paddingStart="@dimen/dimension_zero"
+                            android:paddingEnd="@dimen/dimension_zero"
+                            app:icon="@drawable/ic_media_repeat_all"
+                            app:iconGravity="textStart"
+                            app:iconPadding="0dp" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
 
             <TextView
@@ -220,21 +281,67 @@
                 android:valueFrom="0.0"
                 android:valueTo="6.0" />
 
-            <!-- Silent mode -->
+            <LinearLayout
+                android:id="@+id/layoutReserveLabels"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="noHideDescendants"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/filler_spacing_12">
+
+                <TextView
+                    android:id="@+id/txtReserveMin"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="start"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+
+                <TextView
+                    android:id="@+id/txtReserveMid"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+
+                <TextView
+                    android:id="@+id/txtReserveMax"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+            </LinearLayout>
+
+            <!-- Silent mode and battery guards -->
             <com.sza.filler.ui.common.widget.SettingsToggleRow
                 android:id="@+id/switchSilentMode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_small"
                 app:str_title="@string/scheduled_ops_silent_mode" />
+
+            <com.sza.filler.ui.common.widget.SettingsToggleRow
+                android:id="@+id/switchOnlyWhileCharging"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:str_title="@string/scheduled_ops_only_while_charging" />
+
+            <com.sza.filler.ui.common.widget.SettingsToggleRow
+                android:id="@+id/switchSkipOnLowBattery"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:str_title="@string/scheduled_ops_skip_on_low_battery" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
     <!-- Buttons pinned outside scroll - always visible in landscape -->
     <LinearLayout
+        android:id="@+id/layoutActionButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_small"
+        android:layout_marginTop="@dimen/margin_tiny"
         android:gravity="end"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/margin_medium"
@@ -245,7 +352,10 @@
             style="@style/Widget.Filler.Button.DialogCancel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@android:string/cancel" />
+            android:maxLines="1"
+            android:paddingStart="@dimen/filler_spacing_12"
+            android:paddingEnd="@dimen/filler_spacing_12"
+            android:text="@string/cancel" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSave"
@@ -253,6 +363,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/dialog_action_button_gap"
-            android:text="@string/scheduled_ops_save" />
+            android:maxLines="1"
+            android:paddingStart="@dimen/filler_spacing_12"
+            android:paddingEnd="@dimen/filler_spacing_12"
+            android:text="@string/save" />
     </LinearLayout>
 </LinearLayout>

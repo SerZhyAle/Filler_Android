@@ -24,11 +24,11 @@
 <p class="lead">Filler 用临时文件填满本地存储设备的可用空间，随后删除它写入的每一个文件，您的个人文件保持完好。此界面可按需运行手动填充、恢复中断的任务，并打开定时填充和设置。</p>
 <h2>按此顺序操作</h2>
 <ol class="order">
-<li>查看所选目标 <a class="ref" href="#place">1</a> 或点击选择文件夹 <a class="ref" href="#choose-folder">2</a>，通过 Android 文件夹选择器授予内部存储或存储卡的访问权限。</li>
-<li>查看测得的可用空间 <a class="ref" href="#free-space">3</a>，若希望保留少于 1 GiB 空间（最低 10 MiB），请调整 7 档保留滑块 <a class="ref" href="#reserve">4</a>。</li>
-<li>点击开始填充 <a class="ref" href="#start">5</a> 并确认摘要对话框 <span class="nb"><a class="ref" href="#confirmation">6</a>。</span></li>
-<li>在写入字节时 <a class="ref" href="#progress">7</a> 保持应用开启 <a class="ref" href="#keep-open">8</a>，或点击停止并删除文件 <a class="ref" href="#stop">9</a> 立即中止并清理。</li>
-<li>如果上次填充未完成即停止，请使用填充剩余部分 <a class="ref" href="#resume">10</a> 或删除剩余文件 <span class="nb"><a class="ref" href="#cleanup">11</a>。</span></li>
+<li>查看所选目标 或点击选择文件夹，通过 Android 文件夹选择器授予内部存储或存储卡的访问权限。</li>
+<li>查看测得的可用空间；如果您希望保留少于默认的 1 GB（约 1.1 GB）可用空间，可调整保留空间滑块（最低 10 MB）。</li>
+<li>点击开始填充 并确认摘要对话框。</li>
+<li>在写入字节时 保持应用开启，或点击停止并删除文件 立即中止并清理。</li>
+<li>如果上次填充未完成即停止，请使用填充剩余部分 或删除剩余文件。</li>
 </ol>
 <h2>界面元素</h2>
 <div class="elements">
@@ -41,9 +41,9 @@
 </div>
 </details>
 <details class="el" id="choose-folder">
-<summary><span class="mk">2</span><span><span class="name">选择文件夹</span><span class="one">通过 SAF 授予内部存储或存储卡上文件夹的访问权限。</span></span></summary>
+<summary><span class="mk">2</span><span><span class="name">选择文件夹</span><span class="one">打开 Android 系统文件夹选择器，用于内置存储或存储卡。</span></span></summary>
 <div class="full">
-<p>打开 Android 文件夹选择器，通过 Storage Access Framework (SAF) 授予单个本地文件夹的写入权限。远程或云端提供程序会被拒绝，因为 Filler 仅写入本地设备存储。填充期间禁用。</p>
+<p>打开 Android 系统文件夹选择器，以便您选择一个本地文件夹并授予 Filler 写入权限。由于 Filler 仅写入设备本地存储，远程或云端提供程序会被拒绝。填充运行时禁用。</p>
 </div>
 </details>
 <details class="el" id="use-app-folder">
@@ -56,12 +56,19 @@
 <summary><span class="mk">3</span><span><span class="name">可用空间</span><span class="one">显示目标存储当前测得的可用空间。</span></span></summary>
 <div class="full">
 <p>开始前 Filler 会测量所选存储卷上的可用空间。临时文件将写入该可用空间减去为系统保留的空间后的容量中。</p>
+<p>这一行下方有一条细条，显示存储的容量：已使用的部分、本次运行将写入的部分和为系统保持空闲的部分，并列出总容量、已用、待填充和保持空闲的大小。该条随预留滑块移动，在无法测量可用空间时保持隐藏。</p>
 </div>
 </details>
 <details class="el" id="reserve">
-<summary><span class="mk">4</span><span><span class="name">为系统保留的空间</span><span class="one">从 10 MiB 到 1 GiB 默认保留空间的 7 档滑块。</span></span></summary>
+<summary><span class="mk">4</span><span><span class="name">为系统保留的空间</span><span class="one">从 10 MB 到默认 1 GB（约 1.1 GB）保留空间的滑块。</span></span></summary>
 <div class="full">
-<p>滑块提供 7 个固定档位（10 MiB、50 MiB、100 MiB、250 MiB、500 MiB、750 MiB 和 1 GiB）。最后一档（1 GiB）是下次运行的常用安全保留空间。调低会更接近上限填充，但运行期间给系统留出的空间更少；该选择仅对下次手动运行有效。活动运行期间隐藏。</p>
+<p>在从 10 MB 到默认 1 GB 的预设保留空间之间移动滑块（10 MB、25 MB、50 MB、100 MB、250 MB、500 MB 和 1 GB；Android 的十进制显示可能会将其显示为约 1.1 GB）。这是为系统保留的可用空间，与“填充选项”中的填充量相互独立。调低后会填充更多空间，但在运行期间留给系统和其他应用的空间会更少；该选择仅适用于下一次手动运行。活动运行期间隐藏。</p>
+</div>
+</details>
+<details class="el" id="fill-options">
+<summary><span class="mk">4.1</span><span><span class="name">填充选项</span><span class="one">可选的遍数（1 到 3）和每遍写入量。</span></span></summary>
+<div class="full">
+<p>点按填充选项可打开两个可选控件。遍数会连续运行 1、2 或 3 次填充；每遍的文件会在下一遍开始前删除，运行时显示“第 2 遍，共 3 遍”。数量写入保留部分之上的全部可用空间，或每遍 1 GB、5 GB、10 GB、25 GB 或自定义 GB 数；放不下时会缩减到能放下的量。确认对话框会写明遍数和数量，并提醒额外的遍数会增加闪存磨损。停止会删除当前这遍的文件，且不再开始下一遍。计划填充和手表始终只运行一遍。</p>
 </div>
 </details>
 <h3>手动运行与恢复</h3>
@@ -71,16 +78,23 @@
 <p>当已选择本地文件夹、可用空间超过所选保留值且没有先前运行遗留文件等待清理时启用。</p>
 </div>
 </details>
+<details class="el" id="history">
+<summary><span class="mk">5.1</span><span><span class="name">运行记录</span><span class="one">打开保存在这部手机上的最近手动运行列表。</span></span></summary>
+<div class="full">
+<p>最多显示 50 次手动运行，最新的在前：日期和时间、文件夹和存储、写入量、时长、平均速度，以及每次运行的结果，包括其临时文件是否已删除。点“清除”会清空列表。列表只保存在这部手机上，定时运行在“计划”中有自己的记录。</p>
+</div>
+</details>
 <details class="el" id="confirmation">
 <summary><span class="mk">6</span><span><span class="name">确认</span><span class="one">在写入前显示计划写入字节、目标文件夹和保留空间。</span></span></summary>
 <div class="full">
-<p>写入任何内容前，确认提示会显示将写入的数据量、文件夹和存储卷以及剩余可用空间。若将保留空间降至 1 GiB 以下，还会显示额外警告段落提醒您。确认即开始写入；取消则不做任何更改。</p>
+<p>在写入任何数据前，确认对话框会显示计划写入的数据量、文件夹和卷以及保留的可用空间。如果您将保留空间调低至低于默认的 1 GB（约 1.1 GB），额外警告会提醒您系统和其他应用可用空间将减少。确认即开始写入；取消不做任何更改。</p>
 </div>
 </details>
 <details class="el" id="progress">
 <summary><span class="mk">7</span><span><span class="name">进度</span><span class="one">显示已写入字节、完成百分比和预计剩余时间。</span></span></summary>
 <div class="full">
 <p>在写入或删除临时文件期间可见。显示进度条、已写入与计划大小对比、百分比以及实时剩余时间估算。</p>
+<p>在百分比和剩余时间下方显示写入速度。最初几秒会显示正在计算，随后跟随存储的速度。</p>
 </div>
 </details>
 <details class="el" id="keep-open">
@@ -114,6 +128,7 @@
 <summary><span class="mk">12</span><span><span class="name">结果</span><span class="one">报告上次填充或清理的结束情况及后续步骤。</span></span></summary>
 <div class="full">
 <p>显示写入和删除的总字节数、取消确认，或在发生错误时提供存储访问指导。</p>
+<p>运行结束后还会给出用时和平均写入速度；对于被停止或出错的运行，还会给出已写入量。</p>
 </div>
 </details>
 <h3>工具栏与手表应用</h3>

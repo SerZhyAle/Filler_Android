@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FILLER-0274: widen tablet dialogs so side-by-side schedule form columns keep full field hints. -->
+    <dimen name="dialog_wide_max_width">800dp</dimen>
+</resources>

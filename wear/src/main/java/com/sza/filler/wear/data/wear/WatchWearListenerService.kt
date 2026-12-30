@@ -12,7 +12,7 @@ import com.sza.filler.companion.WearThemeMapper
 import com.sza.filler.wear.FillerWearApplication
 import com.sza.filler.wear.core.logging.WearLog
 import com.sza.filler.wear.core.util.WearLocaleManager
-import com.sza.filler.wear.domain.model.WearColorScheme
+import com.sza.ui.wear.WearColorScheme
 import com.sza.filler.wear.tile.FillerTileService
 import kotlinx.coroutines.launch
 

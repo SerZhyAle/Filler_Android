@@ -24,11 +24,11 @@
 <p class="lead">Les remplissages programmés exécutent Filler en arrière-plan aux heures et intervalles définis, même lorsque l'application est fermée et après un redémarrage. Cet écran active la programmation, ouvre l'éditeur, lance ou met en pause les tâches et consulte l'historique.</p>
 <h2>Dans cet ordre</h2>
 <ol class="order">
-<li>Activez Utiliser les remplissages programmés <span class="nb"><a class="ref" href="#master">1</a>.</span> Sous Android 13 ou ultérieur, touchez Autoriser les notifications <a class="ref" href="#notifications">2</a> si visible afin que les tâches en arrière-plan affichent des notifications d'état.</li>
-<li>Touchez Ajouter <a class="ref" href="#add">3</a> pour ouvrir l'éditeur modal de planification <a class="ref" href="#editor">9</a> et choisir le dossier, l'heure de début, l'intervalle de répétition, la réserve et le mode silencieux.</li>
-<li>Vérifiez votre carte enregistrée dans la liste des planifications <span class="nb"><a class="ref" href="#schedules">8</a>.</span> Utilisez son interrupteur pour activer ou désactiver cette planification, ou touchez Exécuter maintenant pour la tester tout de suite.</li>
-<li>Ouvrez l'Historique de la carte ou le panneau supérieur Historique <a class="ref" href="#log">6</a> pour consulter les résultats enregistrés et les détails techniques <span class="nb"><a class="ref" href="#run-history">10</a>.</span></li>
-<li>Utilisez Tout mettre en pause <a class="ref" href="#pause-all">5</a> pour suspendre temporairement toutes les planifications, ou Tout exécuter maintenant <a class="ref" href="#run-all">4</a> pour lancer aussitôt une fois chaque planification activée.</li>
+<li>Activez Utiliser les remplissages programmés. Sous Android 13 ou ultérieur, touchez Autoriser les notifications si visible afin que les tâches en arrière-plan affichent des notifications d'état.</li>
+<li>Touchez Ajouter pour ouvrir l'éditeur modal de planification et choisir le dossier, l'heure de début, l'intervalle de répétition, la réserve et le mode silencieux.</li>
+<li>Vérifiez votre carte enregistrée dans la liste des planifications. Utilisez son interrupteur pour activer ou désactiver cette planification, ou touchez Exécuter maintenant pour la tester tout de suite.</li>
+<li>Ouvrez l'Historique de la carte ou le panneau supérieur Historique pour consulter les résultats enregistrés et les détails techniques.</li>
+<li>Utilisez Tout mettre en pause pour suspendre temporairement toutes les planifications, ou Tout exécuter maintenant pour lancer aussitôt une fois chaque planification activée.</li>
 </ol>
 <h2>Les éléments</h2>
 <div class="elements">
@@ -49,7 +49,7 @@
 <details class="el" id="add">
 <summary><span class="mk">3</span><span><span class="name"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Ajouter</span><span class="one">Ouvre l'éditeur modal de planification pour créer un nouveau remplissage programmé.</span></span></summary>
 <div class="full">
-<p>Crée une nouvelle planification en arrière-plan pour un volume connu ou un dossier accordé via SAF. Voir <a href="#editor">Éditeur de planification</a> ci-dessous pour chaque champ du formulaire modal.</p>
+<p>Crée une nouvelle planification de remplissage en arrière-plan pour un dossier connu ou un dossier choisi dans le sélecteur de dossiers système d'Android. Voir <a href="#editor">Éditeur de planification</a> ci-dessous pour chaque champ du formulaire.</p>
 </div>
 </details>
 <details class="el" id="run-all">
@@ -89,14 +89,14 @@
 <details class="el" id="editor">
 <summary><span class="mk">9</span><span><span class="name">Éditeur de planification</span><span class="one">Boîte modale pour dossier, heure de début HH:MM, intervalle, réserve et mode silencieux.</span></span></summary>
 <div class="full">
-<p>Choisissez un dossier de stockage connu dans la liste déroulante ou Dossier local pour accorder un nouveau dossier via SAF. Réglez l'heure de départ avec les champs HH:MM ou le sélecteur d'heure, puis l'intervalle de répétition en heures et minutes (en respectant le plancher de 15 minutes de WorkManager) tout en observant l'aperçu en direct Prochaine exécution se mettre à jour automatiquement. Choisissez la réserve sur le curseur à 7 crans, activez si souhaité Couper les notifications puis touchez Enregistrer l'opération pour vérifier l'écriture et confirmer.</p>
+<p>Choisissez un dossier de stockage connu dans la liste ou appuyez sur Choisir un dossier.. pour sélectionner un dossier local dans le sélecteur de dossiers système d'Android et accorder l'accès en écriture. Définissez l'heure de début avec les champs HH:MM ou le sélecteur d'heure et l'intervalle de répétition en heures et minutes (minimum 15 minutes) tout en surveillant l'aperçu Prochaine exécution. Réglez l'espace laissé libre pour le système avec le curseur de réserve (de 10 Mo jusqu'au défaut d'environ 1,1 Go, distinct des quantités de remplissage), activez éventuellement Supprimer les notifications et appuyez sur Enregistrer pour vérifier l'écriture et confirmer.</p>
 <p>Une nouvelle planification s'ouvre avec le dossier choisi sur l'écran Filler déjà sélectionné. Si aucun dossier n'y est choisi, ou s'il n'est pas possible d'y écrire pour le moment, le dossier de l'application est sélectionné.</p>
 </div>
 </details>
 <details class="el" id="run-history">
 <summary><span class="mk">10</span><span><span class="name">Historique des exécutions et détails</span><span class="one">Journal d'exécution par carte, boîte Dernière exécution et fenêtre Détails.</span></span></summary>
 <div class="full">
-<p>Toucher Historique sur une carte ouvre les exécutions enregistrées de cette planification (OK, Ignoré ou Échoué). Toucher un badge d'avertissement ou d'erreur sur une carte ouvre Dernière exécution expliquant pourquoi la dernière exécution a été ignorée ou a échoué, avec un accès direct à l'historique complet. Les entrées avec notes de retard ou texte technique d'erreur proposent un bouton Détails.</p>
+<p>Toucher Historique sur une carte ouvre les exécutions enregistrées de cette planification (OK, Ignoré, Arrêté ou Échoué). Toucher un badge d'avertissement ou d'erreur sur une carte ouvre Dernière exécution expliquant pourquoi la dernière exécution a été ignorée ou a échoué, avec un accès direct à l'historique complet. Les entrées avec notes de retard ou texte technique d'erreur proposent un bouton Détails.</p>
 </div>
 </details>
 <details class="el" id="widget">

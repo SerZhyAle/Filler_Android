@@ -8,19 +8,19 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.core.text.BidiFormatter
+import androidx.core.text.TextDirectionHeuristicsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.sza.filler.R
 import com.sza.filler.core.logging.AppLog
-import com.sza.filler.core.logging.DiagnosticArchive
 import com.sza.filler.core.logging.LogExportHelper
 import com.sza.filler.core.logging.LoggingHelper
 import com.sza.filler.core.ui.BaseActivity
@@ -32,7 +32,9 @@ import com.sza.filler.ui.dialog.SearchableLanguagePickerDialog
 import com.sza.filler.ui.dialog.UiLanguagePickerItems
 import com.sza.filler.ui.help.HelpOpenManager
 import com.sza.filler.ui.help.HelpToolbarEntryManager
+import com.sza.filler.ui.theme.ColorThemePickerAdapter
 import com.sza.filler.ui.theme.ColorThemePrefs
+import com.sza.filler.util.appNotificationSettingsIntent
 import com.sza.filler.util.getPackageInfoCompat
 import com.sza.filler.util.showBoundTo
 import com.sza.filler.utils.applySystemBarInsetPadding
@@ -40,6 +42,7 @@ import com.sza.filler.wear.PhoneWearSettingsSyncClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 // Ported from FastMediaSorter (ui/settings/SettingsActivity.kt + GeneralSettingsFragment; FILLER-0084).
 // Deliberate differences:
@@ -160,7 +163,15 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         val pkgInfo = packageManager.getPackageInfoCompat(packageName, 0)
         val versionName = pkgInfo.versionName.orEmpty()
         val versionCode = PackageInfoCompat.getLongVersionCode(pkgInfo)
-        binding.rowSettingsAbout.setSubtitle(getString(R.string.settings_about_version_build, versionName, versionCode))
+        val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        binding.rowSettingsAbout.setSubtitle(
+            formatAboutVersionSubtitle(
+                template = getString(R.string.settings_about_version_build),
+                versionName = versionName,
+                versionCode = versionCode,
+                isRtl = isRtl,
+            ),
+        )
 
         lifecycleScope.launch {
             val hasCrash = withContext(Dispatchers.IO) { LoggingHelper.hasPreviousCrash(this@SettingsActivity) }
@@ -183,20 +194,21 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         val currentMode = ColorThemePrefs.getMode(this)
         val currentIndex = ColorThemePrefs.ALL_MODES.indexOf(currentMode).coerceAtLeast(0)
         // help-surface: FillerThemeDialog
-        MaterialAlertDialogBuilder(this)
+        val builder = MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Filler_MaterialAlertDialog_Picker)
+        val rows = ColorThemePickerAdapter(builder.context, resources.getStringArray(R.array.color_theme_options))
+        builder
             .setTitle(R.string.filler_theme)
-            .setSingleChoiceItems(R.array.color_theme_options, currentIndex) { dialog, which ->
+            .setSingleChoiceItems(rows, currentIndex) { dialog, which ->
                 val chosen = ColorThemePrefs.ALL_MODES.getOrElse(which) { ColorThemePrefs.DEFAULT }
                 dialog.dismiss()
                 if (chosen != currentMode) {
                     ColorThemePrefs.setMode(this, chosen)
-                    Log.d("Probe", "FILLER-0067: color theme switched to $chosen")
                     ColorThemePrefs.applyMode(chosen)
                     PhoneWearSettingsSyncClient.pushCurrentSettingsAsync(this)
                     recreate()
                 }
             }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .showBoundTo(this)
     }
 
@@ -211,10 +223,8 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
     }
 
     private fun openNotificationSettings() {
-        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
         try {
-            startActivity(intent)
+            startActivity(appNotificationSettingsIntent(this))
         } catch (_: ActivityNotFoundException) {
             val fallback = Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -246,7 +256,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
                 showExportFeedback(LogExportHelper.ExportResult.NoLogs)
                 return@launch
             }
-            saveLogsLauncher.launch(DiagnosticArchive.fileName())
+            saveLogsLauncher.launch(LogExportHelper.archiveFileName())
         }
     }
 
@@ -267,4 +277,18 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
 
         fun createIntent(context: Context): Intent = Intent(context, SettingsActivity::class.java)
     }
+}
+
+/**
+ * Formats the About row version subtitle with Western ASCII digits regardless of active locale
+ * and isolates the LTR version run when rendered inside an RTL layout.
+ */
+internal fun formatAboutVersionSubtitle(
+    template: String,
+    versionName: String,
+    versionCode: Long,
+    isRtl: Boolean,
+): String {
+    val formatted = String.format(Locale.ROOT, template, versionName, versionCode)
+    return BidiFormatter.getInstance(isRtl).unicodeWrap(formatted, TextDirectionHeuristicsCompat.LTR)
 }

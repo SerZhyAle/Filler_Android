@@ -1,7 +1,8 @@
 package com.sza.filler.domain.filler
 
 // Ported from FastMediaSorter's working tree (domain/filler/FillerProgressEstimator.kt, S4556; not in release 48,
-// S0009). Deliberate differences: the package only.
+// S0009). Deliberate differences: the package; no bytesPerSecond() (FILLER-0160) - each surface measures the write
+// speed with its own window (phone WriteSpeedWindow, spanning all passes of a run; the watch controller's).
 
 /**
  * Turns (bytes written, time) samples into the milliseconds a fill still needs. The speed is read over a

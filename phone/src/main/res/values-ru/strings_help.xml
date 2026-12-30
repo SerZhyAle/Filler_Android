@@ -4,6 +4,7 @@
     <string name="help_back">Назад</string>
     <string name="help_keyboard_shortcuts">Все сочетания клавиш</string>
     <string name="help_open_on_site">Открыть на сайте в браузере</string>
+    <string name="help_webview_unavailable">Не удалось получить доступ к области чтения. Попробуйте ещё раз.</string>
     <string name="help_external_link_title">Открыть в браузере?</string>
     <string name="help_external_link_message">Эта ссылка ведёт за пределы приложения и откроется в вашем браузере.</string>
     <string name="help_action_open">Открыть</string>
@@ -26,7 +27,7 @@
     <string name="kbm_help_gamepad_right_stick">Прокрутить экран</string>
     <string name="kbm_help_gamepad_shoulders">Прокрутить на страницу вверх / вниз</string>
     <string name="kbm_help_mouse_wheel">Прокрутить экран или список</string>
-    <string name="kbm_help_mouse_back">Вернуться на предыдущий экран</string>
+    <string name="kbm_help_mouse_back">Вернуться на предыдущий экран (боковая кнопка «Назад»)</string>
     <string name="kbm_help_mouse_context">Выполнить контекстное действие</string>
 
     <string name="kbm_help_main_reserve">Изменить размер свободного резерва на ползунке</string>

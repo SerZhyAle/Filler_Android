@@ -8,11 +8,12 @@
     script unchanged, and an option you give wins over the command's preset of the same name. `.\a.ps1` alone
     lists the commands. The shape is the launcher of FastMediaSorter (a.ps1 there), cut to what Filler has.
 
-    Builds    d   debug APKs of the phone and the watch app -> DOWNLOADS and C:\GD\WORK
+    Builds    d   debug APKs of the phone and the watch app -> dist and C:\GD\WORK
               dp  the phone app only          wd  the watch app only
               r   release packages of HEAD, judged by the pre-flight (APKs also -> C:\GD\WORK)
-    Checks    fg  every fast gate below in one run         fb  buildSrc tests (version stamp, signing)
+    Checks    fg  every fast gate below in one run
               fsite ffacts fpos fdocs fdrift fhelp fstore floc fcomp fval fq  one gate each    fu  unit tests, all modules
+    Load      load  seeded load run of the phone debug build on one test device (-Serial, -Orientation)
     Runners   r0 r1 r2 r3  queue runners      rs  stop them      rm  monitor them      rw  portfolio dispatcher
     Locks     ub uc  clear a stale build / code lock      ul  drop stale ticket leases      uqb uqc  leave a queue
     Other     ss  the release queue          adb  adb of the Android SDK, e.g. `.\a.ps1 adb devices`
@@ -21,7 +22,7 @@
     turns the copy off).
 
     Tier (CLAUDE.md section 6): between releases an agent runs only checks of 5 seconds or less. In an agent shell
-    (CLAUDECODE=1) a release-tier command (d dp wd r fu) is refused with exit 6 and nothing runs, unless the run is a
+    (CLAUDECODE=1) a release-tier command (d dp wd r fu load) is refused with exit 6 and nothing runs, unless the run is a
     dry one (-DryRun, -NoBuild) or the environment says FILLER_TIER=Release for a release run or one the owner named.
     The owner's own shell is the Release tier.
 
@@ -46,6 +47,7 @@ param(
 $Rest = @($args)
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'tools\filedo-cli.ps1')
 . (Join-Path $PSScriptRoot 'tools\release\_release.ps1')
 $root = $script:RepoRoot
 
@@ -53,20 +55,19 @@ $root = $script:RepoRoot
 # Kind: script  a script of this repository, run as a child `pwsh -File`
 #       harness a script of the canon harness, through tools/harness.ps1
 #       plugin  a script of the installed sza plugin (outside the harness folder)
-#       gradle  gradlew in this tree, under the Build.Main lock
+#       gradle  gradlew in this tree, under the Build lock
 #       adb     adb.exe of the Android SDK
 # Args is the preset (a hashtable: a $true switch, or a value); Tier is 'release' for what takes longer than 5 s
 # (CLAUDE.md section 6: a command with no recorded time of 5 s or less counts as release); FastFlags are the options
 # that make the call a dry one; Gate marks the members of `fg`; Isolate marks what reaches Gradle, run with its
 # output in files so a daemon never holds the caller's pipe.
 $commands = [ordered]@{
-    'd'     = @{ Group = 'Builds'; Kind = 'script'; Path = 'tools\builders\build-debug.ps1'; Args = @{}; Tier = 'release'; Isolate = $true; FastFlags = @('-DryRun', '-NoBuild'); Help = 'Debug APKs of the phone and the watch app -> DOWNLOADS and C:\GD\WORK' }
+    'd'     = @{ Group = 'Builds'; Kind = 'script'; Path = 'tools\builders\build-debug.ps1'; Args = @{}; Tier = 'release'; Isolate = $true; FastFlags = @('-DryRun', '-NoBuild'); Help = 'Debug APKs of the phone and the watch app -> dist and C:\GD\WORK' }
     'dp'    = @{ Group = 'Builds'; Kind = 'script'; Path = 'tools\builders\build-debug.ps1'; Args = @{ Module = 'phone' }; Tier = 'release'; Isolate = $true; FastFlags = @('-DryRun', '-NoBuild'); Help = 'Debug APK of the phone app only' }
     'wd'    = @{ Group = 'Builds'; Kind = 'script'; Path = 'tools\builders\build-debug.ps1'; Args = @{ Module = 'wear' }; Tier = 'release'; Isolate = $true; FastFlags = @('-DryRun', '-NoBuild'); Help = 'Debug APK of the watch app only' }
     'r'     = @{ Group = 'Builds'; Kind = 'script'; Path = 'tools\release\preflight.ps1'; Args = @{}; Tier = 'release'; Isolate = $true; Help = 'Release packages of HEAD, judged by the pre-flight; APKs -> C:\GD\WORK (-WorkingTree for a dry run, -Keys <file>)' }
 
     'fg'    = @{ Group = 'Checks'; Kind = 'batch'; Help = 'Every fast gate below in one run, with a summary' }
-    'fb'    = @{ Group = 'Checks'; Kind = 'gradle'; Args = @('-p', 'buildSrc', 'test'); Tier = 'fast'; Help = 'buildSrc tests: the version stamp and the signing vectors (fast on a warm daemon, 29.9 s cold)' }
     'fsite' = @{ Group = 'Checks'; Kind = 'script'; Path = 'tools\site\check-site.ps1'; Args = @{}; Gate = $true; Help = 'Site gate: pages, SEO, languages, held addresses' }
     'ffacts' = @{ Group = 'Checks'; Kind = 'script'; Path = 'tools\site\check-site-facts.ps1'; Args = @{}; Gate = $true; Help = 'Facts gate: permissions, locales, page count, application id' }
     'fpos'  = @{ Group = 'Checks'; Kind = 'script'; Path = 'tools\site\check-positioning.ps1'; Args = @{}; Gate = $true; Help = 'Positioning gate: the order of the five pillars on seven surfaces' }
@@ -80,6 +81,7 @@ $commands = [ordered]@{
     'fq'    = @{ Group = 'Checks'; Kind = 'harness'; Path = 'spec_catalog/release-queue'; Args = @{ Validate = $true }; Gate = $true; Help = 'Release plan validation' }
     'fu'    = @{ Group = 'Checks'; Kind = 'gradle'; Args = @(':filler-core:testDebugUnitTest', ':phone:testDebugUnitTest', ':wear:testDebugUnitTest'); Tier = 'release'; Help = 'Unit tests of filler-core, the phone and the watch app' }
 
+    'load'  = @{ Group = 'Checks'; Kind = 'script'; Path = 'tools\load\run-device-load.ps1'; Args = @{}; Tier = 'release'; Isolate = $true; Help = 'Load run on one test device: -Serial <id> -Orientation portrait|landscape [-Minutes 30]' }
     'r0'    = @{ Group = 'Runners'; Kind = 'script'; Path = 'r0.ps1'; Args = @{}; Help = 'Single-agent queue runner, one fresh process per ticket' }
     'r1'    = @{ Group = 'Runners'; Kind = 'script'; Path = 'r1.ps1'; Args = @{}; Help = 'Queue runner, instance A' }
     'r2'    = @{ Group = 'Runners'; Kind = 'script'; Path = 'r2.ps1'; Args = @{}; Help = 'Queue runner, instance B (staggered)' }
@@ -119,6 +121,9 @@ if (-not $commands.Contains($Command)) { Show-Commands $Command; exit 1 }
 $entry = $commands[$Command]
 
 # --- tier ----------------------------------------------------------------------------------------------------------
+$script:ResolvedPluginRoot = $null
+$script:TargetExistsCache = $null
+
 function Get-ActiveTier {
     # The caller's explicit word, then the agent shell, then the owner's shell (Release).
     if ($env:FILLER_TIER -ieq 'Fast') { return 'Fast' }
@@ -153,14 +158,52 @@ function ConvertTo-ArgumentTokens($Preset, [object[]] $Extra) {
 }
 
 function Get-PluginRoot {
+    if ($null -ne $script:ResolvedPluginRoot) { return $script:ResolvedPluginRoot }
     $roots = @()
     if ($env:SZA_HARNESS_ROOT) { $roots += (Split-Path (Split-Path $env:SZA_HARNESS_ROOT -Parent) -Parent) }
     $cache = Join-Path ($env:USERPROFILE ?? $env:HOME) '.claude/plugins/cache/sza-unified-rules/sza'
-    if (Test-Path -LiteralPath $cache) {
-        $roots += @(Get-ChildItem -LiteralPath $cache -Directory | Where-Object { $_.Name -as [version] } |
+    if (Test-FileDoPath -Path $cache) {
+        $roots += @(Get-FileDoDirectories -Path $cache | Where-Object { $_.Name -as [version] } |
                 Sort-Object { [version]$_.Name } -Descending | ForEach-Object FullName)
     }
-    return $roots | Select-Object -First 1
+    $script:ResolvedPluginRoot = [string]($roots | Select-Object -First 1)
+    return $script:ResolvedPluginRoot
+}
+
+function ConvertTo-CapturedLines([string] $Text) {
+    if ($Text.Length -eq 0) { return @() }
+    $lines = $Text -split '\r\n|\n|\r'
+    if ($Text.EndsWith("`n") -or $Text.EndsWith("`r")) { return @($lines | Select-Object -SkipLast 1) }
+    return @($lines)
+}
+
+function Block-StdHandleInheritance {
+    # Clearing HANDLE_FLAG_INHERIT on stdout/stderr before redirected Start-Process stops the caller's pipe
+    # handles from leaking through the child into a surviving Gradle daemon. Leave stdin (-10) untouched.
+    if (-not $IsWindows) { return }
+    if (-not ('Filler.StdHandles' -as [type])) {
+        Add-Type -Namespace Filler -Name StdHandles -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+public static extern System.IntPtr GetStdHandle(int nStdHandle);
+[System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+public static extern bool SetHandleInformation(System.IntPtr hObject, uint dwMask, uint dwFlags);
+'@
+    }
+    foreach ($stdHandleId in -11, -12) {
+        $handle = [Filler.StdHandles]::GetStdHandle($stdHandleId)
+        if ($handle -ne [IntPtr]::Zero -and $handle -ne [IntPtr]::new(-1)) {
+            [void][Filler.StdHandles]::SetHandleInformation($handle, [uint32]1, [uint32]0)
+        }
+    }
+}
+
+function Read-IsolatedCaptureText([string[]] $Paths) {
+    return @(Get-FileDoText -Path $Paths)
+}
+
+function Test-CaptureFileUnlocked([string] $Path) {
+    if (-not (Test-FileDoPath -Path $Path -Type Leaf)) { return $true }
+    return (Wait-FileDoPath -Path $Path -Condition unlocked -Timeout '50ms')
 }
 
 function Invoke-Child([string[]] $ChildArgs, [bool] $Isolate) {
@@ -173,15 +216,22 @@ function Invoke-Child([string[]] $ChildArgs, [bool] $Isolate) {
         return [int]$LASTEXITCODE
     }
     $dir = Join-Path ([IO.Path]::GetTempPath()) "filler-a-$PID-$([guid]::NewGuid().ToString('N').Substring(0, 6))"
-    New-Item -ItemType Directory -Path $dir | Out-Null
+    New-FileDoDirectory -Path $dir
+    $out = Join-Path $dir 'out.txt'; $err = Join-Path $dir 'err.txt'
     try {
-        $out = Join-Path $dir 'out.txt'; $err = Join-Path $dir 'err.txt'
-        $quoted = @($ChildArgs | ForEach-Object { if ($_ -eq '' -or $_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } })
-        $process = Start-Process pwsh -ArgumentList $quoted -NoNewWindow -Wait -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
-        Get-Content -LiteralPath $out | Out-Host
-        Get-Content -LiteralPath $err | ForEach-Object { Write-Host $_ -ForegroundColor DarkYellow }
-        return [int]$process.ExitCode
-    } finally { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue }
+        Block-StdHandleInheritance
+        $pwshExe = Get-FileDoProcessPath -ProcessId $PID
+        if (-not $pwshExe) { $pwshExe = 'pwsh' }
+        $runRes = Invoke-FileDoRun -FilePath $pwshExe -ArgumentList $ChildArgs -LogPath $out -ErrorLogPath $err -KeepDescendants
+        $captured = @(Read-IsolatedCaptureText -Paths @($out, $err))
+        foreach ($line in (ConvertTo-CapturedLines $captured[0].Text)) { $line | Out-Host }
+        foreach ($line in (ConvertTo-CapturedLines $captured[1].Text)) { Write-Host $line -ForegroundColor DarkYellow }
+        return [int]$runRes.ExitCode
+    } finally {
+        if ((Test-CaptureFileUnlocked $out) -and (Test-CaptureFileUnlocked $err)) {
+            Remove-FileDoItem -Path $dir -Permanent -IgnoreErrors
+        }
+    }
 }
 
 function Invoke-Entry([string] $Name, [hashtable] $Item, [object[]] $Extra) {
@@ -201,7 +251,13 @@ function Invoke-Entry([string] $Name, [hashtable] $Item, [object[]] $Extra) {
             }
             if (-not $base) { Write-Host "a.ps1: '$Name' needs the sza plugin, which is not installed here." -ForegroundColor Red; return 2 }
             $target = if ($Item.Kind -eq 'harness') { Join-Path $base 'harness.ps1' } else { Join-Path $base $Item.Path }
-            if (-not (Test-Path -LiteralPath $target)) { Write-Host "a.ps1: script not found: $target" -ForegroundColor Red; return 1 }
+            $targetKey = ConvertTo-FileDoFullPath $target
+            $targetExists = if ($null -ne $script:TargetExistsCache -and $script:TargetExistsCache.ContainsKey($targetKey)) {
+                [bool]$script:TargetExistsCache[$targetKey]
+            } else {
+                Test-FileDoPath -Path $target
+            }
+            if (-not $targetExists) { Write-Host "a.ps1: script not found: $target" -ForegroundColor Red; return 1 }
             # The harness forwarder takes the harness-relative script path as its first argument.
             $childArgs = @('-NoProfile', '-File', $target)
             if ($Item.Kind -eq 'harness') { $childArgs += $Item.Path }
@@ -213,6 +269,25 @@ function Invoke-Entry([string] $Name, [hashtable] $Item, [object[]] $Extra) {
 
 # --- fg: the fast gates in one run ---------------------------------------------------------------------------------
 if ($entry.Kind -eq 'batch') {
+    $script:TargetExistsCache = [hashtable]::new([StringComparer]::OrdinalIgnoreCase)
+    $warmTargets = New-Object System.Collections.Generic.List[string]
+    foreach ($name in $commands.Keys) {
+        $item = $commands[$name]
+        if (-not ($item.ContainsKey('Gate') -and $item.Gate)) { continue }
+        $base = switch ($item.Kind) {
+            'script' { $root }
+            'harness' { Join-Path $root 'tools' }
+            'plugin' { Get-PluginRoot }
+        }
+        if (-not $base) { continue }
+        $t = if ($item.Kind -eq 'harness') { Join-Path $base 'harness.ps1' } else { Join-Path $base $item.Path }
+        [void]$warmTargets.Add((ConvertTo-FileDoFullPath $t))
+    }
+    if ($warmTargets.Count -gt 0) {
+        foreach ($info in @(Get-FileDoPathInfo -Path @($warmTargets | Select-Object -Unique))) {
+            $script:TargetExistsCache[$info.Path] = [bool]$info.Exists
+        }
+    }
     $rows = @()
     foreach ($name in $commands.Keys) {
         $item = $commands[$name]

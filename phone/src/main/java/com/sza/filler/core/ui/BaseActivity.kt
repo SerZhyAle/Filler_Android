@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.updatePadding
 import androidx.viewbinding.ViewBinding
 import com.sza.filler.FillerApplication
 import com.sza.filler.R
@@ -25,20 +26,24 @@ import com.sza.filler.core.logging.AppLog
 import com.sza.filler.core.util.LocaleHelper
 import com.sza.filler.ui.common.ActivityMouseDispatchHelper
 import com.sza.filler.ui.common.backgroundop.BackgroundOperationBarAttachManager
+import com.sza.filler.ui.common.backgroundop.BackgroundOperationBarView
 import com.sza.filler.ui.common.backgroundop.BackgroundOperationTrackManager
+import com.sza.filler.ui.common.findBoundedScrollTarget
 import com.sza.filler.ui.common.input.FocusTargetResolver
 import com.sza.filler.ui.common.input.UiSurface
 import com.sza.filler.ui.help.HelpOpenManager
 import com.sza.filler.ui.theme.ColorThemePrefs
 import com.sza.filler.utils.collectOnLifecycle
+import com.sza.filler.utils.tvOverscanInsets
 import kotlinx.coroutines.flow.Flow
 
 // Ported from FastMediaSorter (core/ui/BaseActivity.kt, S0230, S0289, S0438, S0504, S0506, S0508, S0569,
-// S0944, S0996, S1329, S1398, S1549, S2536, S3071, S3285, S4328; FILLER-0082).
+// S0944, S0996, S1329, S1398, S1549, S2536, S3071, S3285, S4328, S5296; FILLER-0082, FILLER-0118).
 // Deliberate differences:
 // - no Hilt: tvKeyRouter, keepScreenAwakeManager, and backgroundOperationTrackManager are resolved
 //   from FillerApplication (with standalone fallbacks for isolated tests);
-// - no GmsAvailabilityChecker warning snackbar, no ProgramScreenGuardManager, and no FLAG_SECURE
+// - no GmsAvailabilityChecker warning snackbar, no ProgramScreenGuardManager, no forwardBeforeContent
+//   (S5223; Filler has no pre-content forwarding screens and switches language live), and no FLAG_SECURE
 //   credential-screen toggle (Filler handles no GMS APIs, no sub-program off-switches, and no credentials);
 // - uses android.util.Log instead of Timber;
 // - setupViews() and observeData() run synchronously during onCreate() so first-frame text and
@@ -67,6 +72,9 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     val backgroundOperationTrackManager: BackgroundOperationTrackManager by lazy(LazyThreadSafetyMode.NONE) {
         (application as? FillerApplication)?.backgroundOperationTrackManager ?: BackgroundOperationTrackManager()
     }
+
+    var backgroundOperationBarView: BackgroundOperationBarView? = null
+        private set
 
     protected val appSettings: Flow<FillerAppSettings>
         get() = keepScreenAwakeManager.settings
@@ -104,6 +112,13 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
 
     protected open fun shouldEnableEdgeToEdge(): Boolean = true
 
+    /**
+     * S5296: override to false on full-bleed surfaces that apply [tvOverscanInsets] directly to
+     * interactive chrome. On TV devices every other screen gets 5% overscan safe-area padding on
+     * [binding.root] so controls stay out of the cropped edge band.
+     */
+    protected open val applyTvOverscanSafeArea: Boolean = true
+
     protected open fun showsBackgroundOperationBar(): Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -118,6 +133,7 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
 
         _binding = getViewBinding()
         setContentView(binding.root)
+        applyTvOverscanSafeAreaIfNeeded(binding.root)
 
         lastSettingsSnapshot = keepScreenAwakeManager.settings.value
         keepScreenAwakeDecision = keepScreenAwakeFor(keepScreenAwakeManager.settings.value)
@@ -131,7 +147,7 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
         setupViews()
         observeData()
         if (showsBackgroundOperationBar()) {
-            BackgroundOperationBarAttachManager(this, backgroundOperationTrackManager).attach()
+            backgroundOperationBarView = BackgroundOperationBarAttachManager(this, backgroundOperationTrackManager).attach()
         }
         viewsReady = true
         while (pendingViewsReadyActions.isNotEmpty()) {
@@ -156,7 +172,19 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
         val rebuilt = getViewBinding()
         _binding = rebuilt
         setContentView(rebuilt.root)
+        applyTvOverscanSafeAreaIfNeeded(rebuilt.root)
         return rebuilt
+    }
+
+    private fun applyTvOverscanSafeAreaIfNeeded(root: View) {
+        if (!applyTvOverscanSafeArea || !isTvDevice()) return
+        val overscan = tvOverscanInsets(isTv = true)
+        root.updatePadding(
+            left = root.paddingLeft + overscan.left,
+            top = root.paddingTop + overscan.top,
+            right = root.paddingRight + overscan.right,
+            bottom = root.paddingBottom + overscan.bottom,
+        )
     }
 
     override fun onResume() {
@@ -190,6 +218,7 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         pendingViewsReadyActions.clear()
+        backgroundOperationBarView = null
         _binding = null
         AppLog.d(TAG, "onDestroy: ${this::class.simpleName}")
     }
@@ -260,9 +289,10 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
         return when (val intent = gamepadNavigationTranslator.translate(event)) {
             is GamepadNavIntent.FocusMove -> moveFocusForGamepad(intent.direction)
             is GamepadNavIntent.Scroll -> {
-                val target = getGamepadScrollTargetView() ?: return false
-                target.scrollBy(intent.dx, intent.dy)
-                true
+                val container = getGamepadScrollTargetView() ?: return false
+                val target = findBoundedScrollTarget(container, intent.dx, intent.dy)
+                target?.scrollBy(intent.dx, intent.dy)
+                target != null
             }
             null -> false
         }
@@ -339,10 +369,11 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     }
 
     protected open fun onGamepadPageJump(forward: Boolean): Boolean {
-        val target = getGamepadScrollTargetView() ?: return false
-        val page = target.height.takeIf { it > 0 } ?: return false
-        target.scrollBy(0, if (forward) page else -page)
-        return true
+        val container = getGamepadScrollTargetView() ?: return false
+        val delta = if (forward) container.height else -container.height
+        val target = findBoundedScrollTarget(container, 0, delta)
+        target?.scrollBy(0, delta)
+        return target != null
     }
 
     private fun guardContainerFocusOnDirectionalKey(event: KeyEvent): Boolean {

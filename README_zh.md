@@ -22,6 +22,8 @@ Filler 用临时文件填满存储设备的可用空间，然后将其删除。�
 
 在 Google Play 之外发布的已签名手机版和手表版 APK，会使 Android 要求允许来自某一来源的未知应用，并可能显示 Play Protect 关于开发者的提示。每个提示是什么、为什么出现以及具体应该点按什么，见[安装指南](docs/INSTALL_TRUST-zh.md)。Google Play 上的同一应用由 Play App Signing 签名，不会遇到任何这些提示。
 
+要通过 [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.sza.filler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FSerZhyAle%2FFiller_Android%22%2C%22author%22%3A%22SerZhyAle%22%2C%22name%22%3A%22Filler%3A%20Fill%20Storage%20Space%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Efiller-phone-.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%7D%22%7D) 自动跟踪 GitHub Releases 的已签名手机版 APK，请添加 `https://github.com/SerZhyAle/Filler_Android` 并设置 APK 筛选器 `^filler-phone-.*\.apk$`（Wear OS 上为 `^filler-wear-.*\.apk$`）。有关 Android 未知应用和 Play Protect 提示的说明，见[安装指南](docs/INSTALL_TRUST-zh.md)。
+
 ## 联系方式
 
 电子邮件 [sza@ukr.net](mailto:sza@ukr.net)，GitHub [SerZhyAle](https://github.com/SerZhyAle)。欢迎通过 [GitHub issues](https://github.com/SerZhyAle/Filler_Android/issues) 提问和报告错误。

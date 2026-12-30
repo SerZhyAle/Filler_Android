@@ -17,11 +17,11 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.sza.filler.R
 import kotlin.math.roundToInt
 
-// Ported from FastMediaSorter (ui/common/backgroundop/BackgroundOperationBarView.kt, S1398; FILLER-0082).
+// Ported from FastMediaSorter (ui/common/backgroundop/BackgroundOperationBarView.kt, S1398; FILLER-0082, FILLER-0230).
 // Deliberate differences:
-// - extends MaterialCardView wrapping the LinearProgressIndicator, written/planned byte counter,
-//   % / ETA line, and a Stop action button so phone screens display live progress and cancellation
-//   whenever ScheduledFillWorker (scheduled slot or Run now) is actively running.
+// - extends MaterialCardView wrapping the LinearProgressIndicator, full-width written/planned byte counter
+//   and % / ETA line, and a Stop action button on its own row below so phone screens display readable live
+//   progress and cancellation whenever ScheduledFillWorker (scheduled slot or Run now) is actively running.
 
 /**
  * Bottom progress strip for an active background scheduled fill operation, laid over the bottom of
@@ -71,14 +71,9 @@ class BackgroundOperationBarView @JvmOverloads constructor(
             ),
         )
 
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(ROW_TOP_GAP_DP), 0, 0)
-        }
-
         val textColumn = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(ROW_TOP_GAP_DP), 0, 0)
         }
 
         txtProgress = TextView(context).apply {
@@ -102,12 +97,11 @@ class BackgroundOperationBarView @JvmOverloads constructor(
             ),
         )
 
-        row.addView(
+        rootColumn.addView(
             textColumn,
             LinearLayout.LayoutParams(
-                0,
+                LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f,
             ),
         )
 
@@ -115,22 +109,15 @@ class BackgroundOperationBarView @JvmOverloads constructor(
             text = context.getString(R.string.filler_cancel)
             setOnClickListener { onStopClick?.invoke() }
         }
-        row.addView(
+        rootColumn.addView(
             btnStop,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ).apply {
-                marginStart = dp(BUTTON_GAP_DP)
+                gravity = Gravity.END
+                topMargin = dp(BUTTON_GAP_DP)
             },
-        )
-
-        rootColumn.addView(
-            row,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ),
         )
         addView(
             rootColumn,
